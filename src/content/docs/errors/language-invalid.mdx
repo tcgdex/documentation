@@ -13,6 +13,7 @@ the list of available languages is the following :
 - `en`: English
 - `fr`: French
 - `es`: Spanish
+- `es-mx`: Spanish (Latin America)
 - `it`: Italian
 - `pt`: Portuguese
 - `pt-br`: Brazilian Portuguese
@@ -34,6 +35,8 @@ the list of available languages is the following :
 
 The language you are using is not valid
 
+The example below uses `details` (plural), which is what the current v2 server emits for this error instead of the singular `detail` field.
+
 ## Example
 
 ```json
@@ -44,6 +47,6 @@ The language you are using is not valid
 	"endpoint": "/jp/cards",
 	"method": "GET",
 	"lang": "jp",
-	"details": "You must use one of the following languages (en, fr, es, it, pt, pt-br, pt-pt, de, nl, pl, ru, ja, ko, zh-tw, id, th, zh-cn) while you used \"jp\""
+	"details": "You must use one of the following languages (en, fr, es, es-mx, it, pt, pt-br, pt-pt, de, nl, pl, ru, ja, ko, zh-tw, id, th, zh-cn) while you used \"jp\""
 }
 ```

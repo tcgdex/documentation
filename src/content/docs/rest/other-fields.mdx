@@ -9,7 +9,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 the remaining Endpoints of the applications mainly for listing purpose.
 
 - `categories`: The different Card categories that are available
-- `hps`: The different HPs that are available
+- `hp`: The different HPs that are available
 - `illustrators`: The different cards illustrators
 - `rarities`: The different cards rarities
 - `retreats`: The different pokemon retreat cost
@@ -20,48 +20,48 @@ the remaining Endpoints of the applications mainly for listing purpose.
 	<TabItem label="PHP">
 		```php
 		// List cards categories
-		$categories = $tcgdex.fetchCategories();
+		$categories = $tcgdex->fetchCategories();
 		// List cards HPs
-		$hps = $tcgdex.fetchHps();
+		$hps = $tcgdex->fetchHps();
 		// List cards illustrators
-		$illustrators = $tcgdex.fetchIllustrators();
+		$illustrators = $tcgdex->fetchIllustrators();
 		// List cards rarities
-		$rarities = $tcgdex.fetchRarities();
+		$rarities = $tcgdex->fetchRarities();
 		// List cards retreat costs
-		$retreats = $tcgdex.fetchRetreats();
+		$retreats = $tcgdex->fetchRetreats();
 		// List cards types
-		$types = $tcgdex.fetchTypes();
+		$types = $tcgdex->fetchTypes();
 		```
 		_[See how to setup the PHP SDK](/sdks/php)_
 	</TabItem>
 	<TabItem label="Javascript">
 		```javascript
 		// List cards types
-		const res = await tcgdex.fetch('types')
+		const types = await tcgdex.fetch('types')
 		// List cards retreat costs
-		const res = await tcgdex.fetch('retreats')
+		const retreats = await tcgdex.fetch('retreats')
 		// List cards rarities
-		const res = await tcgdex.fetch('rarities')
+		const rarities = await tcgdex.fetch('rarities')
 		// List cards illustrators
-		const res = await tcgdex.fetch('illustrators')
+		const illustrators = await tcgdex.fetch('illustrators')
 		// List cards HPs
-		const res = await tcgdex.fetch('hp')
+		const hp = await tcgdex.fetch('hp')
 		// List cards categories
-		const res = await tcgdex.fetch('categories')
+		const categories = await tcgdex.fetch('categories')
 		// list the different pokedex ids are in the DB
-		const res = await tcgdex.fetch('dexids')
+		const dexIds = await tcgdex.fetch('dex-ids')
 		// list the different energy types
-		const res = await tcgdex.fetch('energytypes')
+		const energyTypes = await tcgdex.fetch('energy-types')
 		// list the different regulation marks
-		const res = await tcgdex.fetch('regulationmarks')
+		const regulationMarks = await tcgdex.fetch('regulation-marks')
 		// list the different pokemon stages
-		const res = await tcgdex.fetch('stages')
+		const stages = await tcgdex.fetch('stages')
 		// list the different suffixes
-		const res = await tcgdex.fetch('suffixes')
+		const suffixes = await tcgdex.fetch('suffixes')
 		// list the different trainer types
-		const res = await tcgdex.fetch('trainertypes')
+		const trainerTypes = await tcgdex.fetch('trainer-types')
 		// list the different variants
-		const res = await tcgdex.fetch('variants')
+		const variants = await tcgdex.fetch('variants')
 		```
 		_[See how to setup the Javascript SDK](/sdks/javascript)_
 
@@ -69,31 +69,31 @@ the remaining Endpoints of the applications mainly for listing purpose.
 	<TabItem label="Typescript">
 		```typescript
 		// List cards types
-		const res = await tcgdex.fetch('types')
+		const types = await tcgdex.fetch('types')
 		// List cards retreat costs
-		const res = await tcgdex.fetch('retreats')
+		const retreats = await tcgdex.fetch('retreats')
 		// List cards rarities
-		const res = await tcgdex.fetch('rarities')
+		const rarities = await tcgdex.fetch('rarities')
 		// List cards illustrators
-		const res = await tcgdex.fetch('illustrators')
+		const illustrators = await tcgdex.fetch('illustrators')
 		// List cards HPs
-		const res = await tcgdex.fetch('hp')
+		const hp = await tcgdex.fetch('hp')
 		// List cards categories
-		const res = await tcgdex.fetch('categories')
+		const categories = await tcgdex.fetch('categories')
 		// list the different pokedex ids are in the DB
-		const res = await tcgdex.fetch('dexids')
+		const dexIds = await tcgdex.fetch('dex-ids')
 		// list the different energy types
-		const res = await tcgdex.fetch('energytypes')
+		const energyTypes = await tcgdex.fetch('energy-types')
 		// list the different regulation marks
-		const res = await tcgdex.fetch('regulationmarks')
+		const regulationMarks = await tcgdex.fetch('regulation-marks')
 		// list the different pokemon stages
-		const res = await tcgdex.fetch('stages')
+		const stages = await tcgdex.fetch('stages')
 		// list the different suffixes
-		const res = await tcgdex.fetch('suffixes')
+		const suffixes = await tcgdex.fetch('suffixes')
 		// list the different trainer types
-		const res = await tcgdex.fetch('trainertypes')
+		const trainerTypes = await tcgdex.fetch('trainer-types')
 		// list the different variants
-		const res = await tcgdex.fetch('variants')
+		const variants = await tcgdex.fetch('variants')
 		```
 		_[See how to setup the Typescript SDK](/sdks/typescript)_
 
@@ -101,31 +101,31 @@ the remaining Endpoints of the applications mainly for listing purpose.
 	<TabItem label="Java">
 		```java
 		// List cards types
-		StringEndpoint res = tcgdex.fetchTypes();
+		String[] types = tcgdex.fetchTypes();
 		// List cards retreat costs
-		StringEndpoint res = tcgdex.fetchRetreats();
+		String[] retreats = tcgdex.fetchRetreats();
 		// List cards rarities
-		StringEndpoint res = tcgdex.fetchRarities();
+		String[] rarities = tcgdex.fetchRarities();
 		// List cards illustrators
-		StringEndpoint res = tcgdex.fetchIllustrators();
+		String[] illustrators = tcgdex.fetchIllustrators();
 		// List cards HPs
-		StringEndpoint res = tcgdex.fetchHPs();
+		String[] hps = tcgdex.fetchHPs();
 		// List cards categories
-		StringEndpoint res = tcgdex.fetchCategories();
+		String[] categories = tcgdex.fetchCategories();
 		// list the different pokedex ids are in the DB
-		StringEndpoint res = tcgdex.fetchDexIds();
+		String[] dexIds = tcgdex.fetchDexIds();
 		// list the different energy types
-		StringEndpoint res = tcgdex.fetchEnergyTypes();
+		String[] energyTypes = tcgdex.fetchEnergyTypes();
 		// list the different regulation marks
-		StringEndpoint res = tcgdex.fetchRegulationMarks();
+		String[] regulationMarks = tcgdex.fetchRegulationMarks();
 		// list the different pokemon stages
-		StringEndpoint res = tcgdex.fetchStages();
+		String[] stages = tcgdex.fetchStages();
 		// list the different suffixes
-		StringEndpoint res = tcgdex.fetchSuffixes();
+		String[] suffixes = tcgdex.fetchSuffixes();
 		// list the different trainer types
-		StringEndpoint res = tcgdex.fetchTrainerTypes();
+		String[] trainerTypes = tcgdex.fetchTrainerTypes();
 		// list the different variants
-		StringEndpoint res = tcgdex.fetchVariants();
+		String[] variants = tcgdex.fetchVariants();
 		```
 		_[See how to setup the Java SDK](/sdks/java)_
 
@@ -133,31 +133,31 @@ the remaining Endpoints of the applications mainly for listing purpose.
 	<TabItem label="Kotlin">
 		```kotlin
 		// List cards types
-		val res = tcgdex.fetchTypes();
+		val types = tcgdex.fetchTypes();
 		// List cards retreat costs
-		val res = tcgdex.fetchRetreats();
+		val retreats = tcgdex.fetchRetreats();
 		// List cards rarities
-		val res = tcgdex.fetchRarities();
+		val rarities = tcgdex.fetchRarities();
 		// List cards illustrators
-		val res = tcgdex.fetchIllustrators();
+		val illustrators = tcgdex.fetchIllustrators();
 		// List cards HPs
-		val res = tcgdex.fetchHPs();
+		val hps = tcgdex.fetchHPs();
 		// List cards categories
-		val res = tcgdex.fetchCategories();
+		val categories = tcgdex.fetchCategories();
 		// list the different pokedex ids are in the DB
-		val res = tcgdex.fetchDexIds();
+		val dexIds = tcgdex.fetchDexIds();
 		// list the different energy types
-		val res = tcgdex.fetchEnergyTypes();
+		val energyTypes = tcgdex.fetchEnergyTypes();
 		// list the different regulation marks
-		val res = tcgdex.fetchRegulationMarks();
+		val regulationMarks = tcgdex.fetchRegulationMarks();
 		// list the different pokemon stages
-		val res = tcgdex.fetchStages();
+		val stages = tcgdex.fetchStages();
 		// list the different suffixes
-		val res = tcgdex.fetchSuffixes();
+		val suffixes = tcgdex.fetchSuffixes();
 		// list the different trainer types
-		val res = tcgdex.fetchTrainerTypes();
+		val trainerTypes = tcgdex.fetchTrainerTypes();
 		// list the different variants
-		val res = tcgdex.fetchVariants();
+		val variants = tcgdex.fetchVariants();
 		```
 		_[See how to setup the Kotlin SDK](/sdks/kotlin)_
 	</TabItem>
@@ -172,21 +172,21 @@ the remaining Endpoints of the applications mainly for listing purpose.
 		// List cards illustrators
 		https://api.tcgdex.net/v2/en/illustrators
 		// List cards HPs
-		https://api.tcgdex.net/v2/en/hps
+		https://api.tcgdex.net/v2/en/hp
 		// List cards categories
 		https://api.tcgdex.net/v2/en/categories
 		// list the different pokedex ids are in the DB
-		https://api.tcgdex.net/v2/en/dexids
+		https://api.tcgdex.net/v2/en/dex-ids
 		// list the different energy types
-		https://api.tcgdex.net/v2/en/energytypes
+		https://api.tcgdex.net/v2/en/energy-types
 		// list the different regulation marks
-		https://api.tcgdex.net/v2/en/regulationmarks
+		https://api.tcgdex.net/v2/en/regulation-marks
 		// list the different pokemon stages
 		https://api.tcgdex.net/v2/en/stages
 		// list the different suffixes
 		https://api.tcgdex.net/v2/en/suffixes
 		// list the different trainer types
-		https://api.tcgdex.net/v2/en/trainertypes
+		https://api.tcgdex.net/v2/en/trainer-types
 		// list the different variants
 		https://api.tcgdex.net/v2/en/variants
 		```

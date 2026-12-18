@@ -4,7 +4,7 @@ description: A comprehensive guide to Pokémon TCG card objects in the API
 ---
 import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
 
-The Card object is the core data structure used throughout the TCGdx API. It represents a single Pokémon Trading Card Game card with all its properties, variants, and associated metadata.
+The Card object is the core data structure used throughout the TCGdex API. It represents a single Pokémon Trading Card Game card with all its properties, variants, and associated metadata.
 
 <Aside type="note">
 	The required column indicates which fields are mandatory.
@@ -28,17 +28,19 @@ Properties shared by all cards regardless of category:
 | Property      | Type                             | Required | Description                                                                        |
 |---------------|----------------------------------|----------|------------------------------------------------------------------------------------|
 | `id`          | String                           | ✅        | Unique identifier for the card (e.g., "swsh3-136")                                 |
-| `localId`     | String or Number                 | ✅        | Card number within its set                                                         |
+| `localId`     | String                           | ✅        | Card number within its set                                                         |
 | `name`        | String                           | ✅        | Official card name                                                                 |
 | `image`       | String                           | ❌        | Card image URL (see [Assets](/assets))                                             |
 | `category`    | String                           | ✅        | Card type: "Pokemon", "Energy", or "Trainer"                                       |
 | `illustrator` | String                           | ❌        | Artist who illustrated the card                                                    |
-| `rarity`      | String                           | ❌        | Card rarity (Common, Uncommon, Rare, etc.)                                         |
+| `rarity`      | String                           | ✅        | Card rarity (Common, Uncommon, Rare, etc.)                                         |
 | `set`         | [SetBrief](/reference/set-brief) | ✅        | Set information (see [Sets API](/rest/set))                                        |
 | `variants`    | [Object](#variants)              | ✅        | Available card variants                                                            |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | Detailed per-variant information (optional; omitted when unavailable)              |
 | `boosters`    | [Array](#boosters)               | ❌        | Booster packs containing this card (null if available in all boosters)             |
-| `pricing`     | [Object](#pricing)               | ❌        | Market pricing information                                                         |
-| `updated`     | String (ISO9601)                 | ✅        | Indicate when is the last time the card data was updated (excluding [pricing](#pricing) infos) |
+| `pricing`     | [Object](#pricing)               | ✅        | Market pricing information (providers are `null` when unavailable)                 |
+| `updated`     | String (ISO8601)                 | ✅        | Indicate when is the last time the card data was updated (excluding [pricing](#pricing) infos) |
+| `legal`       | [Object](#legal)                 | ✅        | Tournament legality of the card                                                    |
 
 ### Variants
 
@@ -48,6 +50,33 @@ Properties shared by all cards regardless of category:
 | `variants.reverse`      | Boolean | ✅        | Reverse holofoil version available  |
 | `variants.holo`         | Boolean | ✅        | Holofoil version available          |
 | `variants.firstEdition` | Boolean | ✅        | First edition printing available    |
+| `variants.wPromo`       | Boolean | ✅        | Promotional variant available       |
+
+### Variants Detailed
+
+Optional `variants_detailed` array describing each known physical variant in detail. It is omitted when no detailed variant data is available.
+
+| Property                                        | Type            | Required | Description                                                                 |
+|-------------------------------------------------|-----------------|----------|-----------------------------------------------------------------------------|
+| `variants_detailed[].type`                      | String          | ✅        | Variant type (e.g., `normal`, `reverse`, `holo`)                            |
+| `variants_detailed[].subtype`                   | String          | ❌        | Variant subtype (e.g., `shadowless`, `unlimited`)                           |
+| `variants_detailed[].size`                      | String          | ❌        | Card size (e.g., `standard`, `jumbo`)                                       |
+| `variants_detailed[].stamp`                     | Array of String | ❌        | Stamps applied to the variant (e.g., `1st-edition`, `w-promo`)              |
+| `variants_detailed[].foil`                      | String          | ❌        | Foil pattern for holo or reverse variants                                   |
+| `variants_detailed[].thirdParty`                | Object          | ❌        | Marketplace IDs for this variant                                            |
+| `variants_detailed[].thirdParty.cardmarket`     | Number          | ❌        | Cardmarket product ID                                                       |
+| `variants_detailed[].thirdParty.tcgplayer`      | Number          | ❌        | TCGPlayer product ID                                                        |
+| `variants_detailed[].variantId`                 | String          | ✅        | Unique identifier for this variant                                          |
+| `variants_detailed[].pricing`                   | Object          | ❌        | Per-variant pricing added by the server when marketplace data is available  |
+| `variants_detailed[].pricing.cardmarket`        | [Object](#cardmarket-pricing) | ❌ | Cardmarket pricing for this variant (or `null`)                            |
+| `variants_detailed[].pricing.tcgplayer`         | [Object](#tcgplayer-pricing)  | ❌ | TCGPlayer pricing for this variant (or `null`)                             |
+
+### Legal
+
+| Property           | Type    | Required | Description                       |
+|--------------------|---------|----------|-----------------------------------|
+| `legal.standard`   | Boolean | ✅        | Legal in Standard format          |
+| `legal.expanded`   | Boolean | ✅        | Legal in Expanded format          |
 
 ### Boosters
 
@@ -61,19 +90,19 @@ Properties shared by all cards regardless of category:
 
 ## Pricing
 
-Market pricing information from multiple sources:
+Every card response includes a `pricing` object. Each provider entry is present but may be `null` when that marketplace has no data for the card:
 
-| Property             | Type                          | Required | Description                |
-|----------------------|-------------------------------|----------|----------------------------|
-| `pricing.tcgplayer`  | [Object](#tcgplayer-pricing)  | ❌        | TCGPlayer marketplace data |
-| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌        | Cardmarket pricing data    |
+| Property             | Type                          | Required | Description                                   |
+|----------------------|-------------------------------|----------|-----------------------------------------------|
+| `pricing.tcgplayer`  | [Object](#tcgplayer-pricing)  | ✅        | TCGPlayer marketplace data (or `null`)        |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅        | Cardmarket pricing data (or `null`)           |
 
 ### TCGPlayer Pricing
 
 | Property                                 | Type                     | Required | Description                                   |
 |------------------------------------------|--------------------------|----------|-----------------------------------------------|
-| `pricing.tcgplayer.updated`              | Number                   | ✅        | Indicate when is the last time it was fetched |
-| `pricing.tcgplayer.unit`                 | Number                   | ✅        | Indicate the unit in which the card is sold   |
+| `pricing.tcgplayer.updated`              | String (ISO8601)         | ✅        | Timestamp when the prices were last fetched   |
+| `pricing.tcgplayer.unit`                 | String                   | ✅        | Currency code for the prices (e.g., `"USD"`)  |
 | `pricing.tcgplayer.normal`               | [Object](#variant-infos) | ❌        | Standard non-foil cards                       |
 | `pricing.tcgplayer.holofoil`             | [Object](#variant-infos) | ❌        | Holofoil finish cards                         |
 | `pricing.tcgplayer.reverse-holofoil`     | [Object](#variant-infos) | ❌        | Reverse holofoil cards                        |
@@ -99,8 +128,8 @@ European market data with separate pricing for foil and non-foil variants:
 
 | Property                        | Type   | Required | Description                                   |
 |---------------------------------|--------|----------|-----------------------------------------------|
-| `pricing.cardmarket.updated`    | Number | ❌        | Indicate when is the last time it was fetched |
-| `pricing.cardmarket.unit`       | Number | ❌        | Indicate the unit in which the card is sold   |
+| `pricing.cardmarket.updated`    | String (ISO8601) | ✅        | Timestamp when the prices were last fetched   |
+| `pricing.cardmarket.unit`       | String | ✅        | Currency code for the prices (e.g., `"EUR"`)  |
 | `pricing.cardmarket.avg`        | Number | ❌        | Average selling price (non-foil)              |
 | `pricing.cardmarket.low`        | Number | ❌        | Lowest market price (non-foil)                |
 | `pricing.cardmarket.trend`      | Number | ❌        | Trend price from charts (non-foil)            |
@@ -132,6 +161,12 @@ Additional properties for Pokémon cards (includes all [common properties](#comm
 | `item`        | Object          | ❌        | Held item information                      |
 | `item.name`   | String          | ✅        | Item name                                  |
 | `item.effect` | String          | ✅        | Item effect description                    |
+| `abilities`   | Array of Object | ❌        | Abilities (`type`, `name`, `effect`)       |
+| `attacks`     | Array of Object | ❌        | Attacks (`cost`, `name`, `effect`, `damage`) |
+| `weaknesses`  | Array of Object | ❌        | Weaknesses (`type`, `value`)               |
+| `resistances` | Array of Object | ❌        | Resistances (`type`, `value`)              |
+| `retreat`     | Number          | ❌        | Retreat cost                              |
+| `regulationMark` | String       | ❌        | Regulation mark (Sword & Shield onward)    |
 
 ## Trainer Cards
 
@@ -157,8 +192,8 @@ Additional properties for Energy cards (includes all [common properties](#common
 
 | Type      | Description                         |
 |-----------|-------------------------------------|
-| `Basic`   | Standard single-type energy         |
-| `Special` | Multi-type or special effect energy |
+| `Normal`  | Standard non-special energy card    |
+| `Special` | Special effect energy card          |
 
 ## Example
 
@@ -190,6 +225,44 @@ Complete Pokémon card response:
 		"reverse": true,
 		"wPromo": false
 	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
 	"dexId": [
 		162
 	],
@@ -257,7 +330,7 @@ Complete Pokémon card response:
 				"marketPrice": 0.09,
 				"directLowPrice": 0.04
 			},
-			"reverse": {
+			"reverse-holofoil": {
 				"lowPrice": 0.09,
 				"midPrice": 0.26,
 				"highPrice": 5.17,

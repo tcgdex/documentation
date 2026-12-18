@@ -18,11 +18,10 @@ The TCGdex API aims to make every Pokémon TCG card available in all languages t
   <img src="https://api.tcgdex.net/status/github.svg" alt="TCGdex API Translation Status" style="max-width: 100%; width: 100%;" />
 </div>
 
-This chart displays the percentage of cards with complete data in each supported language. Our database includes many languages with varying completion levels:
+This chart displays the percentage of cards with complete data in each supported language. The API accepts 18 supported language codes with varying completion levels:
 
-- **English, French, Spanish, German, Italian**: Widely available languages
-- **Japanese, Portuguese, Chinese (Traditional and Simplified)**: Asian and additional European languages
-- **Thai, Indonesian, Dutch, Polish, Russian, Korean**: Additional supported languages
+- **Languages with card data**: English (`en`), French (`fr`), Spanish (`es`), Latin American Spanish (`es-mx`), Italian (`it`), Portuguese (`pt`), Brazilian Portuguese (`pt-br`), German (`de`), Japanese (`ja`), Korean (`ko`), Traditional Chinese (`zh-tw`), Simplified Chinese (`zh-cn`), Indonesian (`id`), and Thai (`th`)
+- **Coming soon** (no cards yet): European Portuguese (`pt-pt`), Dutch (`nl`), Polish (`pl`), and Russian (`ru`)
 
 Completion levels vary depending on official card releases in each language and available translation resources.
 
@@ -43,7 +42,7 @@ Our infrastructure is monitored 24/7 to ensure high availability and performance
 _[https://api.tcgdex.net](https://api.tcgdex.net/status)_
 
 <div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
-  <script async src="https://status.tcgdex.net/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.net/embed/monitor-net-tcgdex-api"></script>
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
 </div>
 
 This monitor tracks the status of our primary API endpoints. These endpoints serve the card data, set information, and other core API features.
@@ -54,7 +53,7 @@ This monitor tracks the status of our primary API endpoints. These endpoints ser
 _[https://assets.tcgdex.net](https://assets.tcgdex.net)_
 
 <div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
-  <script async src="https://status.tcgdex.net/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.net/embed/monitor-net-tcgdex-assets"></script>
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
 </div>
 
 This monitor tracks our asset delivery network, which serves card images, set symbols, and other graphical assets.

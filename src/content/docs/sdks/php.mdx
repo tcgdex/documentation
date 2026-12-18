@@ -84,7 +84,7 @@ echo "Found: {$card->name} ({$card->localId}/{$card->set->cardCount->total})";
 
 		// Access card data
 		echo $card->name;           // "Furret"
-		echo $card->illustrator;    // "Mitsuhiro Arita"
+		echo $card->illustrator;    // "tetsuya koizumi"
 		echo $card->set->name;      // "Darkness Ablaze"
 
 		// Get card types, attacks, etc.
@@ -209,7 +209,7 @@ use TCGdex\Query;
 $query = Query::create()
     ->equal('type', 'Colorless')  // Filter by exact match
     ->contains('name', 'Pikachu') // Filter by partial match
-    ->sort('hp', 'desc')          // Sort by HP descending
+    ->sort('hp', 'DESC')          // Sort by HP descending
     ->paginate(1, 20);            // Get page 1 with 20 items per page
 
 // Use the query to get filtered results
@@ -224,8 +224,8 @@ $query->equal('field', 'value');      // Field equals value
 $query->contains('field', 'value');   // Field contains value
 
 // Sorting
-$query->sort('field', 'asc');         // Sort ascending
-$query->sort('field', 'desc');        // Sort descending
+$query->sort('field', 'ASC');         // Sort ascending
+$query->sort('field', 'DESC');        // Sort descending
 
 // Pagination
 $query->paginate(2, 10);              // Page 2, 10 items per page

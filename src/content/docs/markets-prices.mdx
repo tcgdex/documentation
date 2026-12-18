@@ -22,7 +22,7 @@ hero:
 ---
 import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components'
 
-The TCGdx API provides comprehensive pricing data for Pokémon cards, sourced directly from the world's largest trading card marketplaces. Access current market values, historical trends, and variant-specific pricing.
+The TCGdex API provides comprehensive pricing data for Pokémon cards, sourced directly from the world's largest trading card marketplaces. Access current market values, historical trends, and variant-specific pricing.
 
 ## What is Market Pricing Data?
 
@@ -31,8 +31,8 @@ Our pricing system aggregates market data from major trading platforms to provid
 Key features include:
 
 - **Real-time pricing**: Updated hourly (TCGPlayer) to daily (Cardmarket) across all major marketplaces
-- **Multiple variants**: Separate pricing for differents variants (depends on provider)
-- **Historical trends**: Track price movements over 1, 7, and 30-day periods (depend on provider)
+- **Multiple variants**: Separate pricing for different variants (depends on provider)
+- **Historical trends**: Track price movements over 1, 7, and 30-day periods (depending on provider)
 - **Global coverage**: Data from Europe's Cardmarket and North America's TCGplayer
 - **Embedded data**: Pricing included directly in card responses - no separate endpoints
 
@@ -59,7 +59,7 @@ Our API covers the two largest Pokémon card marketplaces globally:
 Pricing data is automatically included in every card response under the `pricing` field. No additional setup or endpoints required.
 
 <Aside type="caution">
-	If the card is not listed on a marketplace, the provider will be omitted.
+	If the card is not listed on a marketplace, that provider's value will be `null`.
 </Aside>
 
 ### Quick Start Examples
@@ -73,7 +73,7 @@ The response includes pricing data directly in the card object:
 ```json
 {
   "id": "swsh3-136",
-  "name": "Charizard",
+  "name": "Furret",
   "pricing": {
     "cardmarket": { /* EUR pricing */ },
     "tcgplayer": { /* USD pricing */ }
@@ -84,17 +84,17 @@ The response includes pricing data directly in the card object:
 
 <Card title="SDK Integration">
 ```typescript
-import TCGdx from '@tcgdx/sdk'
+import TCGdex from '@tcgdex/sdk'
 
-const sdk = new TCGdx('en')
-const card = await sdk.cards.get('swsh3-136')
+const tcgdex = new TCGdex('en')
+const card = await tcgdex.card.get('swsh3-136')
 
 // Access Cardmarket pricing (EUR)
 console.log(card.pricing.cardmarket.trend)
 console.log(card.pricing.cardmarket.avg30)
 
 // Access TCGplayer pricing (USD)
-console.log(card.pricing.tcgplayer.holo.marketPrice)
+console.log(card.pricing.tcgplayer['reverse-holofoil'].marketPrice)
 console.log(card.pricing.tcgplayer.normal.lowPrice)
 ```
 </Card>
@@ -133,7 +133,7 @@ Here's what [pricing data](/reference/card#pricing) looks like in [a typical car
 			"marketPrice": 0.09,
 			"directLowPrice": 0.04
 		},
-		"reverse": {
+		"reverse-holofoil": {
 			"lowPrice": 0.09,
 			"midPrice": 0.26,
 			"highPrice": 5.17,

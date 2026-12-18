@@ -1,6 +1,6 @@
 ---
 title: The Multilingual Pokemon TCG API
-description: TCGdex is a 14 languages API for the Pokémon TCG, having detailed data on cards, sets and others, and an easy access with a REST/GraphQL APIs and multiple SDKs.
+description: TCGdex is a multilingual API for the Pokémon TCG, having detailed data on cards, sets and others, and an easy access with a REST/GraphQL APIs and multiple SDKs.
 # template: splash
 head:
   - tag: meta
@@ -31,37 +31,35 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
 ## What's available
 
 <CardGrid stagger>
-	<Card title="10 languages and counting" icon="heart">
-		The whole API is available in more than **10** languages !
+	<Card title="18 supported languages" icon="heart">
+		The API accepts **18** language codes, with varying completion levels !
 
-		{/* Note: languages that are commented currently have no cards */}
-		**Internationnal Languages** :
-			- English, French, Spanish
-			- Italian{/* , Portuguese (Portugal) */}, Portuguese (Brazilian), German{/* , Dutch, Polish, Russian */}
-
-		**Asian Languages** :
-			- Japanese{/* , Korean */}, Chinese (Traditionnal), Indonesian, Thai{/* , Chinese (Simplified) */}
+		**Languages with card data** :
+			- English, French, Spanish, Latin American Spanish (`es-mx`)
+			- Italian, Portuguese, Brazilian Portuguese, German
+			- Japanese, Korean, Chinese (Traditional), Chinese (Simplified), Indonesian, Thai
 
 		**Coming Soon** :
 			- Portuguese (Portugal), Dutch, Polish, Russian
-			- Korean, Chinese (Simplified)
 
-		*note: Each languages have different completion levels, [check the project status here](/status)*
+		*note: Each language has different completion levels; [check the project status here](/status)*
 	</Card>
 	<Card title="a JSON REST API" icon="add-document">
-		A [full featured JSON REST API](/rest) fo get any card informations
+		A [full featured JSON REST API](/rest) to get any card information
 
 		- [Cards](/rest/cards) Endpoints
 		- [Sets](/rest/sets) Endpoints
 		- [Series](/rest/series) Endpoints
 		- [Card](/rest/other-fields) fields Endpoints
 
-		Filtering and paginations is also supported for listing operations
+		Filtering and pagination are also supported for listing operations
 
 		Multiple SDKs are available to help you get started :
 		- [Java](/sdks/java)/[Kotlin](/sdks/kotlin)
 		- [PHP](/sdks/php)
 		- [JavaScript](/sdks/javascript)/[TypeScript](/sdks/typescript)
+		- [Python](/sdks/python)
+		- [Rust](/sdks/rust)
 	</Card>
 	<Card title="a GraphQL API" icon="setting">
 	The [GraphQL API](/graphql) allows you to make your own requests

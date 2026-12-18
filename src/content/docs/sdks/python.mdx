@@ -30,7 +30,8 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 A fully typed Python SDK for the TCGdex API that lets you access Pokémon Trading Card Game data with both async and sync options.
 
 ```python
-from tcgdexsdk import TCGdex, Extension
+from tcgdexsdk import TCGdex
+from tcgdexsdk.enums import Extension
 
 # Init the SDK
 tcgdex = TCGdex()
@@ -135,7 +136,7 @@ ban_cards = await sdk.card.list(Query().contains("illustrator", "ban"))
 tanks = await sdk.card.list(
     Query()
         .greaterThan("hp", 200)
-        .sort("hp", "desc")
+        .sort("hp", "DESC")
 )
 
 # Find cards with no attacks but with abilities

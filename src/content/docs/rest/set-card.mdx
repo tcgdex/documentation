@@ -32,7 +32,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 
 	<TabItem label="Java">
 		```java
-		Set set = tcgdex.fetchCard("swsh3", "136");
+		Card card = tcgdex.fetchCard("swsh3", "136");
 		```
 		_[See how to setup the Java SDK](/sdks/java)_
 	</TabItem>
@@ -117,7 +117,7 @@ The request return [a Card object](/reference/card)
 	"retreat": 1,
 	"regulationMark": "D",
 	"legal": {
-		"standard": true,
+		"standard": false,
 		"expanded": true
 	}
 }
@@ -125,10 +125,14 @@ The request return [a Card object](/reference/card)
 
 ### 404 Response
 
-The card was not found :( it will return a global error message (not translated)
+The card was not found :( it will return an RFC 9457 error response (not translated)
 
 ```json
 {
-	"error": "Endpoint or id not found"
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/sets/swsh3/136s",
+	"method": "GET"
 }
 ```

@@ -1,19 +1,21 @@
 ---
 title: Error Reporting
-description: TCGdex API follows the RFC9457 to format it's errors
+description: TCGdex API follows RFC 9457 to format its errors
 ---
 
-The TCGdex API can have differents types of errors depending one what you are doing on it, any error is reported back to the user in the standard format RFC9457.
+The TCGdex API can return different types of errors depending on what you are doing. Errors are reported using the RFC 9457 problem details JSON structure.
 
 RFC 9457 is a standardized format for expressing error details in HTTP API responses, making it easier for clients to understand and handle errors.
 
 ## Features
-- **Content-Type:** Error details are conveyed in a JSON body with `Content-Type` equal to `application/problem+json`.
+- **Content-Type:** Error details are conveyed in a JSON body with `Content-Type` equal to `application/json; charset=utf-8`.
+  - **Media type note:** RFC 9457 defines `application/problem+json` for problem details. The server currently responds with `application/json; charset=utf-8` while using the RFC 9457 problem-details JSON structure.
 - **Standard Attributes:** The document includes several standardized attributes to describe the problem:
   - **`type`**: A URL that identifies the problem type. It is also a link to provide documentation about the error.
   - **`title`**: A short, human-readable summary of the problem type.
   - **`status`**: The HTTP status code.
   - **`detail`**: A human-readable explanation specific to this occurrence of the problem.
+    - **Note:** The current v2 server emits `details` (plural) for the `language-invalid` error instead of `detail`; see the [Language Invalid Error](/errors/language-invalid) example.
   {/* - **`instance`**: An indication on which instance of the server the error occured NOT USED currently */}
 
 ## Example

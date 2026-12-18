@@ -43,7 +43,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 	<TabItem label="Java">
 		```java
 		// Fetch the cards !
-		ArrayList<SetResume> sets = tcgdex.getchSets();
+		SetResume[] sets = tcgdex.fetchSets();
 		```
 		_[See how to setup the Java SDK](/sdks/java)_
 
@@ -53,7 +53,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 	<TabItem label="Kotlin">
 		```kotlin
 		// returns you a Card Class with every informations filled!
-		val sets = tcgdex.getchSets()
+		val sets = tcgdex.fetchSets()
 		```
 		_[See how to setup the Kotlin SDK](/sdks/kotlin)_
 
