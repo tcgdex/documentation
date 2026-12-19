@@ -52,22 +52,22 @@ Some of the SDKs have helpers to easily reconstruct them
 
 		```kotlin
 			// get the final url
-			val url = card.getImageUrl("high", "webp")
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
 			// you can even get the image directly
-			val image = card.getImage("high", "webp")
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
 		on a `Set` object
 
 		```kotlin
 			// get the final url
-			val symbolURL = set.getSymbolUrl("webp")
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
 			// get the symbol image buffer directly
-			val symbol = set.getSymbol("webp")
+			val symbol = set.getSymbol(Extension.WEBP)
 
 			// get the final url
-			val logoURL = set.getLogoUrl("webp")
+			val logoURL = set.getLogoUrl(Extension.WEBP)
 			// get the logo image buffer directly
-			val logo = set.getLogo("webp")
+			val logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 
@@ -76,22 +76,22 @@ Some of the SDKs have helpers to easily reconstruct them
 
 		```java
 			// get the final url
-			String url = card.getImageUrl("high", "webp")
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
 			// you can even get the image directly
-			BufferedImage image = card.getImage("high", "webp")
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
 		on a `Set` object
 
 		```java
 			// get the final url
-			String symbolURL = set.getSymbolUrl("webp")
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
 			// get the symbol image buffer directly
-			BufferedImage symbol = set.getSymbol("webp")
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
 
 			// get the final url
-			String logoURL = set.getLogoUrl("webp")
+			String logoURL = set.getLogoUrl(Extension.WEBP)
 			// get the logo image buffer directly
-			BufferedImage logo = set.getLogo("webp")
+			BufferedImage logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 </Tabs>
@@ -100,7 +100,7 @@ Some of the SDKs have helpers to easily reconstruct them
 
 ## Extension
 
-Every assets are available with three extensions :
+Every asset is available with three extensions:
 - `png`: card with Transparent background
 - `jpg`: card with Black background **(not Recommended)**
 - `webp`: Modern format that is more compact than png/jpg with a transparent background **(Recommended)**
@@ -115,7 +115,7 @@ for other formats, the `png` should be used as won't lose the transparent backgr
 
 ## Quality
 
-Every assets are available with three extensions :
+Every card image is available with two quality levels:
 - `high`: get the image in a 600x825 format
 - `low`: get the image in a 245x337 format
 

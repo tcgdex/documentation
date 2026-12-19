@@ -12,37 +12,35 @@ import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 ## Pricing
 
 <Aside type="note">
-  Pricing accuracy is actively being improved. A new `variants_detailed` field is in development that will include direct Cardmarket and TCGPlayer IDs per card variant, which will significantly improve how prices are matched and displayed. No action is needed on your part — this will roll out automatically.
+  Cards may include an optional `variants_detailed` field describing each known card variant, including its type, optional subtype, stamp, foil, and per-variant marketplace IDs with pricing. It is only present when detailed variant data is available. Coverage and accuracy of these marketplace IDs continue to improve as data is linked, and no action is needed on your part.
 </Aside>
 
 ### Why do some cards show no pricing data?
 
 Not every card is listed on Cardmarket or TCGPlayer. The most common cases are:
 
-- **EX / Full Art cards from older sets** (BW era, HGSS era) — many of these do not have individual listings on either marketplace, so the `pricing` field is omitted entirely from the API response.
+- **EX / Full Art cards from older sets** (BW era, HGSS era) — many of these do not have individual listings on either marketplace, so that provider entry (`pricing.cardmarket` or `pricing.tcgplayer`) is `null`.
 - **Very recent releases** — new cards may not yet have enough market activity to appear in our pricing feeds.
 - **Regional exclusives** — cards released only in certain markets may only appear on one provider, or neither.
 
-If `pricing` is `null` or absent for a card, it simply means no data is available from our market sources for that card at this time. Coverage will improve as the new `variants_detailed` field rolls out.
+Every card response includes a `pricing` object with `cardmarket` and `tcgplayer` keys. If a provider has no data for a card, its value is `null` rather than the whole `pricing` object being omitted. Coverage will improve as marketplace data is linked.
 
 ### Why does a regular card show the same price as its Special Illustration Rare?
 
-This is a known issue currently being addressed. Pricing is matched to Cardmarket and TCGPlayer listings using card IDs, and in some cases two different printings of the same Pokémon end up mapped to the same external listing — causing them to show identical prices.
+Pricing is matched to Cardmarket and TCGPlayer listings using card IDs, and `variants_detailed` (when present) stores explicit marketplace IDs per variant. In some cases two different printings of the same Pokémon can still end up mapped to the same external listing — causing them to show identical prices.
 
-The upcoming `variants_detailed` field will store explicit marketplace IDs per variant, fixing this class of problem at the source. In the meantime, treat prices for cards that share a Pokémon name across rarities with some caution.
+Treat prices for cards that share a Pokémon name across rarities with some caution, and report specific mismatches if you find them.
 
 ### Why are some Cardmarket or TCGPlayer IDs wrong?
 
-Marketplace ID mapping is part of what the new `variants_detailed` field is designed to solve — each variant will carry its own explicit IDs for Cardmarket and TCGPlayer, replacing the current approach which can produce incorrect matches.
-
-This is actively being worked on. If you need to flag a specific card in the meantime, you can report it via [Discord](https://tcgdex.dev/discord) or a [GitHub issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+Each entry in `variants_detailed` can carry its own explicit `thirdParty` IDs for Cardmarket and TCGPlayer, and pricing is resolved per variant when available. If a specific variant still has an incorrect or missing marketplace ID, you can report it via [Discord](https://tcgdex.dev/discord) or a [GitHub issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
 
 ---
 
 ## Variants & Card Data
 
 <Aside type="note">
-  Variant data is being improved as part of the same `variants_detailed` initiative. This new field will provide richer, more accurate per-variant information including direct marketplace IDs. It is actively in development.
+  Each card includes a `variants` object and may include an optional `variants_detailed` array. When present, `variants_detailed` provides richer per-variant information including the variant type, optional subtype/stamp/foil/size, marketplace IDs, and variant pricing; the server omits it when no detailed variant data is available.
 </Aside>
 
 ### How do normal / reverse / holo variants work?
@@ -54,11 +52,12 @@ Each card object currently contains a `variants` field that describes which prin
   "normal": true,
   "reverse": true,
   "holo": false,
-  "firstEdition": false
+  "firstEdition": false,
+  "wPromo": false
 }
 ```
 
-A value of `true` means that printing is known to exist. The upcoming `variants_detailed` field will expand on this by including marketplace-specific IDs for each variant, enabling more accurate pricing and data lookups.
+A value of `true` means that printing is known to exist. When present, the `variants_detailed` array expands on this by including marketplace-specific IDs and pricing for each variant, enabling more accurate pricing and data lookups.
 
 If a variant is showing clearly incorrect data for a specific set (for example, Ascended Heroes variants), you're welcome to report it via [Discord](https://tcgdex.dev/discord) or a [GitHub issue](https://github.com/tcgdex/cards-database/issues), though many known issues are already captured as part of the ongoing improvements.
 
@@ -131,4 +130,4 @@ The REST API returns JSON. A [GraphQL API](/graphql) is also available for more 
 
 ### Which languages are supported?
 
-The API supports over 10 languages including English, French, Spanish, German, Italian, Portuguese (Brazilian), Japanese, Chinese (Traditional), Indonesian, and Thai. See the [project status page](/status) for current completion levels per language.
+The API accepts 18 language codes: English (`en`), French (`fr`), Spanish (`es`), Latin American Spanish (`es-mx`), Italian (`it`), Portuguese (`pt`), Brazilian Portuguese (`pt-br`), European Portuguese (`pt-pt`), German (`de`), Dutch (`nl`), Polish (`pl`), Russian (`ru`), Japanese (`ja`), Korean (`ko`), Traditional Chinese (`zh-tw`), Indonesian (`id`), Thai (`th`), and Simplified Chinese (`zh-cn`). Card data is not yet available for `pt-pt`, `nl`, `pl`, or `ru`; see the [project status page](/status) for current completion levels per language.

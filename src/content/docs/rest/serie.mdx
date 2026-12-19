@@ -89,10 +89,14 @@ The request returns [a Serie object](/reference/serie)
 
 ### 404 Response
 
-The serie was not found :( it will return a global error message (not translated)
+The serie was not found :( it will return an RFC 9457 error response (not translated)
 
 ```json
 {
-	"error": "Endpoint or id not found"
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/series/swsh-invalid",
+	"method": "GET"
 }
 ```

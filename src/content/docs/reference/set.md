@@ -13,10 +13,20 @@ description: Reference of a Pokemon TCG Set
 | symbol                   | String [Asset](/assets)                     | Yes      | Set Symbol (you can add .(webp\|png\|jpg) to customize the format                |
 | cardCount                | Object                                      |          | Contain information about the number of cards in the set                         |
 | cardCount.total          | Number                                      |          | The total amount of cards in this set (including hidden)                         |
+| cardCount.normal         | Number                                      |          | The amount of cards in this set that have a normal variant                       |
 | cardCount.official       | Number                                      |          | The amount of cards in this set (displayed on the bottom left/right of the card) |
 | cardCount.reverse        | Number                                      |          | The amount of cards in this set that can be found in reverse holo                |
 | cardCount.holo           | Number                                      |          | The amount of cards in this set that can be found in holo                        |
 | cardCount.firstEd        | Number                                      |          | The amount of cards in this set that can be found with the firstEdition Tag      |
+| variants                 | Object                                      | Yes      | Card variants available in this set                                              |
+| variants.normal          | Boolean                                     | Yes      | Indicates whether normal variants exist                                          |
+| variants.reverse         | Boolean                                     | Yes      | Indicates whether reverse holo variants exist                                    |
+| variants.holo            | Boolean                                     | Yes      | Indicates whether holo variants exist                                            |
+| variants.firstEdition    | Boolean                                     | Yes      | Indicates whether first edition variants exist                                   |
+| variants.wPromo          | Boolean                                     | Yes      | Indicates whether promotional variants exist                                     |
+| abbreviation             | Object                                      |          | Common abbreviations used for this set                                           |
+| abbreviation.official    | String                                      |          | The official abbreviation used by Pokémon Company                                |
+| abbreviation.localized   | String                                      |          | Localized abbreviation used in the current language                             |
 | serie                    | [SerieBrief](/reference/serie-brief)        |          | Informations about the serie                                                     |
 | tcgOnline                | String                                      | Yes      | Pokémon TCG Online Set code                                                      |
 | releaseDate              | String                                      |          | The set release date in the form yyyy-mm-dd                                      |

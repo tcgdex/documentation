@@ -8,7 +8,7 @@ description: A brief Pokémon TCG card (used in lists)
 | Property | Type                      | Nullable | Details                   |
 | -------- | ------------------------- | -------- | ------------------------- |
 | id       | String                    |          | The unique ID of the card |
-| localId  | String or Number          |          | Card Local ID             |
+| localId  | String                    |          | Card Local ID             |
 | name     | String                    |          | Card Name                 |
 | image    | String ([Asset](/assets)) | Yes      | Card Image (see Assets)   |
 

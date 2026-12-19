@@ -10,6 +10,9 @@ description: Reference of a Pokemon TCG Serie/Era
 | id   | String                                     |          | Serie Unique ID                                                          |
 | name | String                                     |          | Serie Name                                                               |
 | logo | String ([Asset](/assets))                  | Yes      | Serie logo (you can add .(`webp`, `png`, `jpg`) to customize the format) |
+| releaseDate | String                              |          | The serie release date in the form yyyy-mm-dd                           |
+| firstSet | [Set Brief](/reference/set-brief)       |          | The first set released in this serie                                     |
+| lastSet | [Set Brief](/reference/set-brief)        |          | The most recent set released in this serie                               |
 | sets | Array of [Set Brief](/reference/set-brief) |          | The list of sets linked to this serie                                    |
 
 ## Example
