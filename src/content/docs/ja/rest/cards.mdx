@@ -1,0 +1,97 @@
+---
+title: カードの検索
+description: REST API を使用して Pokémon TCG カードの一覧を取得する方法
+sidebar:
+  order: 3
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## リクエスト
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		$cards = $tcgdex->card->list(Query::create()->equal('name', 'furret'));
+		```
+		_[PHP SDK のセットアップ方法を見る](/ja/sdks/php)_
+
+		_[フィルタリングの完全なドキュメントはこちら](/ja/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[Javascript SDK のセットアップ方法を見る](/ja/sdks/javascript)_
+
+		_[フィルタリングの完全なドキュメントはこちら](/ja/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[TypeScript SDK のセットアップ方法を見る](/ja/sdks/typescript)_
+
+		_[フィルタリングの完全なドキュメントはこちら](/ja/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		CardResume[] cards = tcgdex.fetchCards();
+		```
+		_[Java SDK のセットアップ方法を見る](/ja/sdks/java)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCards()
+		```
+		_[Kotlin SDK のセットアップ方法を見る](/ja/sdks/kotlin)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards
+		```
+		_[URL の準備方法を見る](/ja/rest)_
+
+		_[フィルタリングのドキュメント](/ja/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## レスポンス例
+
+### 200 レスポンス
+
+リクエストは [`CardBrief` オブジェクトの配列](/ja/reference/card-brief)を返します
+
+```json
+[
+	{
+		"id": "base4-1",
+		"localId": "1",
+		"name": "Alakazam",
+		"image": "https://assets.tcgdex.net/en/base/base4/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY99",
+		"localId": "XY99",
+		"name": "Aerodactyl Spirit Link",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY99"
+	}
+]
+```

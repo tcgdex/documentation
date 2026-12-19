@@ -1,0 +1,212 @@
+---
+title: Outros endpoints
+description: Os restantes endpoints que disponibilizam contexto adicional
+sidebar:
+  order: 10
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+os restantes endpoints das aplicações, principalmente para fins de listagem.
+
+- `categories`: As diferentes categorias de cartas disponíveis
+- `hp`: Os diferentes valores de HP disponíveis
+- `illustrators`: Os diferentes ilustradores de cartas
+- `rarities`: As diferentes raridades de cartas
+- `retreats`: Os diferentes custos de retirada dos Pokémon
+- `types`: Os diferentes tipos de Pokémon
+
+## Pedido
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		// List cards categories
+		$categories = $tcgdex->fetchCategories();
+		// List cards HPs
+		$hps = $tcgdex->fetchHps();
+		// List cards illustrators
+		$illustrators = $tcgdex->fetchIllustrators();
+		// List cards rarities
+		$rarities = $tcgdex->fetchRarities();
+		// List cards retreat costs
+		$retreats = $tcgdex->fetchRetreats();
+		// List cards types
+		$types = $tcgdex->fetchTypes();
+		```
+		_[Saiba como configurar o SDK PHP](/pt-pt/sdks/php)_
+	</TabItem>
+	<TabItem label="Javascript">
+		```javascript
+		// List cards types
+		const types = await tcgdex.fetch('types')
+		// List cards retreat costs
+		const retreats = await tcgdex.fetch('retreats')
+		// List cards rarities
+		const rarities = await tcgdex.fetch('rarities')
+		// List cards illustrators
+		const illustrators = await tcgdex.fetch('illustrators')
+		// List cards HPs
+		const hp = await tcgdex.fetch('hp')
+		// List cards categories
+		const categories = await tcgdex.fetch('categories')
+		// list the different pokedex ids are in the DB
+		const dexIds = await tcgdex.fetch('dex-ids')
+		// list the different energy types
+		const energyTypes = await tcgdex.fetch('energy-types')
+		// list the different regulation marks
+		const regulationMarks = await tcgdex.fetch('regulation-marks')
+		// list the different pokemon stages
+		const stages = await tcgdex.fetch('stages')
+		// list the different suffixes
+		const suffixes = await tcgdex.fetch('suffixes')
+		// list the different trainer types
+		const trainerTypes = await tcgdex.fetch('trainer-types')
+		// list the different variants
+		const variants = await tcgdex.fetch('variants')
+		```
+		_[Saiba como configurar o SDK Javascript](/pt-pt/sdks/javascript)_
+
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		// List cards types
+		const types = await tcgdex.fetch('types')
+		// List cards retreat costs
+		const retreats = await tcgdex.fetch('retreats')
+		// List cards rarities
+		const rarities = await tcgdex.fetch('rarities')
+		// List cards illustrators
+		const illustrators = await tcgdex.fetch('illustrators')
+		// List cards HPs
+		const hp = await tcgdex.fetch('hp')
+		// List cards categories
+		const categories = await tcgdex.fetch('categories')
+		// list the different pokedex ids are in the DB
+		const dexIds = await tcgdex.fetch('dex-ids')
+		// list the different energy types
+		const energyTypes = await tcgdex.fetch('energy-types')
+		// list the different regulation marks
+		const regulationMarks = await tcgdex.fetch('regulation-marks')
+		// list the different pokemon stages
+		const stages = await tcgdex.fetch('stages')
+		// list the different suffixes
+		const suffixes = await tcgdex.fetch('suffixes')
+		// list the different trainer types
+		const trainerTypes = await tcgdex.fetch('trainer-types')
+		// list the different variants
+		const variants = await tcgdex.fetch('variants')
+		```
+		_[Saiba como configurar o SDK Typescript](/pt-pt/sdks/typescript)_
+
+	</TabItem>
+	<TabItem label="Java">
+		```java
+		// List cards types
+		String[] types = tcgdex.fetchTypes();
+		// List cards retreat costs
+		String[] retreats = tcgdex.fetchRetreats();
+		// List cards rarities
+		String[] rarities = tcgdex.fetchRarities();
+		// List cards illustrators
+		String[] illustrators = tcgdex.fetchIllustrators();
+		// List cards HPs
+		String[] hps = tcgdex.fetchHPs();
+		// List cards categories
+		String[] categories = tcgdex.fetchCategories();
+		// list the different pokedex ids are in the DB
+		String[] dexIds = tcgdex.fetchDexIds();
+		// list the different energy types
+		String[] energyTypes = tcgdex.fetchEnergyTypes();
+		// list the different regulation marks
+		String[] regulationMarks = tcgdex.fetchRegulationMarks();
+		// list the different pokemon stages
+		String[] stages = tcgdex.fetchStages();
+		// list the different suffixes
+		String[] suffixes = tcgdex.fetchSuffixes();
+		// list the different trainer types
+		String[] trainerTypes = tcgdex.fetchTrainerTypes();
+		// list the different variants
+		String[] variants = tcgdex.fetchVariants();
+		```
+		_[Saiba como configurar o SDK Java](/pt-pt/sdks/java)_
+
+	</TabItem>
+	<TabItem label="Kotlin">
+		```kotlin
+		// List cards types
+		val types = tcgdex.fetchTypes();
+		// List cards retreat costs
+		val retreats = tcgdex.fetchRetreats();
+		// List cards rarities
+		val rarities = tcgdex.fetchRarities();
+		// List cards illustrators
+		val illustrators = tcgdex.fetchIllustrators();
+		// List cards HPs
+		val hps = tcgdex.fetchHPs();
+		// List cards categories
+		val categories = tcgdex.fetchCategories();
+		// list the different pokedex ids are in the DB
+		val dexIds = tcgdex.fetchDexIds();
+		// list the different energy types
+		val energyTypes = tcgdex.fetchEnergyTypes();
+		// list the different regulation marks
+		val regulationMarks = tcgdex.fetchRegulationMarks();
+		// list the different pokemon stages
+		val stages = tcgdex.fetchStages();
+		// list the different suffixes
+		val suffixes = tcgdex.fetchSuffixes();
+		// list the different trainer types
+		val trainerTypes = tcgdex.fetchTrainerTypes();
+		// list the different variants
+		val variants = tcgdex.fetchVariants();
+		```
+		_[Saiba como configurar o SDK Kotlin](/pt-pt/sdks/kotlin)_
+	</TabItem>
+	<TabItem label="cURL">
+		```
+		// List cards types
+		https://api.tcgdex.net/v2/en/types
+		// List cards retreat costs
+		https://api.tcgdex.net/v2/en/retreats
+		// List cards rarities
+		https://api.tcgdex.net/v2/en/rarities
+		// List cards illustrators
+		https://api.tcgdex.net/v2/en/illustrators
+		// List cards HPs
+		https://api.tcgdex.net/v2/en/hp
+		// List cards categories
+		https://api.tcgdex.net/v2/en/categories
+		// list the different pokedex ids are in the DB
+		https://api.tcgdex.net/v2/en/dex-ids
+		// list the different energy types
+		https://api.tcgdex.net/v2/en/energy-types
+		// list the different regulation marks
+		https://api.tcgdex.net/v2/en/regulation-marks
+		// list the different pokemon stages
+		https://api.tcgdex.net/v2/en/stages
+		// list the different suffixes
+		https://api.tcgdex.net/v2/en/suffixes
+		// list the different trainer types
+		https://api.tcgdex.net/v2/en/trainer-types
+		// list the different variants
+		https://api.tcgdex.net/v2/en/variants
+		```
+		_[Saiba como preparar os seus URL](/pt-pt/rest)_
+
+	</TabItem>
+</Tabs>
+
+## Resposta de exemplo
+
+_nota: resposta para os HPs_
+
+```json
+[
+	10,
+	30,
+	40,
+	...,
+	320,
+	330,
+	340
+]
+```

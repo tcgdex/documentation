@@ -1,0 +1,96 @@
+---
+title: A API multilingue de Pokémon TCG
+description: TCGdex é uma API multilingue para o Pokémon TCG, com dados detalhados sobre cartas, conjuntos e outros, e acesso fácil através de APIs REST/GraphQL e vários SDKs.
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "A API multilingue de Pokémon TCG - TCGdex API"
+hero:
+  tagline: Todas as informações das suas cartas disponíveis livremente e em código aberto!
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: Carta do JCC Pokémon que representa Furret combinada com a sua representação JSON
+  actions:
+    - text: Experimente com um SDK
+      link: /pt/sdks
+      icon: right-arrow
+      variant: primary
+    - text: Verifique os endpoints
+      link: /pt/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## O que está disponível
+
+<CardGrid stagger>
+	<Card title="18 idiomas suportados" icon="heart">
+		A API aceita **18** códigos de idioma, com níveis de preenchimento variados!
+
+		**Idiomas com dados de cartas** :
+			- Inglês, francês, espanhol, espanhol latino-americano (`es-mx`)
+			- Italiano, português, português do Brasil, alemão
+			- Japonês, coreano, chinês (tradicional), chinês (simplificado), indonésio, tailandês
+
+		**Em breve** :
+			- Português (Portugal), neerlandês, polaco, russo
+
+		*nota: cada idioma tem níveis de preenchimento diferentes; [verifique o estado do projeto aqui](/pt/status)*
+	</Card>
+	<Card title="uma API REST JSON" icon="add-document">
+		Uma [API REST JSON completa](/pt/rest) para obter informações de qualquer carta
+
+		- Endpoints de [Cartas](/pt/rest/cards)
+		- Endpoints de [Conjuntos](/pt/rest/sets)
+		- Endpoints de [Séries](/pt/rest/series)
+		- Endpoints dos campos de [Carta](/pt/rest/other-fields)
+
+		A filtragem e a paginação também são suportadas nas operações de listagem
+
+		Vários SDKs estão disponíveis para ajudar a começar :
+		- [Java](/pt/sdks/java)/[Kotlin](/pt/sdks/kotlin)
+		- [PHP](/pt/sdks/php)
+		- [JavaScript](/pt/sdks/javascript)/[TypeScript](/pt/sdks/typescript)
+		- [Python](/pt/sdks/python)
+		- [Rust](/pt/sdks/rust)
+	</Card>
+	<Card title="uma API GraphQL" icon="setting">
+	A [API GraphQL](/pt/graphql) permite fazer as suas próprias consultas
+		- `Card` e `Cards` para obter carta(s)
+		- `Set` e `Sets` para obter conjunto(s)
+		- `Serie` e `Series` para obter série(s)
+
+		As consultas suportam filtragem e paginação
+	</Card>
+	<Card title="Integração TCG Pocket" icon="rocket">
+		Aceda a dados de cartas Pokémon que funcionam perfeitamente com o TCG Pocket.
+
+		- Informações e estatísticas completas das cartas
+		- Imagens de cartas de alta qualidade
+		- Detalhes de conjuntos e séries
+		- Suporte para os 9 idiomas do TCG Pocket
+		- Verifique qual carta está em qual Booster
+
+		Consulte a nossa [integração TCG Pocket](/pt/tcg-pocket) para saber mais.
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## Quer ajudar a comunidade? Junte-se a nós!
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Participe no nosso Discord" description="O Discord é a nossa principal forma de comunicação entre os membros da comunidade" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Coloque uma estrela no repositório!" description="Ajude o nosso repositório a chegar à lua colocando uma estrela no GitHub" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Contribua" description="Contribuir ajudá-lo-á a si e a outros membros da comunidade" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="Patrocine o projeto" description="Manter a API é caro; além disso, recebe algum retorno sobre o seu investimento :D" />
+</CardGrid>

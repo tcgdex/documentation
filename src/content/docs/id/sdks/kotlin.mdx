@@ -1,0 +1,66 @@
+---
+title: SDK Kotlin
+description: Pelajari cara memasang dan menggunakan SDK Kotlin TCGdex
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk/overview">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="Versi Paket" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="Bintang GitHub" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="SDK Java TCGdex dirilis di bawah lisensi MIT." />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="SDK Kotlin/Java TCGdex dirilis di bawah lisensi MIT." />
+	</a>
+</p>
+
+## Instalasi
+
+<Tabs>
+	<TabItem label="Gradle (Groovy)">
+			Tambahkan dependensi di `build.gradle` Anda
+
+				```groovy
+				dependencies {
+					implementation 'net.tcgdex:sdk:{Version}'
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Gradle (Kotlin)">
+			Tambahkan dependensi di `build.gradle.kts` Anda
+
+				```groovy
+				dependencies {
+					implementation("net.tcgdex:sdk:{Version}")
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Maven">
+			Tambahkan **dependensi** di `pom.xml` Anda
+
+				```xml
+				<dependency>
+					<groupId>net.tcgdex</groupId>
+					<artifactId>sdk</artifactId>
+					<version>{Version}</version>
+				</dependency>
+				```
+	</TabItem>
+</Tabs>
+
+## Penggunaan
+
+Sedang dikerjakan
+
+Anda dapat memeriksa [dokumentasi API REST JSON](/id/rest) dan memilih tab yang sesuai untuk melihat perintah khusus untuk SDK Anda
+
+### Kode Sumber
+
+[Kode sumber SDK tersedia di GitHub!](https://github.com/tcgdex/java-sdk)

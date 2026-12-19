@@ -1,0 +1,133 @@
+---
+title: 常見問題
+description: 關於 TCGdex API 的常見問題解答 — 價格、變體、圖片與資料貢獻。
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## 價格
+
+<Aside type="note">
+  卡片可能包含選填欄位 `variants_detailed`，用來描述每張卡片的已知變體，包括其類型、選填子類型、郵戳、箔面以及各變體的市集 ID 與價格。只有在有詳細變體資料時才會出現此欄位。隨著資料持續連結，這些市集 ID 的涵蓋範圍與準確度會不斷提升，您不需要進行任何操作。
+</Aside>
+
+### 為什麼有些卡片沒有顯示價格資料？
+
+並非每張卡片都在 Cardmarket 或 TCGPlayer 上架。最常見的情況如下：
+
+- **舊系列的 EX / Full Art 卡片**（BW 時代、HGSS 時代）— 這些卡片許多在兩個市集都沒有個別上架，因此該供應商項目（`pricing.cardmarket` 或 `pricing.tcgplayer`）為 `null`。
+- **非常新的發行** — 新卡片可能還沒有足夠的市場活動，因此尚未出現在我們的價格資訊來源中。
+- **區域限定** — 只在特定市場發行的卡片，可能只會出現在其中一個供應商，或兩者皆無。
+
+每筆卡片回應都包含一個 `pricing` 物件，其中含有 `cardmarket` 與 `tcgplayer` 鍵。如果供應商沒有某張卡片的資料，其值會是 `null`，而不是省略整個 `pricing` 物件。隨著市集資料持續連結，涵蓋範圍將會改善。
+
+### 為什麼一般卡片會顯示與其特殊插畫稀有相同的價格？
+
+價格是使用卡片 ID 比對 Cardmarket 與 TCGPlayer 的上架資訊，而 `variants_detailed`（若有提供）會儲存各變體的明確市集 ID。在某些情況下，同一隻寶可夢的兩種不同印刷仍可能被對應到同一筆外部上架資訊 — 導致它們顯示相同的價格。
+
+請謹慎看待不同稀有度之間共用寶可夢名稱的卡片價格，若發現具體的不符之處請回報。
+
+### 為什麼有些 Cardmarket 或 TCGPlayer ID 是錯的？
+
+`variants_detailed` 中的每個項目都能為 Cardmarket 與 TCGPlayer 攜帶各自的明確 `thirdParty` ID，且在可用時會依變體解析價格。如果某個變體仍有錯誤或缺少的市集 ID，您可以透過 [Discord](https://tcgdex.dev/discord) 或 [GitHub issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A) 回報。
+
+---
+
+## 變體與卡片資料
+
+<Aside type="note">
+  每張卡片都包含一個 `variants` 物件，並可能包含選填的 `variants_detailed` 陣列。若有提供，`variants_detailed` 會提供更豐富的各變體資訊，包括變體類型、選填的子類型/郵戳/箔面/尺寸、市集 ID 與變體價格；若沒有詳細變體資料，伺服器會省略此欄位。
+</Aside>
+
+### normal / reverse / holo 變體如何運作？
+
+目前每個卡片物件都包含一個 `variants` 欄位，用來描述已知存在的印刷版本：
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+值為 `true` 表示已知該印刷版本存在。若有提供，`variants_detailed` 陣列會進一步擴充此資訊，加入各變體的市集專屬 ID 與價格，讓價格與資料查詢更加準確。
+
+如果某個變體在特定系列顯示明顯不正確的資料（例如 Ascended Heroes 的變體），歡迎透過 [Discord](https://tcgdex.dev/discord) 或 [GitHub issue](https://github.com/tcgdex/cards-database/issues) 回報，不過許多已知問題已納入持續進行的改善中。
+
+### 為什麼某張卡片在系列中遺漏，或顯示錯誤的本機 ID？
+
+卡片資料由社群維護。如果您發現缺少卡片或 `localId` 不正確，可以直接在 [cards database 儲存庫](https://github.com/tcgdex/cards-database) 貢獻修正。
+
+---
+
+## 圖片
+
+### 為什麼有些卡片圖片遺漏了？
+
+卡片圖片與卡片資料分開託管。當圖片已被貢獻並處理後，API 回應中就會出現圖片 URL。如果卡片沒有 `image` 欄位，表示圖片尚未加入資料庫。
+
+### 我要如何貢獻遺漏的卡片圖片？
+
+目前圖片貢獻是透過 [Discord 社群](https://tcgdex.dev/discord) 處理。請在該處聯絡我們，維護人員會引導您完成流程。
+
+<Aside type="tip">
+  貢獻圖片時，建議使用 PNG 或 WebP 格式的高解析度掃描檔。關於圖片 URL 的結構詳情，請參閱 [Assets 文件](/zh-tw/assets)。
+</Aside>
+
+### 為什麼圖片 URL 沒有副檔名？
+
+這是刻意設計的 — 完整說明請參閱 [Assets 管理](/zh-tw/assets) 頁面。品質與副檔名由您自行附加：
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## 貢獻與問題回報
+
+### 我要如何回報錯誤的資料？
+
+- **Discord** — 最快獲得回覆的方式：[tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — 用於程式錯誤與資料錯誤：[cards-database issues](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+請包含受影響的卡片 ID（例如 `bw10-99`），以及哪裡有誤與正確值應為何的說明。
+
+### 我要如何貢獻卡片資料或翻譯？
+
+卡片資料庫是開放原始碼的。您可以提交 pull request 來新增遺漏的卡片、修正資料或新增翻譯：
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="GitHub 上的 cards-database" description="所有卡片資料與翻譯的主要儲存庫" />
+  <LinkCard href="https://tcgdex.dev/discord" title="加入我們的 Discord" description="在貢獻前提出問題並取得協助" />
+</CardGrid>
+
+翻譯檔案位於儲存庫的 `meta/translations` 目錄中。
+
+---
+
+## API 一般問題
+
+### 需要驗證嗎？
+
+不需要。TCGdex API 可免費使用，且不需要 API 金鑰。
+
+### 有速率限制嗎？
+
+沒有公開的硬性速率限制，但請多多體諒。若需要大量資料，請在本機快取回應，而不是重複取得相同的資料。
+
+### API 支援哪些格式？
+
+REST API 會傳回 JSON。另外也提供 [GraphQL API](/zh-tw/graphql)，可進行更具彈性的查詢。
+
+### 支援哪些語言？
+
+API 接受 18 種語言代碼：英文（`en`）、法文（`fr`）、西班牙文（`es`）、拉丁美洲西班牙文（`es-mx`）、義大利文（`it`）、葡萄牙文（`pt`）、巴西葡萄牙文（`pt-br`）、歐洲葡萄牙文（`pt-pt`）、德文（`de`）、荷蘭文（`nl`）、波蘭文（`pl`）、俄文（`ru`）、日文（`ja`）、韓文（`ko`）、繁體中文（`zh-tw`）、印尼文（`id`）、泰文（`th`）與簡體中文（`zh-cn`）。目前尚未提供 `pt-pt`、`nl`、`pl` 或 `ru` 的卡片資料；請參閱 [專案狀態頁面](/zh-tw/status) 以瞭解各語言目前的完成程度。

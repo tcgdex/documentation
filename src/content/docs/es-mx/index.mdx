@@ -1,0 +1,96 @@
+---
+title: La API multilingüe de Pokémon TCG
+description: TCGdex es una API multilingüe para el Pokémon TCG, con datos detallados sobre tarjetas, sets y más, y acceso sencillo mediante API REST/GraphQL y varios SDK.
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "La API multilingüe de Pokémon TCG - TCGdex API"
+hero:
+  tagline: ¡Toda la información de tus tarjetas, disponible gratis y en código abierto!
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: Tarjeta del JCC Pokémon que representa a Furret combinada con su representación JSON
+  actions:
+    - text: Prueba con un SDK
+      link: /es-mx/sdks
+      icon: right-arrow
+      variant: primary
+    - text: Revisa los endpoints
+      link: /es-mx/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## Qué hay disponible
+
+<CardGrid stagger>
+	<Card title="18 idiomas disponibles" icon="heart">
+		La API acepta **18** códigos de idioma, ¡con distintos niveles de avance!
+
+		**Idiomas con datos de tarjetas** :
+			- Inglés, francés, español, español de Latinoamérica (`es-mx`)
+			- Italiano, portugués, portugués de Brasil, alemán
+			- Japonés, coreano, chino (tradicional), chino (simplificado), indonesio, tailandés
+
+		**Muy pronto** :
+			- Portugués (Portugal), neerlandés, polaco, ruso
+
+		*nota: cada idioma tiene distintos niveles de avance; [revisa aquí el estado del proyecto](/es-mx/status)*
+	</Card>
+	<Card title="una API REST JSON" icon="add-document">
+		Una [API REST JSON muy completa](/es-mx/rest) para obtener información de cualquier tarjeta
+
+		- Endpoints de [tarjetas](/es-mx/rest/cards)
+		- Endpoints de [sets](/es-mx/rest/sets)
+		- Endpoints de [series](/es-mx/rest/series)
+		- Endpoints de campos de [tarjeta](/es-mx/rest/other-fields)
+
+		Las operaciones de listado también admiten filtrado y paginación
+
+		Hay varios SDK disponibles para ayudarte a empezar :
+		- [Java](/es-mx/sdks/java)/[Kotlin](/es-mx/sdks/kotlin)
+		- [PHP](/es-mx/sdks/php)
+		- [JavaScript](/es-mx/sdks/javascript)/[TypeScript](/es-mx/sdks/typescript)
+		- [Python](/es-mx/sdks/python)
+		- [Rust](/es-mx/sdks/rust)
+	</Card>
+	<Card title="una API GraphQL" icon="setting">
+	La [API GraphQL](/es-mx/graphql) te permite hacer tus propias consultas
+		- `Card` y `Cards` para obtener tarjeta(s)
+		- `Set` y `Sets` para obtener set(s)
+		- `Serie` y `Series` para obtener serie(s)
+
+		Las consultas admiten filtrado y paginación
+	</Card>
+	<Card title="Integración con TCG Pocket" icon="rocket">
+		Accede a datos de tarjetas Pokémon que funcionan perfectamente con TCG Pocket.
+
+		- Información y estadísticas completas de las tarjetas
+		- Imágenes de tarjetas de alta calidad
+		- Detalles de sets y series
+		- Compatibilidad con los 9 idiomas de TCG Pocket
+		- Revisa qué tarjeta está en cada Booster
+
+		Conoce nuestra [integración con TCG Pocket](/es-mx/tcg-pocket) para saber más.
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## ¿Quieres ayudar a la comunidad? ¡Únete!
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Únete a nuestro Discord" description="Discord es nuestra principal forma de comunicación entre los miembros de la comunidad" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="¡Dale una estrella al repositorio!" description="Ayuda a que nuestro repositorio llegue a la luna dándole una estrella en GitHub" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Contribuye" description="Contribuir te ayudará a ti y a los demás miembros de la comunidad" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="Patrocina el proyecto" description="La API es costosa de mantener, además obtienes algo a cambio de tu inversión :D" />
+</CardGrid>

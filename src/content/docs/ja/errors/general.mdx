@@ -1,0 +1,26 @@
+---
+title: 一般的なエラー
+description: TCGdex API サーバーが不正な動作をしました
+---
+
+このエラーは、サーバーが不正な動作をしてリクエストがクラッシュしたことを意味します。
+
+複数の原因が考えられますが、エラーは [Discord サポートチャンネル](https://discord.gg/KUEH6hexMs) または [GitHub の issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A) に送信してください。
+
+## ステータスコード
+
+### 500
+
+一般的なサーバーエラー
+
+## 例
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

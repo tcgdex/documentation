@@ -1,0 +1,122 @@
+---
+title: Integracja z Pokémon TCG Pocket
+description: Bezproblemowo integruj dane Pokémon TCG Pocket z wielojęzycznym API TCGdex. Uzyskaj dostęp do szczegółowych informacji o kartach, obrazów oraz danych o zestawach i boosterach, aby ulepszyć swoje aplikacje.
+sidebar:
+  order: 900
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: Z łatwością integruj dane Pokémon TCG Pocket ze swoimi aplikacjami
+  image:
+    file: "../../../assets/tcg-pocket/logo.png"
+    alt: "Logo Pokémon TCG Pocket"
+  actions:
+    - text: Rozpocznij
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: Zobacz przykłady SDK
+      link: "#sdk-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+API TCGdex udostępnia szczegółowe dane o kartach Pokémon, które bezproblemowo współpracują z TCG Pocket, dając programistom łatwy dostęp do kompleksowych informacji o kartach Pokémon dla aplikacji TCG Pocket.
+
+## Czym jest Pokémon TCG Pocket?
+
+Pokémon TCG Pocket to aplikacja mobilna opracowana przez The Pokémon Company, Creatures Inc. (pierwotnych twórców TCG) oraz DeNA Co., Ltd. Wydana 30 października 2024 roku aplikacja przenosi Pokémon Trading Card Game na urządzenia mobilne z przejrzystym interfejsem i uproszczoną rozgrywką.
+
+Najważniejsze funkcje:
+
+- **Darmowe dzienne paczki**: gracze mogą codziennie otwierać dwie darmowe cyfrowe paczki boosterów
+- **Immersyjne karty**: specjalne karty 3D, które ożywiają ilustracje za pomocą dynamicznych elementów
+- **Uproszczona rozgrywka**: uproszczone zasady i talie złożone z 20 kart, dostosowane do gry na telefonie
+- **Cyfrowa kolekcja**: organizuj i prezentuj swoje karty dzięki funkcjom udostępniania
+- **Szybkie pojedynki**: szybkie starcia zoptymalizowane pod kątem gry mobilnej
+- **Wiele języków**: pełne wsparcie dla 9 różnych języków
+
+## Dostępne dane
+
+Nasze API udostępnia następujące dane, których możesz używać z TCG Pocket:
+
+- **Informacje o kartach**: pełne szczegóły kart, w tym nazwy, typy i zdolności
+- **Obrazy kart**: wysokiej jakości ilustracje kart w wielu rozdzielczościach
+- **Informacje o zestawach**: pełne szczegóły zestawów kart, w tym daty wydania i listy kart
+- **Wsparcie wielu języków**: dane we wszystkich 9 językach obsługiwanych przez TCG Pocket
+- **Atrybuty kart**: szczegółowe dane dotyczące ataków, PŻ i innych elementów rozgrywki
+- **Boostery**: sprawdź, w którym boosterze (lub boosterach) dostępna jest każda karta
+
+<a id="getting-started"></a>
+
+## Pierwsze kroki
+
+Wszystkie karty TCG Pocket są zorganizowane w serii `tcgp` w naszym API.
+
+Dzięki temu łatwo uzyskać dostęp do kart dostępnych w aplikacji TCG Pocket.
+
+Tworząc aplikacje towarzyszące TCG Pocket, warto odpytać tę serię, aby upewnić się, że pracujesz z właściwymi kartami.
+
+Aby zacząć korzystać z naszego API z TCG Pocket:
+
+1. **Wybierz sposób dostępu do danych**:
+   - [API REST](/pl/rest) do prostych żądań HTTP
+   - [API GraphQL](/pl/graphql) do elastycznych zapytań o dane
+   - [SDK](/pl/sdks) dla preferowanego języka programowania
+
+2. **Pobierz dane kart TCG Pocket**:
+
+   <a id="sdk-examples"></a>
+
+   ```javascript
+   // or using an SDK
+   const sdk = new TCGdex('en');
+   const { sets } = await sdk.serie.get('tcgp');
+
+   // Example: Getting sets from a TCG Pocket set
+   const response = await fetch('https://api.tcgdex.net/v2/en/series/tcgp');
+   const { sets } = await response.json();
+   ```
+
+   ```javascript
+   // or using an SDK
+   const sdk = new TCGdex('en');
+   const { cards } = await sdk.set.get('A1');
+
+   // Example: Getting cards from a TCG Pocket set
+   const response = await fetch('https://api.tcgdex.net/v2/en/sets/A1');
+   const { cards } = await response.json();
+   ```
+
+3. **Ulepsz swoją aplikację**:
+   Wykorzystaj nasze dane do tworzenia funkcji, które uzupełniają i wzbogacają doświadczenie TCG Pocket.
+
+## TCG Pocket w ekosystemie Pokémon
+
+Pokémon TCG Pocket wnosi wyjątkowe atuty do doświadczenia Pokémon TCG:
+
+- **Projekt zoptymalizowany pod urządzenia mobilne** sprawia, że kolekcjonowanie i walka są dostępne na smartfonach i tabletach
+- **Ulepszone cyfrowe karty** mają specjalne efekty wizualne niemożliwe do uzyskania na kartach fizycznych
+- **Potencjał międzyplatformowy** oferuje sposoby łączenia cyfrowych i fizycznych kolekcji kart
+
+Nasze API zapewnia bazę danych potrzebną do tworzenia aplikacji wzbogacających te funkcje TCG Pocket.
+
+## Zasoby społeczności
+
+<CardGrid>
+  <LinkCard
+    href="/pl/sdks"
+    title="SDK"
+    description="Skorzystaj z naszych oficjalnych implementacji SDK, aby usprawnić integrację"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="Dołącz do naszego Discorda"
+    description="Uzyskaj pomoc w integracji PTCG Pocket od naszej społeczności"
+  />
+  <LinkCard
+    href="/pl/rest/filtering-sorting-pagination"
+    title="Zaawansowane filtrowanie"
+    description="Dowiedz się, jak filtrować wyniki API pod kątem swoich konkretnych potrzeb związanych z PTCG Pocket"
+  />
+</CardGrid>

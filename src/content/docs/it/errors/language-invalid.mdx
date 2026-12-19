@@ -1,0 +1,50 @@
+---
+title: Errore di lingua non valida
+description: La lingua in cui stai cercando non è disponibile nell'API
+---
+
+L'API di TCGdex segue le lingue ufficiali pubblicate da Pokémon.
+
+Ciò significa che le traduzioni e/o le carte non ufficiali non dovrebbero trovarsi nell'API.
+
+Ricevi questo codice di stato perché stai tentando di recuperare informazioni in una lingua errata.
+
+L'elenco delle lingue disponibili è il seguente:
+- `en`: inglese
+- `fr`: francese
+- `es`: spagnolo
+- `es-mx`: spagnolo (America Latina)
+- `it`: italiano
+- `pt`: portoghese
+- `pt-br`: portoghese brasiliano
+- `pt-pt`: portoghese del Portogallo
+- `de`: tedesco
+- `nl`: olandese
+- `pl`: polacco
+- `ru`: russo
+- `ja`: giapponese
+- `ko`: coreano
+- `zh-tw`: cinese tradizionale
+- `id`: indonesiano
+- `th`: thailandese
+- `zh-cn`: cinese semplificato
+
+## Codice di stato
+
+### 404
+
+La lingua che stai usando non è valida
+
+## Esempio
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/language-invalid",
+	"title": "The chosen language is not available in the database",
+	"status": 404,
+	"endpoint": "/jp/cards",
+	"method": "GET",
+	"lang": "jp",
+	"details": "You must use one of the following languages (en, fr, es, es-mx, it, pt, pt-br, pt-pt, de, nl, pl, ru, ja, ko, zh-tw, id, th, zh-cn) while you used \"jp\""
+}
+```

@@ -1,0 +1,210 @@
+---
+title: SDK для Python
+description: Узнайте, как установить и использовать SDK для Python от TCGdex
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://www.tcgdex.net">
+		<img src="https://www.tcgdex.net/assets/og.png" alt="Главное изображение TCGdex" />
+	</a>
+</p>
+<p class="flex gap-2 justify-center">
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/v/tcgdex-sdk?style=flat-square" alt="Версия PyPI" />
+	</a>
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/dm/tcgdex-sdk?style=flat-square" alt="Загрузки PyPI" />
+	</a>
+		<a href="https://github.com/tcgdex/python-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/python-sdk?style=flat-square" alt="Звёзды на GitHub" />
+	</a>
+	<a href="https://github.com/tcgdex/python-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/python-sdk/build.yml?style=flat-square" alt="Статус сборки" />
+	</a>
+	<a href="https://discord.gg/peACSRMZ7V">
+		<img src="https://img.shields.io/discord/857231041261076491?color=%235865F2&label=Discord&style=flat-square" alt="Ссылка на Discord" />
+	</a>
+</p>
+
+Полностью типизированный SDK для Python для API TCGdex, который позволяет получать данные Pokémon Trading Card Game как в асинхронном, так и в синхронном режиме.
+
+```python
+from tcgdexsdk import TCGdex
+from tcgdexsdk.enums import Extension
+
+# Init the SDK
+tcgdex = TCGdex()
+
+# Fetch a card in one line
+card = await tcgdex.card.get("swsh3-136")
+# Or use the sync version
+card = tcgdex.card.getSync("swsh3-136")
+
+print(f"Found: {card.name} ({card.localId}/{card.set.cardCount.total})")
+```
+
+## Установка и базовая настройка
+
+<Steps>
+
+1. Установите SDK с помощью pip:
+	```bash
+	pip install tcgdex-sdk
+	```
+
+2. Импортируйте и инициализируйте:
+	```python
+	from tcgdexsdk import TCGdex, Language
+
+	tcgdex = TCGdex() # Initialize with default language (English)
+
+	# Initialize with language as string
+	tcgdex = TCGdex("en")
+
+	# Or using the Language enum
+	tcgdex = TCGdex(Language.EN)
+	```
+
+3. Начните отправлять запросы:
+	```python
+	# Async usage
+	card = await tcgdex.card.get("swsh3-136")
+
+	# Sync usage
+	card = tcgdex.card.getSync("swsh3-136")
+	```
+</Steps>
+
+## Ключевые возможности
+
+- **Безопасность типов**: Все модели полностью типизированы для лучшей интеграции с IDE
+- **Двойной API**: Асинхронный и синхронный интерфейсы
+- **Гибкие запросы**: Мощный конструктор запросов для фильтрации и сортировки результатов
+- **Поддержка нескольких языков**: Доступ к данным карт на разных языках
+- **Комплексные модели**: Подробные модели данных для карт, наборов, серий и многого другого
+- **Доступ к изображениям**: Прямой доступ к изображениям карт и символам наборов
+
+## Конечные точки
+
+SDK предоставляет специализированные конечные точки для разных типов данных:
+
+```python
+sdk = TCGdex()
+
+# Base card endpoint
+sdk.card          # Full card information
+
+# Collection endpoints
+sdk.set            # Card sets (e.g., "Darkness Ablaze")
+sdk.serie          # Card series (e.g., "Sword & Shield")
+
+# Card data endpoints
+sdk.rarity        # Card rarities
+sdk.hp            # HP values
+sdk.illustrator   # Card illustrators
+
+# Game mechanics endpoints
+sdk.type          # Pokémon types
+sdk.energyType    # Energy types
+sdk.retreat       # Retreat costs
+sdk.stage         # Evolution stages
+
+# Card details endpoints
+sdk.variant        # Card variants (holo, reverse, etc.)
+sdk.suffix         # Card suffixes
+sdk.regulationMark # Regulation marks
+sdk.dexId          # Pokédex IDs
+```
+
+## Примеры запросов
+
+SDK включает мощный конструктор запросов для фильтрации и сортировки результатов:
+
+```python
+from tcgdexsdk import TCGdex, Query
+
+sdk = TCGdex()
+
+# Find all cards with specific name
+furrets = await sdk.card.list(Query().equal("name", "Furret"))
+
+# Find cards with 'ban' in illustrator name (case-insensitive)
+ban_cards = await sdk.card.list(Query().contains("illustrator", "ban"))
+
+# Find high HP Pokémon, sorted by HP
+tanks = await sdk.card.list(
+    Query()
+        .greaterThan("hp", 200)
+        .sort("hp", "DESC")
+)
+
+# Find cards with no attacks but with abilities
+basics = await sdk.card.list(
+    Query()
+        .isNull("attacks")
+        .notNull("abilities")
+)
+
+# Pagination support
+page2 = await sdk.card.list(
+    Query().paginate(page=2, itemsPerPage=20)
+)
+```
+
+## Поддержка языков
+
+SDK поддерживает несколько языков для данных карт:
+
+```python
+from tcgdexsdk import TCGdex, Language
+
+# Using string codes
+en_sdk = TCGdex("en")  # English
+fr_sdk = TCGdex("fr")  # French
+de_sdk = TCGdex("de")  # German
+
+# Using enum for type safety
+en_sdk = TCGdex(Language.EN) # default to english if not set
+
+# Change language on existing instance
+sdk = TCGdex()
+sdk.setLanguage(Language.FR)
+```
+
+[_Полный список языковых кодов_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+## Работа с изображениями
+
+Карты, наборы и серии часто содержат изображения, к которым можно получить доступ:
+
+```python
+from tcgdexsdk.enums import Quality, Extension
+
+# Get a card
+card = await sdk.card.get("swsh3-136")
+
+# Get image URL with quality and format
+image_url = card.get_image_url(quality="high", extension="png")
+# Or using enums
+image_url = card.get_image_url(Quality.HIGH, Extension.PNG)
+
+# Download image directly
+image_data = card.get_image(Quality.HIGH, Extension.PNG)
+
+# Sets and series also have image methods
+set_data = await sdk.set.get("swsh3")
+
+logo_url = set_data.get_logo_url(Extension.PNG)
+logo = set_data.get_logo(Extension.PNG)
+
+symbol_url = set_data.get_symbol_url(Extension.WEBP)
+symbol = set_data.get_symbol(Extension.WEBP)
+```
+
+## Ресурсы
+
+- [Репозиторий GitHub](https://github.com/tcgdex/python-sdk)
+- [Пакет PyPI](https://pypi.org/project/tcgdex-sdk/)
+- [Документация API](/ru/rest)
+- [Сообщество Discord](https://discord.gg/peACSRMZ7V)

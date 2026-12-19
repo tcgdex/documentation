@@ -1,0 +1,26 @@
+---
+title: ข้อผิดพลาดทั่วไป
+description: เซิร์ฟเวอร์ API TCGdex มีพฤติกรรมที่ไม่ถูกต้อง
+---
+
+ข้อผิดพลาดนี้หมายความว่าเซิร์ฟเวอร์มีพฤติกรรมที่ไม่ถูกต้องซึ่งทำให้คำขอขัดข้อง
+
+สิ่งนี้อาจเกิดจากหลายสาเหตุ แต่ควรส่งข้อผิดพลาดไปยัง[ช่องสนับสนุน Discord](https://discord.gg/KUEH6hexMs) หรือ[ปัญหา GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+## รหัสสถานะ
+
+### 500
+
+ข้อผิดพลาดเซิร์ฟเวอร์ทั่วไป
+
+## ตัวอย่าง
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

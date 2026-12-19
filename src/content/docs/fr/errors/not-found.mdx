@@ -1,0 +1,25 @@
+---
+title: Erreur de ressource introuvable
+description: Une ressource de l'API est introuvable ou n'existe pas
+---
+
+Cette erreur est utilisée lorsqu'une ressource est introuvable.
+
+## Code d'état
+
+### 404
+
+L'URL ne correspond à aucun endpoint ou la ressource associée n'existe pas
+
+
+## Exemple
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

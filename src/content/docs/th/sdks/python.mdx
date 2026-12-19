@@ -1,0 +1,210 @@
+---
+title: SDK Python
+description: เรียนรู้วิธีติดตั้งและใช้งาน TCGdex Python SDK
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://www.tcgdex.net">
+		<img src="https://www.tcgdex.net/assets/og.png" alt="ภาพหลักของ TCGdex" />
+	</a>
+</p>
+<p class="flex gap-2 justify-center">
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/v/tcgdex-sdk?style=flat-square" alt="เวอร์ชันบน PyPI" />
+	</a>
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/dm/tcgdex-sdk?style=flat-square" alt="ยอดดาวน์โหลดบน PyPI" />
+	</a>
+		<a href="https://github.com/tcgdex/python-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/python-sdk?style=flat-square" alt="ดาวบน GitHub" />
+	</a>
+	<a href="https://github.com/tcgdex/python-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/python-sdk/build.yml?style=flat-square" alt="สถานะการสร้าง" />
+	</a>
+	<a href="https://discord.gg/peACSRMZ7V">
+		<img src="https://img.shields.io/discord/857231041261076491?color=%235865F2&label=Discord&style=flat-square" alt="ลิงก์ Discord" />
+	</a>
+</p>
+
+Python SDK ที่มีชนิดข้อมูลครบถ้วนสำหรับ TCGdex API ซึ่งช่วยให้คุณเข้าถึงข้อมูล Pokémon Trading Card Game ได้ทั้งแบบอะซิงโครนัสและซิงโครนัส
+
+```python
+from tcgdexsdk import TCGdex
+from tcgdexsdk.enums import Extension
+
+# Init the SDK
+tcgdex = TCGdex()
+
+# Fetch a card in one line
+card = await tcgdex.card.get("swsh3-136")
+# Or use the sync version
+card = tcgdex.card.getSync("swsh3-136")
+
+print(f"Found: {card.name} ({card.localId}/{card.set.cardCount.total})")
+```
+
+## การติดตั้งและการตั้งค่าพื้นฐาน
+
+<Steps>
+
+1. ติดตั้ง SDK โดยใช้ pip:
+	```bash
+	pip install tcgdex-sdk
+	```
+
+2. นำเข้าและเริ่มต้น:
+	```python
+	from tcgdexsdk import TCGdex, Language
+
+	tcgdex = TCGdex() # Initialize with default language (English)
+
+	# Initialize with language as string
+	tcgdex = TCGdex("en")
+
+	# Or using the Language enum
+	tcgdex = TCGdex(Language.EN)
+	```
+
+3. เริ่มส่งคำขอ:
+	```python
+	# Async usage
+	card = await tcgdex.card.get("swsh3-136")
+
+	# Sync usage
+	card = tcgdex.card.getSync("swsh3-136")
+	```
+</Steps>
+
+## คุณสมบัติหลัก
+
+- **ความปลอดภัยของชนิดข้อมูล**: โมเดลทั้งหมดมีชนิดข้อมูลครบถ้วนเพื่อการผสานรวมกับ IDE ที่ดีขึ้น
+- **API แบบคู่**: มีทั้งอินเทอร์เฟซแบบอะซิงโครนัสและซิงโครนัส
+- **การสอบถามที่ยืดหยุ่น**: ตัวสร้างคำสั่งค้นหาที่ทรงพลังสำหรับการกรองและเรียงลำดับผลลัพธ์
+- **รองรับหลายภาษา**: เข้าถึงข้อมูลการ์ดในหลายภาษา
+- **โมเดลที่ครอบคลุม**: โมเดลข้อมูลโดยละเอียดสำหรับการ์ด เซ็ต ซีรีส์ และอื่นๆ
+- **การเข้าถึงรูปภาพ**: เข้าถึงรูปภาพการ์ดและสัญลักษณ์เซ็ตได้โดยตรง
+
+## เอนด์พอยต์
+
+SDK มีเอนด์พอยต์เฉพาะสำหรับข้อมูลประเภทต่างๆ:
+
+```python
+sdk = TCGdex()
+
+# Base card endpoint
+sdk.card          # Full card information
+
+# Collection endpoints
+sdk.set            # Card sets (e.g., "Darkness Ablaze")
+sdk.serie          # Card series (e.g., "Sword & Shield")
+
+# Card data endpoints
+sdk.rarity        # Card rarities
+sdk.hp            # HP values
+sdk.illustrator   # Card illustrators
+
+# Game mechanics endpoints
+sdk.type          # Pokémon types
+sdk.energyType    # Energy types
+sdk.retreat       # Retreat costs
+sdk.stage         # Evolution stages
+
+# Card details endpoints
+sdk.variant        # Card variants (holo, reverse, etc.)
+sdk.suffix         # Card suffixes
+sdk.regulationMark # Regulation marks
+sdk.dexId          # Pokédex IDs
+```
+
+## ตัวอย่างการสอบถาม
+
+SDK มีตัวสร้างคำสั่งค้นหาที่ทรงพลังสำหรับการกรองและเรียงลำดับผลลัพธ์:
+
+```python
+from tcgdexsdk import TCGdex, Query
+
+sdk = TCGdex()
+
+# Find all cards with specific name
+furrets = await sdk.card.list(Query().equal("name", "Furret"))
+
+# Find cards with 'ban' in illustrator name (case-insensitive)
+ban_cards = await sdk.card.list(Query().contains("illustrator", "ban"))
+
+# Find high HP Pokémon, sorted by HP
+tanks = await sdk.card.list(
+    Query()
+        .greaterThan("hp", 200)
+        .sort("hp", "DESC")
+)
+
+# Find cards with no attacks but with abilities
+basics = await sdk.card.list(
+    Query()
+        .isNull("attacks")
+        .notNull("abilities")
+)
+
+# Pagination support
+page2 = await sdk.card.list(
+    Query().paginate(page=2, itemsPerPage=20)
+)
+```
+
+## การรองรับภาษา
+
+SDK รองรับหลายภาษาสำหรับข้อมูลการ์ด:
+
+```python
+from tcgdexsdk import TCGdex, Language
+
+# Using string codes
+en_sdk = TCGdex("en")  # English
+fr_sdk = TCGdex("fr")  # French
+de_sdk = TCGdex("de")  # German
+
+# Using enum for type safety
+en_sdk = TCGdex(Language.EN) # default to english if not set
+
+# Change language on existing instance
+sdk = TCGdex()
+sdk.setLanguage(Language.FR)
+```
+
+[_รายการรหัสภาษาทั้งหมด_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+## การทำงานกับรูปภาพ
+
+การ์ด เซ็ต และซีรีส์มักมีรูปภาพที่สามารถเข้าถึงได้:
+
+```python
+from tcgdexsdk.enums import Quality, Extension
+
+# Get a card
+card = await sdk.card.get("swsh3-136")
+
+# Get image URL with quality and format
+image_url = card.get_image_url(quality="high", extension="png")
+# Or using enums
+image_url = card.get_image_url(Quality.HIGH, Extension.PNG)
+
+# Download image directly
+image_data = card.get_image(Quality.HIGH, Extension.PNG)
+
+# Sets and series also have image methods
+set_data = await sdk.set.get("swsh3")
+
+logo_url = set_data.get_logo_url(Extension.PNG)
+logo = set_data.get_logo(Extension.PNG)
+
+symbol_url = set_data.get_symbol_url(Extension.WEBP)
+symbol = set_data.get_symbol(Extension.WEBP)
+```
+
+## ทรัพยากร
+
+- [ที่เก็บ GitHub](https://github.com/tcgdex/python-sdk)
+- [แพ็กเกจ PyPI](https://pypi.org/project/tcgdex-sdk/)
+- [เอกสาร API](/th/rest)
+- [ชุมชน Discord](https://discord.gg/peACSRMZ7V)

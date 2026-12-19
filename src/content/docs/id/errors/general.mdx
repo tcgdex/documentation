@@ -1,0 +1,26 @@
+---
+title: Kesalahan Umum
+description: Server API TCGdex berperilaku tidak valid
+---
+
+Kesalahan ini berarti server berperilaku tidak valid sehingga menyebabkan permintaan mogok.
+
+Ini dapat disebabkan oleh berbagai hal, tetapi kesalahan tersebut harus dikirim ke [saluran dukungan Discord](https://discord.gg/KUEH6hexMs) atau [issues GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Kode Status
+
+### 500
+
+Kesalahan Server Umum
+
+## Contoh
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

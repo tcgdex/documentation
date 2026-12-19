@@ -1,0 +1,26 @@
+---
+title: 一般错误
+description: TCGdex API 服务器出现了异常行为
+---
+
+此错误表示服务器出现了无效行为，导致请求崩溃。
+
+这可能由多种原因引起，但应将错误发送到 [Discord 支持频道](https://discord.gg/KUEH6hexMs) 或 [GitHub 议题](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)。
+
+## 状态码
+
+### 500
+
+一般服务器错误
+
+## 示例
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

@@ -1,0 +1,70 @@
+---
+title: Estado
+description: Informações em tempo real sobre o progresso das traduções, o estado de conclusão e a saúde do sistema da API TCGdex
+hero:
+  tagline: Mantenha-se informado sobre o progresso das traduções da nossa API e o desempenho do sistema
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Progresso da API
+
+A API TCGdex tem como objetivo disponibilizar cada carta do TCG Pokémon em todos os idiomas em que foi oficialmente lançada. O nosso acompanhamento de estado em tempo real abaixo mostra o progresso atual das traduções em toda a base de dados.
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="Estado das traduções da API TCGdex" style="max-width: 100%; width: 100%;" />
+</div>
+
+Este gráfico mostra a percentagem de cartas com dados completos em cada idioma suportado. A API aceita 18 códigos de idioma suportados, com diferentes níveis de conclusão:
+
+- **Idiomas com dados de cartas**: inglês (`en`), francês (`fr`), espanhol (`es`), espanhol da América Latina (`es-mx`), italiano (`it`), português (`pt`), português do Brasil (`pt-br`), alemão (`de`), japonês (`ja`), coreano (`ko`), chinês tradicional (`zh-tw`), chinês simplificado (`zh-cn`), indonésio (`id`) e tailandês (`th`)
+- **Em breve** (ainda sem cartas): português de Portugal (`pt-pt`), neerlandês (`nl`), polaco (`pl`) e russo (`ru`)
+
+Os níveis de conclusão variam conforme os lançamentos oficiais de cartas em cada idioma e os recursos de tradução disponíveis.
+
+Pode obter todos os detalhes diretamente na API através de https://api.tcgdex.net/status
+
+<Aside type="tip">
+  **Quer ajudar com as traduções?**
+
+  Pode contribuir adicionando traduções aos objetos de carta que atualmente têm dados em pelo menos um idioma. Os ficheiros de tradução adicionais encontram-se no diretório `meta/translations` do nosso [repositório do GitHub](https://github.com/tcgdex/cards-database).
+</Aside>
+
+## Disponibilidade da API
+
+A nossa infraestrutura é monitorizada 24 horas por dia, 7 dias por semana, para garantir elevada disponibilidade e desempenho. Os monitores de estado abaixo fornecem informações em tempo real sobre os nossos serviços principais.
+
+### Serviço principal da API
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+Este monitor acompanha o estado dos nossos endpoints principais da API. Estes endpoints fornecem os dados das cartas, informações sobre os conjuntos e outras funcionalidades principais da API.
+
+
+### Rede de entrega de assets
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+Este monitor acompanha a nossa rede de entrega de assets, que fornece imagens de cartas, símbolos de conjuntos e outros recursos gráficos.
+
+
+## Participe
+
+<CardGrid>
+  <LinkCard title="Junte-se à nossa comunidade" href="https://tcgdex.dev/discord" description="Discuta a API, comunique problemas ou contribua para a nossa crescente base de dados multilingue" />
+
+  <LinkCard title="Verifique a qualidade dos dados" href="https://github.com/tcgdex/cards-database/issues" description="Ajude-nos a manter dados de elevada qualidade comunicando imprecisões ou informações em falta" />
+
+  <LinkCard title="Apoie o projeto" href="https://github.com/sponsors/tcgdex" description="A API é gratuita, mas os custos de alojamento e desenvolvimento são reais. Considere apoiar-nos!" />
+</CardGrid>

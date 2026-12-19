@@ -1,0 +1,70 @@
+---
+title: Status
+description: Informações em tempo real sobre o progresso das traduções, o status de conclusão e a integridade do sistema da API TCGdex
+hero:
+  tagline: Fique por dentro do progresso das traduções da nossa API e do desempenho do sistema
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Progresso da API
+
+A API TCGdex tem como objetivo disponibilizar cada carta do Pokémon TCG em todos os idiomas em que foi lançada oficialmente. Nosso rastreador de status em tempo real abaixo mostra o progresso atual das traduções em todo o banco de dados.
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="Status das traduções da API TCGdex" style="max-width: 100%; width: 100%;" />
+</div>
+
+Este gráfico exibe a porcentagem de cartas com dados completos em cada idioma compatível. A API aceita 18 códigos de idioma compatíveis com níveis variados de conclusão:
+
+- **Idiomas com dados de cartas**: inglês (`en`), francês (`fr`), espanhol (`es`), espanhol latino-americano (`es-mx`), italiano (`it`), português (`pt`), português do Brasil (`pt-br`), alemão (`de`), japonês (`ja`), coreano (`ko`), chinês tradicional (`zh-tw`), chinês simplificado (`zh-cn`), indonésio (`id`) e tailandês (`th`)
+- **Em breve** (ainda sem cartas): português europeu (`pt-pt`), holandês (`nl`), polonês (`pl`) e russo (`ru`)
+
+Os níveis de conclusão variam de acordo com os lançamentos oficiais de cartas em cada idioma e os recursos de tradução disponíveis.
+
+Você pode obter todos os detalhes diretamente na API por meio de https://api.tcgdex.net/status
+
+<Aside type="tip">
+  **Quer ajudar com as traduções?**
+
+  Você pode contribuir adicionando traduções a objetos de carta que atualmente têm dados em pelo menos um idioma. Os arquivos de tradução adicionais ficam no diretório `meta/translations` do nosso [repositório do GitHub](https://github.com/tcgdex/cards-database).
+</Aside>
+
+## Disponibilidade da API
+
+Nossa infraestrutura é monitorada 24 horas por dia, 7 dias por semana, para garantir alta disponibilidade e desempenho. Os monitores de status abaixo fornecem informações em tempo real sobre nossos principais serviços.
+
+### Serviço principal da API
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+Este monitor acompanha o status dos nossos principais endpoints da API. Esses endpoints fornecem os dados das cartas, as informações dos conjuntos e outros recursos centrais da API.
+
+
+### Rede de entrega de assets
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+Este monitor acompanha nossa rede de entrega de assets, que fornece imagens de cartas, símbolos de conjuntos e outros recursos gráficos.
+
+
+## Participe
+
+<CardGrid>
+  <LinkCard title="Junte-se à nossa comunidade" href="https://tcgdex.dev/discord" description="Converse sobre a API, relate problemas ou contribua com nosso crescente banco de dados multilíngue" />
+
+  <LinkCard title="Avalie a qualidade dos dados" href="https://github.com/tcgdex/cards-database/issues" description="Ajude-nos a manter dados de alta qualidade relatando imprecisões ou informações ausentes" />
+
+  <LinkCard title="Apoie o projeto" href="https://github.com/sponsors/tcgdex" description="A API é gratuita, mas os custos de hospedagem e desenvolvimento são reais. Considere nos apoiar!" />
+</CardGrid>

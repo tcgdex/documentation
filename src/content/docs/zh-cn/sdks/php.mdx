@@ -1,0 +1,302 @@
+---
+title: PHP SDK
+description: 学习如何安装和使用 TCGdex PHP SDK
+---
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/github/v/release/tcgdex/php-sdk?include_prereleases&style=flat-square" alt="Packagist 版本"/>
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/php-sdk?style=flat-square" alt="GitHub 星标" />
+	</a>
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/packagist/dt/tcgdex/sdk?style=flat-square" alt="Packagist 下载量" />
+	</a>
+	<a href="https://app.codecov.io/gh/tcgdex/php-sdk/">
+		<img src="https://img.shields.io/codecov/c/github/tcgdex/php-sdk?style=flat-square&token=MCENGBDCXN" alt="覆盖率" />
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/actions/workflows/build-test.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/php-sdk/build-test.yml?style=flat-square" alt="TCGdex PHP SDK 的自动化构建。" />
+	</a>
+</p>
+
+一个完全类型化的 PHP SDK，用于通过 TCGdex API 访问 Pokémon Trading Card Game 数据。
+
+```php
+// Quick example
+use TCGdex\TCGdex;
+
+// Initialize the SDK
+$tcgdex = new TCGdex("en");
+
+// Fetch a card by ID
+$card = $tcgdex->card->get('swsh3-136');
+
+echo "Found: {$card->name} ({$card->localId}/{$card->set->cardCount->total})";
+```
+
+## 安装
+
+<Steps>
+1. 使用 Composer 安装 SDK
+	```bash
+	composer require tcgdex/sdk
+	```
+
+2. SDK 需要 PSR-16 (SimpleCache)、PSR-17 (HTTP Factories) 和 PSR-18 (HTTP Client) 实现。如果你还没有安装它们，可以使用以下命令添加：
+
+	<Tabs syncKey='framework'>
+		<TabItem label='基础 PHP'>
+			```bash
+			composer require symfony/cache nyholm/psr7 kriswallsmith/buzz
+			```
+		</TabItem>
+		<TabItem label='Symfony'>
+			```bash
+			composer require nyholm/psr7
+			```
+
+			<Aside>
+				Symfony 已经包含 PSR-16 和 PSR-18 实现：
+				- PSR-16: `symfony/cache`
+				- PSR-18: `symfony/http-client`
+			</Aside>
+		</TabItem>
+	</Tabs>
+
+</Steps>
+
+## 基本用法
+
+<Tabs syncKey='framework'>
+	<TabItem label='基础 PHP'>
+		```php
+		// Import the package
+		use TCGdex\TCGdex;
+
+		// Initialize the SDK with the language (defaults to "en" if not specified)
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+
+		// Access card data
+		echo $card->name;           // "Furret"
+		echo $card->illustrator;    // "tetsuya koizumi"
+		echo $card->set->name;      // "Darkness Ablaze"
+
+		// Get card types, attacks, etc.
+		$types = $card->types;      // ["Colorless"]
+		$attacks = $card->attacks;  // Array of Attack objects
+		```
+		<Aside type="caution">
+			如果你遇到 SDK 无法正常工作的问题，这通常表明 PSR 实现缺失或配置不正确。常见问题包括：
+
+			- 缺少 PSR-16 缓存实现
+			- PSR-17 HTTP 工厂不兼容
+			- PSR-18 HTTP 客户端未正确初始化
+
+			要解决这些问题，请验证你的 Composer 依赖项，并确保已安装所有必需的软件包。有关高级配置选项，请参阅下方的[自定义 HTTP/缓存配置](#custom-httpcache-configuration)部分。
+		</Aside>
+	</TabItem>
+	<TabItem label='Symfony'>
+		```php
+		use TCGdex\TCGdex;
+		use Symfony\Component\HttpClient\Psr18Client;
+		use Nyholm\Psr7\Factory\Psr17Factory;
+
+		// Create PSR-17 factories
+		$psr17Factory = new Psr17Factory();
+
+		// Set up the factories and client
+		TCGdex::$requestFactory = $psr17Factory;
+		TCGdex::$responseFactory = $psr17Factory;
+		TCGdex::$client = new Psr18Client();
+
+		// Initialize the SDK with the language
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+		```
+	</TabItem>
+</Tabs>
+
+## 功能
+
+- **类型安全**：所有数据均由强类型模型表示
+- **多个端点**：访问卡牌、卡组、系列以及各种卡牌属性
+- **筛选与排序**：使用筛选、排序和分页查询 API
+- **多语言支持**：获取不同语言的数据
+- **完整的 API 覆盖**：完整覆盖所有 TCGdex API 端点
+
+## 端点
+
+SDK 为不同数据类型提供专用端点：
+
+```php
+$tcgdex = new TCGdex();
+
+// Main endpoints for core data
+$tcgdex->card          // Card information
+$tcgdex->set           // Card sets (e.g., "Darkness Ablaze")
+$tcgdex->serie         // Card series (e.g., "Sword & Shield")
+
+// Card attribute endpoints
+$tcgdex->rarity        // Card rarities
+$tcgdex->hp            // HP values
+$tcgdex->illustrator   // Card illustrators
+$tcgdex->category      // Card categories
+
+// Game mechanics endpoints
+$tcgdex->type          // Pokémon types
+$tcgdex->energyType    // Energy types
+$tcgdex->retreat       // Retreat costs
+$tcgdex->stage         // Evolution stages
+
+// Card details endpoints
+$tcgdex->variant        // Card variants (holo, reverse, etc.)
+$tcgdex->suffix         // Card suffixes
+$tcgdex->regulationMark // Regulation marks
+$tcgdex->dexId          // Pokédex IDs
+$tcgdex->trainerType    // Trainer card types
+```
+
+## 获取数据
+
+### 获取单个资源
+
+```php
+// Get a card by its ID
+$card = $tcgdex->card->get('swsh3-136');
+
+// Get a set by its ID
+$set = $tcgdex->set->get('swsh3');
+
+// Get a card by its set code and local ID
+$card = $tcgdex->set->getCard('swsh3', '136');
+
+// Get a series by its ID
+$serie = $tcgdex->serie->get('swsh');
+```
+
+### 列出资源
+
+```php
+// Get all cards
+$cards = $tcgdex->card->list();
+
+// Get all sets
+$sets = $tcgdex->set->list();
+
+// Get all series
+$series = $tcgdex->serie->list();
+
+// Get all Pokémon types
+$types = $tcgdex->type->list();
+```
+
+## 使用查询构建器筛选
+
+你可以使用 `Query` 构建器筛选结果：
+
+```php
+use TCGdex\Query;
+
+// Create a new query
+$query = Query::create()
+    ->equal('type', 'Colorless')  // Filter by exact match
+    ->contains('name', 'Pikachu') // Filter by partial match
+    ->sort('hp', 'DESC')          // Sort by HP descending
+    ->paginate(1, 20);            // Get page 1 with 20 items per page
+
+// Use the query to get filtered results
+$filteredCards = $tcgdex->card->list($query);
+```
+
+可用的查询方法：
+
+```php
+// Basic filters
+$query->equal('field', 'value');      // Field equals value
+$query->contains('field', 'value');   // Field contains value
+
+// Sorting
+$query->sort('field', 'ASC');         // Sort ascending
+$query->sort('field', 'DESC');        // Sort descending
+
+// Pagination
+$query->paginate(2, 10);              // Page 2, 10 items per page
+```
+
+## 模型导航
+
+资源经常引用其他资源。你可以在它们之间进行导航：
+
+```php
+// Get a card and navigate to its set
+$card = $tcgdex->card->get('swsh3-136');
+$setResume = $card->set;              // Get SetResume from card
+$fullSet = $setResume->toSet();       // Get full Set from SetResume
+
+// Get a series and navigate to its sets
+$serie = $tcgdex->serie->get('swsh');
+foreach ($serie->sets as $setResume) {
+    $fullSet = $setResume->toSet();
+    // Now you have access to all set data including cards
+    $cards = $fullSet->cards;
+}
+```
+
+## 语言支持
+
+SDK 支持多种语言的卡牌数据：
+
+```php
+// English (default)
+$enTcgdex = new TCGdex();
+$enTcgdex = new TCGdex("en");
+
+// French
+$frTcgdex = new TCGdex("fr");
+
+// German
+$deTcgdex = new TCGdex("de");
+```
+
+[_所有支持的语言代码的完整列表可在此处获取_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+<a id="custom-httpcache-configuration"></a>
+## 自定义 HTTP/缓存配置
+
+SDK 使用 PSR-16、PSR-17 和 PSR-18 实现进行缓存和 HTTP 请求。你可以提供自定义实现：
+
+```php
+// Set custom implementations
+use Psr\SimpleCache\CacheInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Client\ClientInterface;
+
+// Set custom cache
+TCGdex::$cache = /* PSR16 CacheInterface */;
+
+// Set custom HTTP factories
+TCGdex::$requestFactory = /* PSR17 RequestFactoryInterface */;
+TCGdex::$responseFactory = /* PSR17 ResponseFactoryInterface */;
+
+// Set custom HTTP client
+TCGdex::$client = /* PSR18 ClientInterface */;
+
+// Set cache TTL (in milliseconds)
+TCGdex::$ttl = 3600 * 1000; // 1 hour
+```
+
+## 资源
+
+- [JSON REST API 文档](/zh-cn/rest) - 包含 PHP SDK 示例的 API 参考
+- [Packagist](https://packagist.org/packages/tcgdex/sdk)
+- [GitHub 上的源代码](https://github.com/tcgdex/php-sdk)
+- [Discord 社区](https://discord.gg/peACSRMZ7V)

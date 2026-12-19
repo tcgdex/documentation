@@ -1,53 +1,54 @@
 ---
 title: Le SDK Python
-description: Apprenez à installer et utiliser le SDK Python TCGdex
+description: Apprenez à installer et utiliser le SDK Python de TCGdex
 ---
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 <p class="flex gap-2 justify-center">
 	<a href="https://www.tcgdex.net">
-		<img src="https://www.tcgdex.net/assets/og.png" alt="Image Principale de TCGdex" />
+		<img src="https://www.tcgdex.net/assets/og.png" alt="Image principale TCGdex" />
 	</a>
 </p>
 <p class="flex gap-2 justify-center">
 	<a href="http://pypi.org/project/tcgdex-sdk">
-		<img src="https://img.shields.io/pypi/v/tcgdex-sdk?style=flat-square" alt="Version Pypi" />
+		<img src="https://img.shields.io/pypi/v/tcgdex-sdk?style=flat-square" alt="Version PyPI" />
 	</a>
 	<a href="http://pypi.org/project/tcgdex-sdk">
-		<img src="https://img.shields.io/pypi/dm/tcgdex-sdk?style=flat-square" alt="Téléchargements Pypi" />
+		<img src="https://img.shields.io/pypi/dm/tcgdex-sdk?style=flat-square" alt="Téléchargements PyPI" />
 	</a>
 		<a href="https://github.com/tcgdex/python-sdk/stargazers">
-		<img src="https://img.shields.io/github/stars/tcgdex/python-sdk?style=flat-square" alt="Étoiles Github" />
+		<img src="https://img.shields.io/github/stars/tcgdex/python-sdk?style=flat-square" alt="Étoiles GitHub" />
 	</a>
 	<a href="https://github.com/tcgdex/python-sdk/actions/workflows/build.yml">
-		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/python-sdk/build.yml?style=flat-square" alt="Statut de Construction" />
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/python-sdk/build.yml?style=flat-square" alt="État du build" />
 	</a>
 	<a href="https://discord.gg/peACSRMZ7V">
 		<img src="https://img.shields.io/discord/857231041261076491?color=%235865F2&label=Discord&style=flat-square" alt="Lien Discord" />
 	</a>
 </p>
 
-Un SDK Python entièrement typé pour l'API TCGdex qui vous permet d'accéder aux données du Jeu de Cartes à Collectionner Pokémon avec des options synchrones et asynchrones.
+Un SDK Python entièrement typé pour l'API TCGdex, qui vous permet d'accéder aux données du jeu de cartes à collectionner Pokémon avec des options asynchrones et synchrones.
 
 ```python
-from tcgdexsdk import TCGdex, Extension
+from tcgdexsdk import TCGdex
+from tcgdexsdk.enums import Extension
 
-# Initialisation du SDK
+# Init the SDK
 tcgdex = TCGdex()
 
-# Récupérer une carte en une ligne
+# Fetch a card in one line
 card = await tcgdex.card.get("swsh3-136")
-# Ou utiliser la version synchrone
+# Or use the sync version
 card = tcgdex.card.getSync("swsh3-136")
 
-print(f"Trouvé : {card.name} ({card.localId}/{card.set.cardCount.total})")
+print(f"Found: {card.name} ({card.localId}/{card.set.cardCount.total})")
 ```
 
-## Installation et Configuration de Base
+## Installation et configuration de base
 
 <Steps>
 
-1. Installez le SDK en utilisant pip :
+1. Installez le SDK avec pip :
 	```bash
 	pip install tcgdex-sdk
 	```
@@ -56,142 +57,142 @@ print(f"Trouvé : {card.name} ({card.localId}/{card.set.cardCount.total})")
 	```python
 	from tcgdexsdk import TCGdex, Language
 
-	tcgdex = TCGdex() # Initialisation avec la langue par défaut (Anglais)
+	tcgdex = TCGdex() # Initialize with default language (English)
 
-	# Initialisation avec la langue en format chaîne
-	tcgdex = TCGdex("fr")
+	# Initialize with language as string
+	tcgdex = TCGdex("en")
 
-	# Ou en utilisant l'énumération Language
-	tcgdex = TCGdex(Language.FR)
+	# Or using the Language enum
+	tcgdex = TCGdex(Language.EN)
 	```
 
-3. Commencez à faire des requêtes :
+3. Commencez à effectuer des requêtes :
 	```python
-	# Utilisation asynchrone
+	# Async usage
 	card = await tcgdex.card.get("swsh3-136")
 
-	# Utilisation synchrone
+	# Sync usage
 	card = tcgdex.card.getSync("swsh3-136")
 	```
 </Steps>
 
-## Fonctionnalités Clés
+## Fonctionnalités clés
 
-- **Sécurité de Type** : Tous les modèles sont entièrement typés pour une meilleure intégration IDE
-- **API Double** : Interfaces asynchrones et synchrones
-- **Requêtes Flexibles** : Puissant constructeur de requêtes pour filtrer et trier les résultats
-- **Support Multi-langues** : Accédez aux données des cartes en plusieurs langues
-- **Modèles Complets** : Modèles de données détaillés pour cartes, sets, séries, et plus
-- **Accès aux Images** : Accès direct aux images des cartes et aux symboles des sets
+- **Sûreté de typage** : Tous les modèles sont entièrement typés pour une meilleure intégration IDE
+- **Double API** : Interfaces asynchrones et synchrones
+- **Requêtes flexibles** : Un constructeur de requêtes puissant pour filtrer et trier les résultats
+- **Prise en charge multilingue** : Accédez aux données des cartes dans plusieurs langues
+- **Modèles complets** : Modèles de données détaillés pour les cartes, les ensembles, les séries et plus encore
+- **Accès aux images** : Accès direct aux images des cartes et aux symboles des ensembles
 
-## Endpoints
+## Points de terminaison
 
-Le SDK fournit des Endpoints spécialisés pour différents types de données :
+Le SDK fournit des points de terminaison spécialisés pour différents types de données :
 
 ```python
 sdk = TCGdex()
 
-# Endpoint de base pour les cartes
-sdk.card          # Informations complètes sur les cartes
+# Base card endpoint
+sdk.card          # Full card information
 
-# Endpoints des collections
-sdk.set            # Sets de cartes (ex. "Évolutions à Paldea")
-sdk.serie          # Séries de cartes (ex. "Épée et Bouclier")
+# Collection endpoints
+sdk.set            # Card sets (e.g., "Darkness Ablaze")
+sdk.serie          # Card series (e.g., "Sword & Shield")
 
-# Endpoints des données de cartes
-sdk.rarity        # Raretés des cartes
-sdk.hp            # Valeurs de PV
-sdk.illustrator   # Illustrateurs des cartes
+# Card data endpoints
+sdk.rarity        # Card rarities
+sdk.hp            # HP values
+sdk.illustrator   # Card illustrators
 
-# Endpoints des mécanismes de jeu
-sdk.type          # Types de Pokémon
-sdk.energyType    # Types d'énergie
-sdk.retreat       # Coûts de retraite
-sdk.stage         # Stades d'évolution
+# Game mechanics endpoints
+sdk.type          # Pokémon types
+sdk.energyType    # Energy types
+sdk.retreat       # Retreat costs
+sdk.stage         # Evolution stages
 
-# Endpoints des détails des cartes
-sdk.variant        # Variantes de cartes (holo, reverse, etc.)
-sdk.suffix         # Suffixes des cartes
-sdk.regulationMark # Marques de régulation
-sdk.dexId          # IDs du Pokédex
+# Card details endpoints
+sdk.variant        # Card variants (holo, reverse, etc.)
+sdk.suffix         # Card suffixes
+sdk.regulationMark # Regulation marks
+sdk.dexId          # Pokédex IDs
 ```
 
-## Exemples de Requêtes
+## Exemples de requêtes
 
 Le SDK inclut un puissant constructeur de requêtes pour filtrer et trier les résultats :
 
 ```python
 from tcgdexsdk import TCGdex, Query
 
-sdk = TCGdex(Language.FR)
+sdk = TCGdex()
 
-# Trouver toutes les cartes avec un nom spécifique
-furrets = await sdk.card.list(Query().equal("name", "Fouinar"))
+# Find all cards with specific name
+furrets = await sdk.card.list(Query().equal("name", "Furret"))
 
-# Trouver les cartes avec 'ban' dans le nom de l'illustrateur (insensible à la casse)
+# Find cards with 'ban' in illustrator name (case-insensitive)
 ban_cards = await sdk.card.list(Query().contains("illustrator", "ban"))
 
-# Trouver les Pokémon à PV élevé, triés par PV
+# Find high HP Pokémon, sorted by HP
 tanks = await sdk.card.list(
-	Query()
-		.greaterThan("hp", 200)
-		.sort("hp", "desc")
+    Query()
+        .greaterThan("hp", 200)
+        .sort("hp", "DESC")
 )
 
-# Trouver les cartes sans attaques mais avec des capacités
+# Find cards with no attacks but with abilities
 basics = await sdk.card.list(
-	Query()
-		.isNull("attacks")
-		.notNull("abilities")
+    Query()
+        .isNull("attacks")
+        .notNull("abilities")
 )
 
-# Support de pagination
+# Pagination support
 page2 = await sdk.card.list(
-	Query().paginate(page=2, itemsPerPage=20)
+    Query().paginate(page=2, itemsPerPage=20)
 )
 ```
 
-## Support des Langues
+## Prise en charge des langues
 
 Le SDK prend en charge plusieurs langues pour les données des cartes :
 
 ```python
 from tcgdexsdk import TCGdex, Language
 
-# Utilisation des codes en chaîne de caractères
-en_sdk = TCGdex("en")  # Anglais
-fr_sdk = TCGdex("fr")  # Français
-de_sdk = TCGdex("de")  # Allemand
+# Using string codes
+en_sdk = TCGdex("en")  # English
+fr_sdk = TCGdex("fr")  # French
+de_sdk = TCGdex("de")  # German
 
-# Utilisation de l'énumération pour la sécurité de type
-jp_sdk = TCGdex(Language.EN) # par défaut en anglais si non défini
+# Using enum for type safety
+en_sdk = TCGdex(Language.EN) # default to english if not set
 
-# Changer la langue sur une instance existante
+# Change language on existing instance
 sdk = TCGdex()
 sdk.setLanguage(Language.FR)
 ```
 
-[_Liste complète des codes de langues_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+[_Liste complète des codes de langue_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
 
-## Travailler avec les Images
+## Travailler avec les images
 
-Les cartes, sets et séries comprennent souvent des images qui peuvent être consultées :
+Les cartes, les ensembles et les séries incluent souvent des images accessibles :
 
 ```python
 from tcgdexsdk.enums import Quality, Extension
 
-# Obtenir une carte
+# Get a card
 card = await sdk.card.get("swsh3-136")
 
-# Obtenir l'URL de l'image avec qualité et format
+# Get image URL with quality and format
 image_url = card.get_image_url(quality="high", extension="png")
-# Ou en utilisant des énumérations
+# Or using enums
 image_url = card.get_image_url(Quality.HIGH, Extension.PNG)
 
-# Télécharger l'image directement
+# Download image directly
 image_data = card.get_image(Quality.HIGH, Extension.PNG)
 
-# Les sets et séries ont aussi des méthodes pour les images
+# Sets and series also have image methods
 set_data = await sdk.set.get("swsh3")
 
 logo_url = set_data.get_logo_url(Extension.PNG)
@@ -204,6 +205,6 @@ symbol = set_data.get_symbol(Extension.WEBP)
 ## Ressources
 
 - [Dépôt GitHub](https://github.com/tcgdex/python-sdk)
-- [Package PyPI](https://pypi.org/project/tcgdex-sdk/)
-- [Documentation API](/rest)
+- [Paquet PyPI](https://pypi.org/project/tcgdex-sdk/)
+- [Documentation de l'API](/fr/rest)
 - [Communauté Discord](https://discord.gg/peACSRMZ7V)

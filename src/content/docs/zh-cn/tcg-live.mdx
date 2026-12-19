@@ -1,0 +1,302 @@
+---
+title: Pokémon TCG Live 集成
+description: 使用 TCGdex API 获取 TCG Live 应用的 Pokémon 卡牌数据。通过全面的筛选和搜索功能查询实体 TCG 系列的卡牌。
+sidebar:
+  order: 850
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: 为 TCG Live 应用获取 Pokémon 卡牌数据
+  image:
+    file: "../../../assets/tcg-live/logo.png"
+    alt: "Pokémon TCG Live 标志"
+  actions:
+    - text: 开始使用
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: 查看示例
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+TCGdex API 提供对 Pokémon TCG Live 中所有可用 Pokémon 卡牌的访问。
+
+## 什么是 Pokémon TCG Live？
+
+Pokémon TCG Live 是 Pokémon Trading Card Game 的官方数字平台。它使用完整的实体卡牌池，采用标准的 60 张卡牌牌组，并具有与实体游戏相同的游戏规则。
+
+## Pokémon TCG Online
+
+Pokémon TCG Live 于 2023 年取代 Pokémon TCG Online（PTCGO），成为官方数字 TCG 平台。两个平台使用相同的实体卡牌数据库，因此我们的 API 对于支持任一平台的应用同样有价值：
+
+**Pokémon TCG Online（旧版）**:
+- 最初的数字平台（已停止运营）
+- 与 Pokémon TCG Live 相同的实体卡牌池
+- 玩家之间的交易系统
+- 支持旧版赛制
+
+**Pokémon TCG Live（当前）**:
+- 现代化的替代平台
+- 改进的界面和性能
+- 战斗通行证进度系统
+- 无玩家交易（基于积分的系统）
+
+从 API 的角度来看，两个平台使用相同的卡牌数据，因为它们都基于实体 TCG。为一个平台构建的应用只需使用相同的卡牌查询和数据结构，就能轻松支持另一个平台。
+
+```javascript
+// Same card data works for both platforms
+const sdk = new TCGdex('en');
+const card = await sdk.card.get('sv01-001');
+
+// Card data is identical whether used in PTCGO or TCG Live
+console.log(card.name, card.hp, card.attacks);
+```
+
+## 可用数据
+
+我们的 API 提供构建 Pokémon TCG Live 应用所需的全面数据：
+
+- **完整的卡牌数据库**: 所有实体 TCG 系列和扩展包中的每一张卡牌
+- **详细的卡牌信息**: 名称、类型、招式、特性、HP、撤退费用以及所有游戏机制
+- **高质量图片**: 多种分辨率和格式的卡牌插画和扩展包符号
+- **全面的扩展包信息**: 发布日期、扩展包符号、卡牌数量以及完整的卡牌列表
+- **多语言支持**: 提供 Pokémon TCG Live 支持的所有语言的卡牌数据
+- **高级搜索功能**: 按任意属性、筛选条件组合或复杂条件查询卡牌
+
+<a id="getting-started"></a>
+
+## 开始使用
+
+由于 Pokémon TCG Live 使用完整的实体卡牌数据库，您将处理代表实体 TCG 不同时代的多个系列（Base、XY、太阳＆月亮、剑＆盾、朱＆紫等）。
+
+```javascript
+import TCGdex from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all available series first to understand the card pool
+const allSeries = await sdk.serie.list();
+
+// Get detailed information about a specific series
+const series = await sdk.serie.get('sv');
+const { sets } = series;
+
+// Get complete data for a specific set including all cards
+const setData = await sdk.set.get(sets[0].id);
+const { cards } = setData;
+```
+
+直接使用 REST API 时（不过建议使用 SDK）：
+
+```javascript
+// Get all available series to understand the full scope
+const response = await fetch('https://api.tcgdex.net/v2/en/series');
+const series = await response.json();
+
+// Get detailed series data including all sets
+const svCards = await fetch('https://api.tcgdex.net/v2/en/series/sv');
+const { sets } = await svCards.json();
+```
+
+## 分页与性能
+
+由于实体卡牌数据库涵盖许多扩展包和系列，适当的分页和性能处理对于响应迅速的应用至关重要：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Use pagination to handle large result sets efficiently
+const getAllCards = async () => {
+  const allCards = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await sdk.card.list(
+      Query.create().paginate(page, 250) // Request 250 cards per page
+    );
+
+    allCards.push(...response);
+    hasMore = response.length === 250;
+    page++;
+  }
+
+  return allCards;
+};
+
+// Process multiple card requests efficiently using batch operations
+const processBatch = async (cardIds) => {
+  const batchSize = 50; // Optimal batch size for API performance
+  const results = [];
+
+  for (let i = 0; i < cardIds.length; i += batchSize) {
+    const batch = cardIds.slice(i, i + batchSize);
+    const batchPromises = batch.map(id => sdk.card.get(id));
+    const batchResults = await Promise.all(batchPromises);
+    results.push(...batchResults);
+  }
+
+  return results;
+};
+```
+
+## 多语言支持
+
+Pokémon TCG Live 支持多种语言，我们的 API 为每种语言提供本地化的卡牌数据。每种语言都有各自翻译的卡牌名称、描述和招式文本，同时在不同语言之间保持相同的卡牌 ID：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+// Initialize SDKs for different supported languages
+const enSDK = new TCGdex('en');  // English
+const jaSDK = new TCGdex('ja');  // Japanese
+const frSDK = new TCGdex('fr');  // French
+const deSDK = new TCGdex('de');  // German
+const esSDK = new TCGdex('es');  // Spanish
+
+// Retrieve card data in user's preferred language
+const getLocalizedCard = async (cardId, language = 'en') => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.get(cardId);
+};
+
+// Get the same card in multiple languages for comparison
+const getMultilingualCard = async (cardId) => {
+  const languages = ['en', 'ja', 'fr', 'de'];
+  const cardVersions = {};
+
+  for (const lang of languages) {
+    const sdk = new TCGdex(lang);
+    cardVersions[lang] = await sdk.card.get(cardId);
+  }
+
+  return cardVersions; // Returns card data with localized names/text
+};
+
+// Search using language-specific card names or terms
+const searchInLanguage = async (searchTerm, language) => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.list(
+    Query.create().contains('name', searchTerm) // Search using localized card names
+  );
+};
+```
+
+<a id="api-examples"></a>
+
+## API 示例
+
+### 按卡牌类型搜索
+
+API 将卡牌分为三个主要类别，与 Pokémon TCG Live 的卡牌类型相对应：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all Pokémon cards (creatures you play to battle)
+const pokemon = await sdk.card.list(Query.create().equal('category', 'Pokemon'));
+
+// Get Trainer cards (supporters, items, stadiums, and tools)
+const trainers = await sdk.card.list(Query.create().equal('category', 'Trainer'));
+
+// Get Energy cards (basic and special energy for attacks)
+const energy = await sdk.card.list(Query.create().equal('category', 'Energy'));
+```
+
+### 按属性筛选
+
+使用特定的卡牌属性，为您的 Pokémon TCG Live 应用找到所需的确切内容：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Fire-type Pokémon for building fire decks
+const fireTypes = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Fire')
+);
+
+// Find high HP Pokémon (200+) suitable for tank strategies
+const tankPokemon = await sdk.card.list(
+  Query.create().greaterOrEqualThan('hp', 200)
+);
+
+// Get cards from a recent set (useful for Standard format)
+const recentCards = await sdk.card.list(
+  Query.create().equal('set', 'sv01') // Scarlet & Violet base set
+);
+```
+
+### 高级搜索
+
+使用详细的卡牌属性和元数据执行复杂搜索：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Water-type Pokémon
+const waterPokemon = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Water')
+);
+
+// Search for cards by specific illustrators (great for collectors)
+const artistCards = await sdk.card.list(
+  Query.create().equal('illustrator', 'Mitsuhiro Arita')
+);
+
+// Filter by rarity levels (Common, Uncommon, Rare, etc.)
+const rareCards = await sdk.card.list(
+  Query.create().equal('rarity', 'Rare')
+);
+```
+
+## API 方法
+
+Pokémon TCG Live 使用多个系列（`sv`、`swsh`、`sm` 等）来代表完整的实体卡牌池：
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Resolve a series to its sets, then fetch cards from each set
+const serie = await sdk.serie.get('sv');
+const liveCards = (
+  await Promise.all(
+    serie.sets.map((set) => sdk.card.list(Query.create().equal('set', set.id)))
+  )
+).flat();
+```
+
+## 社区资源
+
+<CardGrid>
+  <LinkCard
+    href="/zh-cn/sdks"
+    title="SDK"
+    description="使用我们的官方 SDK 实现来简化您的集成"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="加入我们的 Discord"
+    description="从我们的社区获取 Pokémon TCG Live 集成的帮助"
+  />
+  <LinkCard
+    href="/zh-cn/rest/filtering-sorting-pagination"
+    title="高级筛选"
+    description="学习卡牌查询的复杂筛选和搜索模式"
+  />
+</CardGrid>

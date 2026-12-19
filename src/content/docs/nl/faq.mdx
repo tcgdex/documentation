@@ -1,0 +1,133 @@
+---
+title: Veelgestelde vragen
+description: Antwoorden op veelgestelde vragen over de TCGdex API — prijzen, varianten, afbeeldingen en het bijdragen van gegevens.
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## Prijzen
+
+<Aside type="note">
+  Kaarten kunnen een optioneel veld `variants_detailed` bevatten dat elke bekende kaartvariant beschrijft, inclusief het type, optionele subtype, stempel, foil en de marktplaats-ID's per variant met prijzen. Het is alleen aanwezig wanneer gedetailleerde variantgegevens beschikbaar zijn. De dekking en nauwkeurigheid van deze marktplaats-ID's blijven verbeteren naarmate gegevens worden gekoppeld, en u hoeft zelf niets te doen.
+</Aside>
+
+### Waarom tonen sommige kaarten geen prijsgegevens?
+
+Niet elke kaart staat vermeld op Cardmarket of TCGPlayer. De meest voorkomende gevallen zijn:
+
+- **EX- / Full Art-kaarten uit oudere sets** (BW-tijdperk, HGSS-tijdperk) — veel hiervan hebben geen afzonderlijke vermeldingen op een van beide marktplaatsen, dus die aanbiedervermelding (`pricing.cardmarket` of `pricing.tcgplayer`) is `null`.
+- **Zeer recente releases** — nieuwe kaarten hebben mogelijk nog niet genoeg marktactiviteit om in onze prijsfeeds te verschijnen.
+- **Regionale exclusieven** — kaarten die alleen in bepaalde markten zijn uitgegeven, verschijnen mogelijk slechts bij één aanbieder, of bij geen van beide.
+
+Elke kaartrespons bevat een object `pricing` met de sleutels `cardmarket` en `tcgplayer`. Als een aanbieder geen gegevens voor een kaart heeft, is de waarde `null` in plaats van dat het hele object `pricing` wordt weggelaten. De dekking zal verbeteren naarmate marktplaatsgegevens worden gekoppeld.
+
+### Waarom toont een gewone kaart dezelfde prijs als zijn Special Illustration Rare?
+
+Prijzen worden aan vermeldingen op Cardmarket en TCGPlayer gekoppeld op basis van kaart-ID's, en `variants_detailed` (indien aanwezig) slaat expliciete marktplaats-ID's per variant op. In sommige gevallen kunnen twee verschillende drukken van dezelfde Pokémon toch aan dezelfde externe vermelding worden toegewezen — waardoor ze identieke prijzen tonen.
+
+Wees enigszins voorzichtig met prijzen van kaarten die een Pokémon-naam over zeldzaamheden heen delen, en meld specifieke afwijkingen als u die vindt.
+
+### Waarom zijn sommige Cardmarket- of TCGPlayer-ID's verkeerd?
+
+Elke vermelding in `variants_detailed` kan zijn eigen expliciete `thirdParty`-ID's voor Cardmarket en TCGPlayer bevatten, en prijzen worden per variant bepaald wanneer beschikbaar. Als een specifieke variant nog steeds een onjuiste of ontbrekende marktplaats-ID heeft, kunt u dit melden via [Discord](https://tcgdex.dev/discord) of een [GitHub-issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+---
+
+## Varianten en kaartgegevens
+
+<Aside type="note">
+  Elke kaart bevat een object `variants` en kan een optionele array `variants_detailed` bevatten. Indien aanwezig biedt `variants_detailed` rijkere informatie per variant, waaronder het varianttype, optionele subtype/stempel/foil/grootte, marktplaats-ID's en variantprijzen; de server laat het weg wanneer er geen gedetailleerde variantgegevens beschikbaar zijn.
+</Aside>
+
+### Hoe werken de varianten normaal / reverse / holo?
+
+Elk kaartobject bevat momenteel een veld `variants` dat beschrijft welke drukken bekend zijn te bestaan:
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+Een waarde `true` betekent dat die druk bekend is te bestaan. Indien aanwezig breidt de array `variants_detailed` dit uit met marktplaatspecifieke ID's en prijzen per variant, wat nauwkeurigere prijs- en gegevensopzoekingen mogelijk maakt.
+
+Als een variant duidelijk onjuiste gegevens toont voor een specifieke set (bijvoorbeeld de varianten van Ascended Heroes), kunt u dit melden via [Discord](https://tcgdex.dev/discord) of een [GitHub-issue](https://github.com/tcgdex/cards-database/issues), hoewel veel bekende problemen al zijn vastgelegd als onderdeel van de lopende verbeteringen.
+
+### Waarom ontbreekt een kaart in een set, of toont deze een verkeerde lokale ID?
+
+Kaartgegevens worden door de community onderhouden. Als u een ontbrekende kaart of een onjuiste `localId` opmerkt, kunt u direct een correctie bijdragen in de [cards-database-repository](https://github.com/tcgdex/cards-database).
+
+---
+
+## Afbeeldingen
+
+### Waarom ontbreken sommige kaartafbeeldingen?
+
+Kaartafbeeldingen worden apart van de kaartgegevens gehost. Een afbeeldings-URL is aanwezig in de API-respons wanneer de afbeelding is bijgedragen en verwerkt. Als een kaart geen veld `image` heeft, is de afbeelding nog niet aan de database toegevoegd.
+
+### Hoe draag ik een ontbrekende kaartafbeelding bij?
+
+Op dit moment worden afbeeldingsbijdragen afgehandeld via de [Discord-community](https://tcgdex.dev/discord). Neem daar contact op en een maintainer begeleidt u door het proces.
+
+<Aside type="tip">
+  Bij het bijdragen van afbeeldingen hebben scans in hoge resolutie in PNG- of WebP-formaat de voorkeur. Zie de [Assets-documentatie](/nl/assets) voor details over hoe afbeeldings-URL's zijn opgebouwd.
+</Aside>
+
+### Waarom heeft een afbeeldings-URL geen bestandsextensie?
+
+Dit is opzettelijk — zie de pagina [Assetbeheer](/nl/assets) voor een volledige uitleg. U voegt zelf de kwaliteit en extensie toe:
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## Bijdragen en problemen melden
+
+### Hoe meld ik onjuiste gegevens?
+
+- **Discord** — de snelste manier om een reactie te krijgen: [tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — voor bugs en gegevensfouten: [cards-database-issues](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+Vermeld de getroffen kaart-ID (bijv. `bw10-99`) en een beschrijving van wat er onjuist is en welke waarde de juiste zou moeten zijn.
+
+### Hoe draag ik kaartgegevens of vertalingen bij?
+
+De kaartdatabase is open source. U kunt pull requests indienen om ontbrekende kaarten toe te voegen, gegevens te corrigeren of vertalingen toe te voegen:
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="cards-database op GitHub" description="De hoofdrepository voor alle kaartgegevens en vertalingen" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Word lid van onze Discord" description="Stel vragen en krijg hulp voordat u bijdraagt" />
+</CardGrid>
+
+Vertaalbestanden staan in de map `meta/translations` van de repository.
+
+---
+
+## Algemene API-vragen
+
+### Is authenticatie vereist?
+
+Nee. De TCGdex API is gratis te gebruiken en vereist geen API-sleutel.
+
+### Zijn er rate limits?
+
+Er zijn geen gepubliceerde harde rate limits, maar wees alsjeblieft attent. Voor bulk-gegevensbehoeften kunt u antwoorden lokaal cachen in plaats van dezelfde gegevens herhaaldelijk op te halen.
+
+### Welke formaten ondersteunt de API?
+
+De REST API retourneert JSON. Er is ook een [GraphQL API](/nl/graphql) beschikbaar voor flexibelere query's.
+
+### Welke talen worden ondersteund?
+
+De API accepteert 18 taalcode's: Engels (`en`), Frans (`fr`), Spaans (`es`), Latijns-Amerikaans Spaans (`es-mx`), Italiaans (`it`), Portugees (`pt`), Braziliaans Portugees (`pt-br`), Europees Portugees (`pt-pt`), Duits (`de`), Nederlands (`nl`), Pools (`pl`), Russisch (`ru`), Japans (`ja`), Koreaans (`ko`), Traditioneel Chinees (`zh-tw`), Indonesisch (`id`), Thais (`th`) en Vereenvoudigd Chinees (`zh-cn`). Kaartgegevens zijn nog niet beschikbaar voor `pt-pt`, `nl`, `pl` of `ru`; zie de [projectstatuspagina](/nl/status) voor de huidige voltooiingsniveaus per taal.

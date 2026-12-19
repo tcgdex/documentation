@@ -1,0 +1,130 @@
+---
+title: 에셋 관리
+description: TCGdex API 내에서 에셋이 저장되는 방식
+---
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+API에서 이미지를 가져오려고 하면 아래와 같이 확장자 없이 끝나는 URL을 받는 경우가 대부분입니다.
+
+```url
+https://assets.tcgdex.net/en/swsh/swsh3/136
+```
+
+**이것은 정상입니다.**
+
+원하는 이미지의 확장자와 품질 _(카드의 경우)_ 을 사용자 지정할 수 있습니다.
+
+<Tabs>
+	<TabItem label="카드">
+		`cards`의 경우 URL은 다음과 같이 재구성할 수 있습니다
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
+		```
+
+		`{quality}`에는 `high` 또는 `low`가 들어갑니다
+
+		그리고 `{extension}`에는 `png`, `webp`, `jpg` 중 하나가 들어갑니다
+
+		_[아래에서 자세히 보기](#extension)_
+	</TabItem>
+
+	<TabItem label="심볼/로고">
+		`symbols`와 `logos`의 경우 URL은 다음과 같이 재구성할 수 있습니다
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
+		```
+
+		`{extension}`에는 `png`, `webp`, `jpg` 중 하나가 들어갑니다
+
+		_[아래에서 자세히 보기](#extension)_
+	</TabItem>
+</Tabs>
+
+-----------
+
+일부 SDK에는 이를 쉽게 재구성할 수 있는 헬퍼가 있습니다
+
+<Tabs>
+	<TabItem label="Kotlin">
+		`Card` 객체에서
+
+		```kotlin
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		`Set` 객체에서
+
+		```kotlin
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+
+	<TabItem label="Java">
+		`Card` 객체에서
+
+		```java
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		`Set` 객체에서
+
+		```java
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+</Tabs>
+
+
+
+<a id="extension"></a>
+
+## 확장자
+
+모든 에셋은 세 가지 확장자로 제공됩니다:
+- `png`: 투명 배경의 카드
+- `jpg`: 검은색 배경의 카드 **(권장하지 않음)**
+- `webp`: png/jpg보다 더 작으면서 투명 배경을 지원하는 최신 형식 **(권장)**
+
+<Aside type="tip">
+
+웹에서 이미지를 표시할 때는 `webp` 이미지를 표시하는 것을 적극 권장합니다
+
+다른 형식의 경우 투명 배경이 유지되도록 `png`을 사용해야 합니다
+
+</Aside>
+
+## 품질
+
+모든 카드 이미지는 두 가지 품질 수준으로 제공됩니다:
+- `high`: 600x825 형식으로 이미지 받기
+- `low`: 245x337 형식으로 이미지 받기
+
+<Aside type="tip">
+
+크지 않은 이미지를 많이 표시하려면 `low`를 사용하세요
+
+이미지가 주요 요소라면 `high`를 사용하세요
+
+</Aside>

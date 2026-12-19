@@ -1,0 +1,237 @@
+---
+title: 필터링, 정렬 및 페이지네이션
+description: REST API에서 필터링, 정렬, 페이지네이션하는 방법
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+배열을 반환하는 대부분의 엔드포인트는 쿼리에 필터링, 정렬, 페이지네이션 정보를 추가하여 결과를 쉽게 다룰 수 있습니다
+
+## 필터링
+
+요청에 필터링을 추가하면 확인 중인 필드에 지정한 문자열이나 숫자가 포함되어 있는지 검사합니다
+
+구성 방식은 다음과 같습니다: `object.key=value`, 예: `name=pikachu`
+
+### 예시
+
+요청:
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+응답:
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### 접두사
+
+API를 더 유연하게 사용할 수 있도록 필터에 다양한 접두사를 추가하여 동작 방식을 변경할 수 있습니다.
+
+*요약: 아래 표는 동작 방식을 요약한 것입니다*
+
+| 이름 | 접두사 | 예시 | 예상 출력 |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| 느슨한 동등 필터 | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | 값을 포함하는 요소 |
+| 느슨한 비동등 필터 | `not:`, `notlike:` | `name=not:fu` | 값을 포함하지 않는 요소 |
+| 엄격한 동등 필터 | `eq:` | `name=eq:Furret` | 정확한 값을 가진 요소 |
+| 엄격한 차이 필터 | `neq:` | `name=neq:Furret` | 정확한 값이 없는 요소 |
+| 크거나 같음 | `gte:` | `hp=gte:50` | 값보다 크거나 같은 요소 |
+| 작거나 같음 | `lte:` | `hp=lte:50` | 값보다 작거나 같은 요소 |
+| 보다 큼 | `gt:` | `hp=gt:50` | 값보다 큰 요소 |
+| 보다 작음 | `lt:` | `hp=lt:50` | 값보다 작은 요소 |
+| null임 | `null:` | `effect=null:` | 값이 없는 요소 |
+| null이 아님 | `notnull:` | `effect=notnull:` | 값이 있는 요소 |
+
+<detail>
+
+### 느슨한 동등 필터 ` `, `like:`
+
+요청 시 기본 필터로, 지정한 필드에서 느슨한 검색을 수행합니다. 즉, 입력값이 검색 대상 요소의 일부인지 확인하며 대소문자를 구분하지 않습니다.
+
+예: `name=abo` 또는 `name=like:abo` — `name` 어딘가에 `abo`가 포함됩니다(`Abomasnow` 또는 `Pumpkaboo`와 일치할 수 있음)
+
+시작 및/또는 끝에 별표를 추가하면 예를 들어 `name=*chu`는 텍스트의 시작/끝을 확인합니다. `*chu`는 `Pikachu`와 같지만 `Pikachu on the Ball`과는 다르며, 마찬가지로 `fu*`는 `Furret`과 같지만 `Stufful`과는 다릅니다
+
+### 느슨한 비동등 필터 `not:`, `notlike:`
+
+접두사를 `not:` 또는 `notlike:`로 변경하여 이전 필터를 반전할 수 있습니다. 위와 같은 방식으로 일치하지 않는 항목을 찾습니다.
+
+### 엄격한 동등 필터 `eq:`
+
+요청에 두 번째 등호 `=`를 추가하면 기본 느슨한 일치 대신 정확한 값을 검색합니다
+
+`?name=eq:abo`
+
+<Aside type="caution" title="주의">
+	이 방법을 사용하면 `Charizard` 카드를 `charizard`로 일치시킬 수 없습니다!
+</Aside>
+
+
+### 엄격한 비동등 필터 `neq:`
+
+엄격한 동등 검사를 수행하고 일치하는 항목을 제거합니다.
+
+예: `name=neq:abo` — `name`은 `abo`와 같아서는 **안 됩니다**
+
+### 크거나 같음 `gte:`
+
+*숫자만 해당*
+
+입력값보다 크거나 같은 값을 가져올 수 있습니다
+
+예: `hp=gte:10`
+
+### 작거나 같음 `lte:`
+
+*숫자만 해당*
+
+입력값보다 작거나 같은 값을 가져올 수 있습니다
+
+`hp=lte:10`
+
+### 보다 큼 `gt:`
+
+*숫자만 해당*
+
+입력값보다 크거나 같은 값을 가져올 수 있습니다
+
+예: `hp=gt:10`
+
+### 보다 작음 `lt:`
+
+*숫자만 해당*
+
+입력값보다 작거나 같은 값을 가져올 수 있습니다
+
+`hp=lt:10`
+
+### null임 `null:`
+
+예: `effect=null:` 카드에 효과가 없음
+
+*`:`를 반드시 설정하세요!*
+
+### null이 아님 `notnull:`
+
+예: `effect=notnull:` 카드에 효과가 있음
+
+*`:`를 반드시 설정하세요!*
+
+</detail>
+
+### 여러 값 `|`
+
+일부 필드에서는 비교할 여러 값을 추가할 수 있습니다.
+
+예: `name=eq:Furret|Pikachu`는 `Pikachu`와 `Furret` 모두와 일치합니다
+
+
+
+## 정렬
+
+API에서는 반환된 배열에 따라 기본적으로 정렬됩니다: `releaseDate > localId > id`
+
+요청에 매개변수를 추가하여 기본 정렬 알고리즘을 재정의할 수 있습니다:
+
+| 쿼리 매개변수 | 기본값 | 가능한 값 | 설명 |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | 객체의 키 | 정렬에 사용되는 필드를 변경합니다(객체 필드 중 하나의 이름이어야 **합니다**) |
+| `sort:order` | ASC | `ASC`, `DESC` | 필드에 적용되는 정렬 순서를 변경합니다 |
+
+### 예시
+
+요청:
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+응답:
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## 페이지네이션
+
+요청 속도를 높이기 위해 페이지네이션은 자동으로 수행되지 않습니다.
+
+다음 쿼리 매개변수를 사용하여 다시 추가할 수 있습니다:
+
+| 쿼리 매개변수 | 기본값 | 가능한 값 | 설명 |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | 숫자 | 현재 페이지를 지정합니다 |
+| `pagination:itemsPerPage` | `100` (`pagination:page`가 설정된 경우) | 숫자 | 각 페이지에 표시되는 항목 수를 지정합니다 |
+
+### 예시
+
+요청:
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+응답:
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

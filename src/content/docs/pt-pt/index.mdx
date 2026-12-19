@@ -1,0 +1,96 @@
+---
+title: A API multilingue de Pokémon TCG
+description: TCGdex é uma API multilingue para o Pokémon TCG, com dados detalhados sobre cartas, conjuntos e outros, e um acesso fácil através de APIs REST/GraphQL e vários SDKs.
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "A API multilingue de Pokémon TCG - TCGdex API"
+hero:
+  tagline: Todas as informações das suas cartas disponíveis gratuitamente e em código aberto!
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: Carta do JCC Pokémon que representa Furret combinada com a sua representação JSON
+  actions:
+    - text: Experimente com um SDK
+      link: /pt-pt/sdks
+      icon: right-arrow
+      variant: primary
+    - text: Consulte os endpoints
+      link: /pt-pt/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## O que está disponível
+
+<CardGrid stagger>
+	<Card title="18 idiomas suportados" icon="heart">
+		A API aceita **18** códigos de idioma, com níveis de conclusão diferentes!
+
+		**Idiomas com dados de cartas** :
+			- Inglês, francês, espanhol, espanhol da América Latina (`es-mx`)
+			- Italiano, português, português do Brasil, alemão
+			- Japonês, coreano, chinês (tradicional), chinês (simplificado), indonésio, tailandês
+
+		**Em breve** :
+			- Português (Portugal), neerlandês, polaco, russo
+
+		*nota: cada idioma tem níveis de conclusão diferentes; [consulte o estado do projeto aqui](/pt-pt/status)*
+	</Card>
+	<Card title="uma API REST JSON" icon="add-document">
+		Uma [API REST JSON completa](/pt-pt/rest) para obter informações sobre qualquer carta
+
+		- Endpoints de [Cartas](/pt-pt/rest/cards)
+		- Endpoints de [Conjuntos](/pt-pt/rest/sets)
+		- Endpoints de [Séries](/pt-pt/rest/series)
+		- Endpoints dos campos de [Carta](/pt-pt/rest/other-fields)
+
+		A filtragem e a paginação também são suportadas nas operações de listagem
+
+		Estão disponíveis vários SDKs para o ajudar a começar :
+		- [Java](/pt-pt/sdks/java)/[Kotlin](/pt-pt/sdks/kotlin)
+		- [PHP](/pt-pt/sdks/php)
+		- [JavaScript](/pt-pt/sdks/javascript)/[TypeScript](/pt-pt/sdks/typescript)
+		- [Python](/pt-pt/sdks/python)
+		- [Rust](/pt-pt/sdks/rust)
+	</Card>
+	<Card title="uma API GraphQL" icon="setting">
+	A [API GraphQL](/pt-pt/graphql) permite-lhe fazer os seus próprios pedidos
+		- `Card` e `Cards` para obter carta(s)
+		- `Set` e `Sets` para obter conjunto(s)
+		- `Serie` e `Series` para obter série(s)
+
+		As consultas suportam filtragem e paginação
+	</Card>
+	<Card title="Integração com o TCG Pocket" icon="rocket">
+		Aceda a dados de cartas Pokémon que funcionam sem problemas com o TCG Pocket.
+
+		- Informações e estatísticas completas das cartas
+		- Imagens de cartas de alta qualidade
+		- Detalhes de conjuntos e séries
+		- Suporte para os 9 idiomas do TCG Pocket
+		- Verifique qual carta está em qual Booster
+
+		Consulte a nossa [integração com o TCG Pocket](/pt-pt/tcg-pocket) para saber mais.
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## Quer ajudar a comunidade? Junte-se a nós!
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Junte-se ao nosso Discord" description="O Discord é a nossa principal forma de comunicação entre os membros da comunidade" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Dê uma estrela ao repositório!" description="Ajude o nosso repositório a chegar à lua dando-lhe uma estrela no GitHub" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Contribua" description="Contribuir irá ajudá-lo a si e aos outros membros da comunidade" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="Apoie o projeto" description="A API tem custos elevados de manutenção, além de obter algum retorno sobre o seu investimento :D" />
+</CardGrid>

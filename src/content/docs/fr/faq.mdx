@@ -1,0 +1,133 @@
+---
+title: Foire aux questions
+description: Réponses aux questions fréquentes sur l'API TCGdex — tarifs, variantes, images et contribution de données.
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## Tarifs
+
+<Aside type="note">
+  Les cartes peuvent inclure un champ facultatif `variants_detailed` décrivant chaque variante connue de la carte, y compris son type, son sous-type facultatif, son tampon, sa finition brillante et ses identifiants de marché propres à chaque variante avec leurs tarifs. Il n'est présent que lorsque des données détaillées sur les variantes sont disponibles. La couverture et l'exactitude de ces identifiants de marché continuent de s'améliorer à mesure que les données sont reliées, et aucune action n'est requise de votre part.
+</Aside>
+
+### Pourquoi certaines cartes n'affichent-elles aucune donnée tarifaire ?
+
+Toutes les cartes ne sont pas répertoriées sur Cardmarket ou TCGPlayer. Les cas les plus courants sont :
+
+- **Cartes EX / Full Art d'anciennes séries** (ère BW, ère HGSS) — beaucoup d'entre elles n'ont pas d'annonce individuelle sur l'un ou l'autre des marchés, de sorte que l'entrée du fournisseur (`pricing.cardmarket` ou `pricing.tcgplayer`) vaut `null`.
+- **Sorties très récentes** — les nouvelles cartes peuvent ne pas encore avoir assez d'activité de marché pour apparaître dans nos flux de tarifs.
+- **Exclusivités régionales** — les cartes publiées uniquement sur certains marchés peuvent n'apparaître que chez un fournisseur, ou chez aucun.
+
+Chaque réponse de carte inclut un objet `pricing` avec les clés `cardmarket` et `tcgplayer`. Si un fournisseur n'a aucune donnée pour une carte, sa valeur vaut `null` plutôt que d'omettre l'objet `pricing` entier. La couverture s'améliorera à mesure que les données de marché seront reliées.
+
+### Pourquoi une carte ordinaire affiche-t-elle le même prix que son Illustration Rare spéciale ?
+
+Les prix sont associés aux annonces Cardmarket et TCGPlayer à l'aide des identifiants de carte, et `variants_detailed` (lorsqu'il est présent) stocke des identifiants de marché explicites par variante. Dans certains cas, deux impressions différentes du même Pokémon peuvent tout de même être associées à la même annonce externe — ce qui leur fait afficher des prix identiques.
+
+Abordez avec prudence les prix des cartes qui partagent un nom de Pokémon selon les raretés, et signalez les incohérences précises si vous en trouvez.
+
+### Pourquoi certains identifiants Cardmarket ou TCGPlayer sont-ils erronés ?
+
+Chaque entrée de `variants_detailed` peut porter ses propres identifiants `thirdParty` explicites pour Cardmarket et TCGPlayer, et les prix sont résolus par variante lorsqu'ils sont disponibles. Si une variante précise a encore un identifiant de marché incorrect ou manquant, vous pouvez le signaler via [Discord](https://tcgdex.dev/discord) ou une [issue GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+---
+
+## Variantes et données de cartes
+
+<Aside type="note">
+  Chaque carte inclut un objet `variants` et peut inclure un tableau facultatif `variants_detailed`. Lorsqu'il est présent, `variants_detailed` fournit des informations plus riches par variante, notamment le type de variante, le sous-type/tampon/finition brillante/taille facultatifs, les identifiants de marché et les prix par variante ; le serveur l'omet lorsqu'aucune donnée détaillée sur les variantes n'est disponible.
+</Aside>
+
+### Comment fonctionnent les variantes normale / inversée / holo ?
+
+Chaque objet carte contient actuellement un champ `variants` qui décrit les impressions dont l'existence est connue :
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+Une valeur `true` signifie que cette impression est connue comme existante. Lorsqu'il est présent, le tableau `variants_detailed` l'enrichit en incluant des identifiants propres au marché et des prix pour chaque variante, permettant des recherches de prix et de données plus précises.
+
+Si une variante affiche des données manifestement incorrectes pour une série précise (par exemple, les variantes d'Ascended Heroes), vous pouvez le signaler via [Discord](https://tcgdex.dev/discord) ou une [issue GitHub](https://github.com/tcgdex/cards-database/issues), bien que de nombreux problèmes connus soient déjà recensés dans le cadre des améliorations en cours.
+
+### Pourquoi une carte manque-t-elle dans une série ou affiche-t-elle un mauvais ID local ?
+
+Les données des cartes sont maintenues par la communauté. Si vous remarquez une carte manquante ou un `localId` incorrect, vous pouvez proposer une correction directement dans le [dépôt cards database](https://github.com/tcgdex/cards-database).
+
+---
+
+## Images
+
+### Pourquoi certaines images de cartes sont-elles manquantes ?
+
+Les images des cartes sont hébergées séparément des données des cartes. Une URL d'image sera présente dans la réponse de l'API lorsque l'image a été contribuée et traitée. Si une carte n'a pas de champ `image`, l'image n'a pas encore été ajoutée à la base de données.
+
+### Comment contribuer une image de carte manquante ?
+
+Pour le moment, les contributions d'images sont gérées via la [communauté Discord](https://tcgdex.dev/discord). Contactez-les et un mainteneur vous guidera tout au long du processus.
+
+<Aside type="tip">
+  Lorsque vous contribuez des images, les scans haute résolution au format PNG ou WebP sont préférés. Consultez la [documentation des assets](/fr/assets) pour savoir comment les URL d'images sont structurées.
+</Aside>
+
+### Pourquoi une URL d'image n'a-t-elle pas d'extension de fichier ?
+
+C'est intentionnel — consultez la page [Gestion des assets](/fr/assets) pour une explication complète. Vous ajoutez vous-même la qualité et l'extension :
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## Contribution et signalement de problèmes
+
+### Comment signaler des données incorrectes ?
+
+- **Discord** — le moyen le plus rapide d'obtenir une réponse : [tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — pour les bogues et les erreurs de données : [issues cards-database](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+Veuillez inclure l'identifiant de la carte concernée (par exemple `bw10-99`) ainsi qu'une description de ce qui est incorrect et de la valeur correcte attendue.
+
+### Comment contribuer des données de cartes ou des traductions ?
+
+La base de données des cartes est open source. Vous pouvez soumettre des pull requests pour ajouter des cartes manquantes, corriger des données ou ajouter des traductions :
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="cards-database sur GitHub" description="Le dépôt principal pour toutes les données de cartes et traductions" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Rejoignez notre Discord" description="Posez des questions et obtenez de l'aide avant de contribuer" />
+</CardGrid>
+
+Les fichiers de traduction se trouvent dans le répertoire `meta/translations` du dépôt.
+
+---
+
+## Questions générales sur l'API
+
+### Une authentification est-elle requise ?
+
+Non. L'API TCGdex est gratuite et ne nécessite aucune clé API.
+
+### Y a-t-il des limites de débit ?
+
+Il n'existe aucune limite de débit stricte publiée, mais merci de rester raisonnable. Pour les besoins de données en masse, mettez les réponses en cache localement plutôt que de récupérer plusieurs fois les mêmes données.
+
+### Quels formats l'API prend-elle en charge ?
+
+L'API REST renvoie du JSON. Une [API GraphQL](/fr/graphql) est également disponible pour des requêtes plus flexibles.
+
+### Quelles langues sont prises en charge ?
+
+L'API accepte 18 codes de langue : anglais (`en`), français (`fr`), espagnol (`es`), espagnol d'Amérique latine (`es-mx`), italien (`it`), portugais (`pt`), portugais brésilien (`pt-br`), portugais européen (`pt-pt`), allemand (`de`), néerlandais (`nl`), polonais (`pl`), russe (`ru`), japonais (`ja`), coréen (`ko`), chinois traditionnel (`zh-tw`), indonésien (`id`), thaï (`th`) et chinois simplifié (`zh-cn`). Les données de cartes ne sont pas encore disponibles pour `pt-pt`, `nl`, `pl` ou `ru` ; consultez la [page d'état du projet](/fr/status) pour connaître les niveaux d'avancement actuels par langue.

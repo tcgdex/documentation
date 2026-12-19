@@ -1,0 +1,66 @@
+---
+title: SDK Kotlin
+description: Dowiedz się, jak zainstalować i używać SDK Kotlin TCGdex
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk/overview">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="Wersja pakietu" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="Gwiazdki na GitHubie" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="SDK Java TCGdex jest udostępniane na licencji MIT." />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="SDK Kotlin/Java TCGdex jest udostępniane na licencji MIT." />
+	</a>
+</p>
+
+## Instalacja
+
+<Tabs>
+	<TabItem label="Gradle (Groovy)">
+			Dodaj zależność w swoim `build.gradle`
+
+				```groovy
+				dependencies {
+					implementation 'net.tcgdex:sdk:{Version}'
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Gradle (Kotlin)">
+			Dodaj zależność w swoim `build.gradle.kts`
+
+				```groovy
+				dependencies {
+					implementation("net.tcgdex:sdk:{Version}")
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Maven">
+			Dodaj **zależność** w swoim `pom.xml`
+
+				```xml
+				<dependency>
+					<groupId>net.tcgdex</groupId>
+					<artifactId>sdk</artifactId>
+					<version>{Version}</version>
+				</dependency>
+				```
+	</TabItem>
+</Tabs>
+
+## Użycie
+
+W trakcie pracy
+
+Możesz sprawdzić [dokumentację API REST JSON](/pl/rest) i wybrać odpowiednią zakładkę, aby zobaczyć polecenie specyficzne dla swojego SDK
+
+### Kod źródłowy
+
+[Kod źródłowy SDK jest dostępny na GitHubie!](https://github.com/tcgdex/java-sdk)

@@ -1,0 +1,33 @@
+---
+title: Segnalazione degli errori
+description: L'API di TCGdex segue la RFC 9457 per formattare i propri errori
+---
+
+L'API di TCGdex può restituire diversi tipi di errori a seconda dell'operazione in corso. Gli errori vengono segnalati utilizzando la struttura JSON dei dettagli del problema della RFC 9457.
+
+La RFC 9457 è un formato standardizzato per esprimere i dettagli degli errori nelle risposte delle API HTTP, facilitando la comprensione e la gestione degli errori da parte dei client.
+
+## Funzionalità
+- **Content-Type:** I dettagli dell'errore sono trasmessi in un corpo JSON con `Content-Type` uguale a `application/json; charset=utf-8`.
+- **Standard Attributes:** Il documento include diversi attributi standardizzati per descrivere il problema:
+  - **`type`**: Un URL che identifica il tipo di problema. È anche un link alla documentazione sull'errore.
+  - **`title`**: Un breve riepilogo leggibile da una persona del tipo di problema.
+  - **`status`**: Il codice di stato HTTP.
+  - **`detail`**: Una spiegazione leggibile da una persona specifica per questa occorrenza del problema.
+  {/* - **`instance`**: An indication on which instance of the server the error occured NOT USED currently */}
+
+## Esempio
+Una risposta JSON di esempio che utilizza la RFC 9457 ha questo aspetto:
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/i-do-not-exists",
+	"method": "GET"
+}
+```
+
+Per informazioni più dettagliate sulla RFC, puoi leggere il [documento completo della RFC 9457](https://www.rfc-editor.org/rfc/9457).
+
+Di seguito puoi anche controllare gli errori specifici dell'API di TCGdex.

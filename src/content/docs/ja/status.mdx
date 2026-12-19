@@ -1,0 +1,70 @@
+---
+title: ステータス
+description: TCGdex API の翻訳の進捗、完了状況、システムの健全性に関するリアルタイム情報
+hero:
+  tagline: API の翻訳の進捗とシステムのパフォーマンスを常にチェック
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## API の進捗
+
+TCGdex API は、公式に発売されたすべての言語で、すべての Pokémon TCG カードを利用できるようにすることを目指しています。以下のリアルタイムのステータストラッカーは、データベース全体における現在の翻訳の進捗を示しています。
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="TCGdex API の翻訳ステータス" style="max-width: 100%; width: 100%;" />
+</div>
+
+このグラフは、対応している各言語で完全なデータを持つカードの割合を示しています。API は 18 の対応言語コードを受け付けており、完了率は言語によって異なります:
+
+- **カードデータがある言語**: 英語 (`en`)、フランス語 (`fr`)、スペイン語 (`es`)、ラテンアメリカスペイン語 (`es-mx`)、イタリア語 (`it`)、ポルトガル語 (`pt`)、ブラジルポルトガル語 (`pt-br`)、ドイツ語 (`de`)、日本語 (`ja`)、韓国語 (`ko`)、繁体字中国語 (`zh-tw`)、簡体字中国語 (`zh-cn`)、インドネシア語 (`id`)、タイ語 (`th`)
+- **近日公開** (カードはまだありません): ポルトガルポルトガル語 (`pt-pt`)、オランダ語 (`nl`)、ポーランド語 (`pl`)、ロシア語 (`ru`)
+
+完了率は、各言語の公式カード発売状況と利用可能な翻訳リソースによって異なります。
+
+詳細は https://api.tcgdex.net/status から API に直接アクセスして取得できます
+
+<Aside type="tip">
+  **翻訳に協力したいですか？**
+
+  少なくとも 1 つの言語でデータがあるカードオブジェクトに翻訳を追加することで貢献できます。追加の翻訳ファイルは、[GitHub リポジトリ](https://github.com/tcgdex/cards-database)の `meta/translations` ディレクトリにあります。
+</Aside>
+
+## API の稼働状況
+
+当社のインフラストラクチャは、高い可用性とパフォーマンスを確保するために 24 時間 365 日監視されています。以下のステータスモニターは、主要サービスに関するリアルタイム情報を提供します。
+
+### コア API サービス
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+このモニターは、主要な API エンドポイントのステータスを追跡します。これらのエンドポイントは、カードデータ、セット情報、その他のコア API 機能を提供します。
+
+
+### アセット配信ネットワーク
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+このモニターは、カード画像、セットシンボル、その他のグラフィックアセットを配信するアセット配信ネットワークを追跡します。
+
+
+## コミュニティに参加
+
+<CardGrid>
+  <LinkCard title="コミュニティに参加する" href="https://tcgdex.dev/discord" description="API について話し合ったり、問題を報告したり、成長中の多言語データベースに貢献したりしましょう" />
+
+  <LinkCard title="データ品質を確認する" href="https://github.com/tcgdex/cards-database/issues" description="不正確な情報や欠落している情報を報告して、高品質なデータの維持にご協力ください" />
+
+  <LinkCard title="プロジェクトを支援する" href="https://github.com/sponsors/tcgdex" description="API は無料で利用できますが、ホスティングと開発には実際に費用がかかります。支援をご検討ください！" />
+</CardGrid>

@@ -1,0 +1,25 @@
+---
+title: Ошибка «не найдено»
+description: Ресурс в API не найден или не существует
+---
+
+Эта ошибка используется, когда ресурс не найден.
+
+## Код состояния
+
+### 404
+
+URL не связан ни с одним endpoint, либо связанный с ним ресурс не существует
+
+
+## Пример
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

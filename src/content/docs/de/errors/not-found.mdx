@@ -1,0 +1,25 @@
+---
+title: Fehler bei nicht gefundener Ressource
+description: Eine Ressource in der API wurde nicht gefunden oder existiert nicht
+---
+
+Dieser Fehler wird verwendet, wenn eine Ressource nicht gefunden wurde.
+
+## Statuscode
+
+### 404
+
+Die URL ist mit keinem Endpoint verknüpft oder die zugehörige Ressource existiert nicht
+
+
+## Beispiel
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

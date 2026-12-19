@@ -1,0 +1,216 @@
+---
+title: El SDK de Rust
+description: Aprende a instalar y usar el SDK de Rust de TCGdex
+---
+import { Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://crates.io/crates/tcgdex_sdk">
+		<img src="https://img.shields.io/crates/v/tcgdex_sdk?style=flat-square" alt="Versión de Crates.io" />
+	</a>
+	<a href="https://crates.io/crates/tcgdex_sdk">
+		<img src="https://img.shields.io/crates/d/tcgdex_sdk?style=flat-square" alt="Descargas de Crates.io" />
+	</a>
+	<a href="https://github.com/tcgdex/rust-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/rust-sdk?style=flat-square" alt="Estrellas de GitHub" />
+	</a>
+	<a href="https://github.com/tcgdex/rust-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/rust-sdk/build.yml?style=flat-square" alt="Estado de compilación" />
+	</a>
+	<a href="https://discord.gg/peACSRMZ7V">
+		<img src="https://img.shields.io/discord/857231041261076491?color=%235865F2&label=Discord&style=flat-square" alt="Enlace de Discord" />
+	</a>
+</p>
+
+Un SDK de Rust rápido, robusto y con tipado seguro para la API de TCGdex. Consulta datos del Juego de Cartas Coleccionables Pokémon con soporte para async/await.
+
+```rust
+use tcgdex_sdk::{TCGdex, Language};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Fetch a card in one line
+    let tcgdex = TCGdex::new(Language::EN);
+    let card = tcgdex.card.get("swsh3-136").await?;
+
+    println!("Found: {} ({}/{})",
+             card.name,
+             card.local_id,
+             card.set.card_count.total);
+    Ok(())
+}
+```
+
+## Instalación
+
+<Steps>
+
+1. Añade la dependencia a tu `Cargo.toml`:
+
+	```toml
+	[dependencies]
+	tcgdex_sdk = "0.1.0"
+	tokio = { version = "1", features = ["full"] }
+	```
+
+	O usa Cargo:
+
+	```bash
+	cargo add tcgdex_sdk
+	cargo add tokio --features full
+	```
+
+	Los ejemplos asíncronos de esta página usan `#[tokio::main]`, lo que requiere la dependencia `tokio` anterior.
+
+2. Empieza a usar el SDK:
+
+	```rust
+	use tcgdex_sdk::{TCGdex, Language};
+
+	let tcgdex = TCGdex::new(Language::EN);
+	let card = tcgdex.card.get("swsh3-136").await?;
+	```
+
+</Steps>
+
+## Características principales
+
+- **Seguridad de tipos**: Seguridad de tipos completa con el sólido sistema de tipos de Rust
+- **Async/Await**: Diseñado para aplicaciones modernas de Rust
+- **Cero configuración**: Funciona directamente sin configuración
+- **Multilenguaje**: Compatibilidad con inglés, francés, alemán, japonés, chino y más
+- **Datos completos**: Accede a cartas, sets, series, rarezas y mucho más
+- **Gestión de errores**: Gestión integral de errores con `thiserror`
+- **Comprobable**: Incluye pruebas unitarias y de integración
+
+## Obtención de datos
+
+```rust
+use tcgdex_sdk::{TCGdex, Language};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let tcgdex = TCGdex::new(Language::EN);
+
+    // Get a specific card
+    let card = tcgdex.card.get("swsh3-136").await?;
+
+    // Get a specific set
+    let set = tcgdex.set.get("swsh3").await?;
+
+    // Get a specific series
+    let serie = tcgdex.serie.get("swsh").await?;
+
+    // List all available series
+    let all_series = tcgdex.serie.list(None).await?;
+
+    Ok(())
+}
+```
+
+### Consultas
+
+El SDK incluye un constructor de consultas para filtrar resultados de la API. Los órdenes de clasificación usan mayúsculas `ASC` o `DESC`:
+
+```rust
+use tcgdex_sdk::{TCGdex, Language, Query};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let tcgdex = TCGdex::new(Language::EN);
+
+    // List all cards with the name being "Furret"
+    let mut query = Query::new();
+    query.equal("name", "Furret");
+    let furret_cards = tcgdex.card.list(Some(&query)).await?;
+
+    // Build a more complex query
+    let mut query = Query::new();
+    query.contains("name", "Pikachu")
+         .equal("types", "Lightning")
+         .greater_than("hp", 50)
+         .sort("name", "ASC");
+
+    let cards = tcgdex.card.list(Some(&query)).await?;
+
+    Ok(())
+}
+```
+
+## Puntos de conexión disponibles
+
+```rust
+// Card data
+tcgdex.card         // Core card data
+tcgdex.rarity       // Card rarities
+tcgdex.hp           // HP values
+tcgdex.illustrator  // Card illustrators
+
+// Game mechanics
+tcgdex.type_        // Pokémon types
+tcgdex.energy_type  // Energy types
+tcgdex.retreat      // Retreat costs
+tcgdex.stage        // Evolution stages
+
+// Card details
+tcgdex.variant         // Card variants
+tcgdex.suffix          // Card suffixes
+tcgdex.regulation_mark // Regulation marks
+tcgdex.dex_id          // Pokédex IDs
+
+// Collections
+tcgdex.set           // Card sets
+tcgdex.serie         // Card series
+```
+
+## Compatibilidad de idiomas
+
+```rust
+use tcgdex_sdk::{TCGdex, Language};
+
+// Using enum (type-safe)
+let tcgdex = TCGdex::new(Language::EN); // English
+let tcgdex = TCGdex::new(Language::FR); // French
+
+// After creating the instance you can change the language
+let mut tcgdex = TCGdex::default(); // Default is EN
+tcgdex.set_language(Language::FR);
+```
+
+## Trabajar con imágenes
+
+```rust
+use tcgdex_sdk::{TCGdex, Language, Quality, Extension};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let tcgdex = TCGdex::new(Language::EN);
+    let card = tcgdex.card.get("base1-4").await?; // Charizard
+
+    // Get a high resolution PNG image URL
+    if let Some(image_url) = card.get_image_url(Quality::HIGH, Extension::PNG) {
+        println!("Image URL: {}", image_url);
+
+        // Download the image bytes
+        if let Some(image_bytes) = card.get_image(&tcgdex, Quality::HIGH, Extension::PNG).await? {
+            println!("Downloaded {} bytes", image_bytes.len());
+        }
+    }
+
+    // Get a set logo URL
+    let darkness_ablaze = tcgdex.set.get("swsh3").await?;
+    if let Some(url) = darkness_ablaze.get_logo_url(Extension::PNG) {
+        println!("Logo URL: {}", url);
+    }
+
+    Ok(())
+}
+```
+
+## Recursos
+
+- [Repositorio de GitHub](https://github.com/tcgdex/rust-sdk)
+- [Paquete de Crates.io](https://crates.io/crates/tcgdex_sdk)
+- [Documentación de Rust](https://docs.rs/tcgdex_sdk)
+- [Documentación de la API](/es/rest)
+- [Comunidad de Discord](https://discord.gg/peACSRMZ7V)

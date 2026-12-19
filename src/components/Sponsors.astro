@@ -61,13 +61,13 @@ const sponsors: Array<{
 ---
 
 <section class="mt-6 max-w-64">
-	<p>Sponsors</p>
+	<p>{Astro.locals.t('sponsors.title')}</p>
 	<div class="grid lg:grid-cols-2 rounded-xl overflow-hidden gap-1 w-full mt-2">
 		{sponsors.map(sponsor => (
-			<a href={sponsor.url} class:list={{'col-span-2': sponsor.size === 'large'}} target="_blank" rel="noopener">
+			<a href={sponsor.url} class:list={{'col-span-2': sponsor.size === 'large'}} target="_blank" rel="noopener noreferrer">
 				<article>
 					{sponsor.img ? (
-						<Image height={sponsor.size === 'large' ? 30 : 24} src={sponsor.img} style={{ maxWidth: '100%' }} alt={`Logo ${sponsor.name}`}/>
+						<Image height={sponsor.size === 'large' ? 30 : 24} src={sponsor.img} style={{ maxWidth: '100%' }} alt={Astro.locals.t('sponsors.logoAlt', { name: sponsor.name })}/>
 					) : (
 						<p class:list={["font-bold text-black text-center", {'text-xl w-full': sponsor.size === 'large', 'text-sm': sponsor.size !== 'large'}]}>{sponsor.name}</p>
 					)}
@@ -75,7 +75,7 @@ const sponsors: Array<{
 			</a>
 		))}
 	</div>
-	<a href="https://github.com/sponsors/tcgdex" target="_blank" class="font-light text-sm italic">Sponsor the project</a>
+	<a href="https://github.com/sponsors/tcgdex" target="_blank" rel="noopener noreferrer" class="font-light text-sm italic">{Astro.locals.t('sponsors.cta')}</a>
 </section>
 
 <style>

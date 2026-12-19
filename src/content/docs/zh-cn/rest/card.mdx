@@ -1,0 +1,139 @@
+---
+title: 获取单张卡牌
+description: 使用 TCGdex API 获取 Pokémon TCG 的特定卡牌
+sidebar:
+  order: 2
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 请求
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->get('swsh3-136');
+		```
+		_[查看如何设置 PHP SDK](/zh-cn/sdks/php)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.get('swsh3-136');
+		```
+		_[查看如何设置 Javascript SDK](/zh-cn/sdks/javascript)_
+
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.get('swsh3-136');
+		```
+		_[查看如何设置 Typescript SDK](/zh-cn/sdks/typescript)_
+
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		Card card = tcgdex.fetchCard("swsh3-136");
+		```
+		_[查看如何设置 Java SDK](/zh-cn/sdks/java)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCard("swsh3-136")
+		```
+		_[查看如何设置 Kotlin SDK](/zh-cn/sdks/kotlin)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards/swsh3-136
+		```
+		_[查看如何准备您的 URL](/zh-cn/rest)_
+	</TabItem>
+</Tabs>
+
+## 响应
+
+### 200 响应
+
+该请求返回 [Card 对象](/zh-cn/reference/card)
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Feelin' Fine",
+		"effect": "Draw 3 cards."
+		},
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Tail Smash",
+		"effect": "Flip a coin. If tails, this attack does nothing.",
+		"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	}
+}
+```
+
+### 404 响应
+
+未找到卡牌 :( 将返回 RFC 9457 错误响应（未翻译）
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/cards/swsh3-136s",
+	"method": "GET"
+}
+```

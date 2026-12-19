@@ -1,0 +1,84 @@
+---
+title: 搜索系列
+description: 如何使用 TCGdex REST API 获取 Pokémon TCG 系列列表
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 请求
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$series = $tcgdex->fetchSeries();
+		```
+		_[查看如何设置 PHP SDK](/zh-cn/sdks/php)_
+
+		_SDK 目前不支持[筛选](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const series = await tcgdex.fetch('series');
+		```
+		_[查看如何设置 Javascript SDK](/zh-cn/sdks/javascript)_
+
+		_SDK 目前不支持[筛选](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const series = await tcgdex.fetch('series');
+		```
+		_[查看如何设置 Typescript SDK](/zh-cn/sdks/typescript)_
+
+		_SDK 目前不支持[筛选](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		SerieResume[] series = tcgdex.fetchSeries();
+		```
+		_[查看如何设置 Java SDK](/zh-cn/sdks/java)_
+
+		_SDK 目前不支持[筛选](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val series = tcgdex.fetchSeries()
+		```
+		_[查看如何设置 Kotlin SDK](/zh-cn/sdks/kotlin)_
+
+		_SDK 目前不支持[筛选](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series
+		```
+		_[查看如何准备您的 URL](/zh-cn/rest)_
+
+		_[筛选文档](/zh-cn/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## 响应
+
+该请求返回 [一个 `SerieBrief` 对象数组](/zh-cn/reference/serie-brief)
+
+```json
+[
+	{
+		"id": "base",
+		"name": "Base",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo"
+	},
+	// ...
+	{
+		"id": "xy",
+		"name": "XY",
+		"logo": "https://assets.tcgdex.net/en/xy/xyp/logo"
+	}
+]
+```

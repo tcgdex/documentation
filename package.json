@@ -5,9 +5,10 @@
 	"scripts": {
 		"dev": "astro dev",
 		"start": "astro dev",
-		"build": "astro check && astro build",
+		"build": "astro check && astro build && node scripts/check-i18n.mjs",
 		"preview": "astro preview",
-		"astro": "astro"
+		"astro": "astro",
+		"check:i18n": "node scripts/check-i18n.mjs"
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.9.4",

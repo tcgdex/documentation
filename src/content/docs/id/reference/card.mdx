@@ -1,0 +1,373 @@
+---
+title: Objek Card
+description: Panduan lengkap tentang objek kartu Pokémon di API
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+Objek Card adalah struktur data inti yang digunakan di seluruh API TCGdex. Objek ini mewakili satu kartu Pokémon Trading Card Game beserta semua properti, varian, dan metadata terkaitnya.
+
+<Aside type="note">
+	Kolom Wajib menunjukkan field mana yang wajib diisi.
+	- ✅ field selalu ada dalam respons.
+	- ❌ field dihilangkan jika tidak ada nilai dalam respons.
+</Aside>
+
+## Jenis Kartu
+
+Semua kartu memiliki properti umum, dengan field tambahan yang khusus untuk kategorinya:
+
+- **[Properti umum](#common-properties)** - Properti umum untuk semua kartu
+- **[Properti kartu Pokémon](#pokémon-cards)** - Makhluk pertarungan dengan HP, serangan, dan kemampuan
+- **[Properti kartu Trainer](#trainer-cards)** - Kartu pendukung dengan berbagai efek dan jenis
+- **[Properti kartu Energi](#energy-cards)** - Kartu sumber daya yang diperlukan untuk mengisi serangan Pokémon
+
+<a id="common-properties"></a>
+
+## Properti umum
+
+Properti yang dimiliki semua kartu terlepas dari kategorinya:
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | Pengidentifikasi unik kartu (misalnya, "swsh3-136") |
+| `localId` | String | ✅ | Nomor kartu dalam setnya |
+| `name` | String | ✅ | Nama resmi kartu |
+| `image` | String | ❌ | URL gambar kartu (lihat [Aset](/id/assets)) |
+| `category` | String | ✅ | Jenis kartu: "Pokemon", "Energy", atau "Trainer" |
+| `illustrator` | String | ❌ | Artis yang mengilustrasikan kartu |
+| `rarity` | String | ✅ | Kelangkaan kartu (Common, Uncommon, Rare, dll.) |
+| `set` | [SetBrief](/id/reference/set-brief) | ✅ | Informasi set (lihat [API Sets](/id/rest/set)) |
+| `variants` | [Object](#variants) | ✅ | Varian kartu yang tersedia |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | Informasi detail per varian (opsional; dihilangkan jika tidak tersedia) |
+| `boosters` | [Array](#boosters) | ❌ | Paket booster yang berisi kartu ini (null jika tersedia di semua booster) |
+| `pricing` | [Object](#pricing) | ✅ | Informasi harga pasar (penyedia bernilai `null` jika tidak tersedia) |
+| `updated` | String (ISO8601) | ✅ | Menunjukkan kapan data kartu terakhir diperbarui (tidak termasuk info [harga](#pricing)) |
+| `legal` | [Object](#legal) | ✅ | Legalitas turnamen kartu |
+
+<a id="variants"></a>
+
+### Varian
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | Versi standar non-foil tersedia |
+| `variants.reverse` | Boolean | ✅ | Versi reverse holofoil tersedia |
+| `variants.holo` | Boolean | ✅ | Versi holofoil tersedia |
+| `variants.firstEdition` | Boolean | ✅ | Cetakan edisi pertama tersedia |
+| `variants.wPromo` | Boolean | ✅ | Varian promo tersedia |
+
+<a id="variants-detailed"></a>
+
+### Varian terperinci
+
+Array `variants_detailed` opsional yang menjelaskan setiap varian fisik yang diketahui secara terperinci. Array ini dihilangkan jika tidak ada data varian terperinci yang tersedia.
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | Jenis varian (misalnya, `normal`, `reverse`, `holo`) |
+| `variants_detailed[].subtype` | String | ❌ | Subtipe varian (misalnya, `shadowless`, `unlimited`) |
+| `variants_detailed[].size` | String | ❌ | Ukuran kartu (misalnya, `standard`, `jumbo`) |
+| `variants_detailed[].stamp` | Array of String | ❌ | Stempel yang diterapkan pada varian (misalnya, `1st-edition`, `w-promo`) |
+| `variants_detailed[].foil` | String | ❌ | Pola foil untuk varian holo atau reverse |
+| `variants_detailed[].thirdParty` | Object | ❌ | ID marketplace untuk varian ini |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | ID produk Cardmarket |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | ID produk TCGPlayer |
+| `variants_detailed[].variantId` | String | ✅ | Pengidentifikasi unik untuk varian ini |
+| `variants_detailed[].pricing` | Object | ❌ | Harga per varian yang ditambahkan oleh server saat data marketplace tersedia |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | Harga Cardmarket untuk varian ini (atau `null`) |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | Harga TCGPlayer untuk varian ini (atau `null`) |
+
+<a id="legal"></a>
+
+### Legalitas
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | Legal dalam format Standard |
+| `legal.expanded` | Boolean | ✅ | Legal dalam format Expanded |
+
+<a id="boosters"></a>
+
+### Booster
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | Pengidentifikasi unik booster |
+| `boosters[].name` | String | ✅ | Nama booster yang dilokalkan |
+| `boosters[].logo` | String | ❌ | Gambar logo paket booster |
+| `boosters[].artwork_front` | String | ❌ | Gambar artwork depan |
+| `boosters[].artwork_back` | String | ❌ | Gambar artwork belakang |
+
+<a id="pricing"></a>
+
+## Harga
+
+Setiap respons kartu menyertakan objek `pricing`. Setiap entri penyedia ada tetapi bisa berupa `null` jika marketplace tersebut tidak memiliki data untuk kartu:
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | Data marketplace TCGPlayer (atau `null`) |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Data harga Cardmarket (atau `null`) |
+
+<a id="tcgplayer-pricing"></a>
+
+### Harga TCGPlayer
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | Stempel waktu saat harga terakhir diambil |
+| `pricing.tcgplayer.unit` | String | ✅ | Kode mata uang untuk harga (misalnya, `"USD"`) |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | Kartu standar non-foil |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | Kartu dengan hasil akhir holofoil |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | Kartu reverse holofoil |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | Kartu edisi pertama |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | Kartu holofoil edisi pertama |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | Kartu edisi tak terbatas |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | Kartu holofoil tak terbatas |
+
+<a id="variant-infos"></a>
+
+#### Info varian
+Data TCGPlayer diatur berdasarkan varian kartu. Setiap varian dapat berisi:
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | Harga tersedia terendah |
+| `midPrice` | Number | ❌ | Harga pasar median |
+| `highPrice` | Number | ❌ | Harga tersedia tertinggi |
+| `marketPrice` | Number | ❌ | Harga pasar saat ini |
+| `directLowPrice` | Number | ❌ | Harga terendah dari penjual langsung |
+
+<a id="cardmarket-pricing"></a>
+
+### Harga Cardmarket
+
+Data pasar Eropa dengan harga terpisah untuk varian foil dan non-foil:
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | Stempel waktu saat harga terakhir diambil |
+| `pricing.cardmarket.unit` | String | ✅ | Kode mata uang untuk harga (misalnya, `"EUR"`) |
+| `pricing.cardmarket.avg` | Number | ❌ | Harga jual rata-rata (non-foil) |
+| `pricing.cardmarket.low` | Number | ❌ | Harga pasar terendah (non-foil) |
+| `pricing.cardmarket.trend` | Number | ❌ | Harga tren dari grafik (non-foil) |
+| `pricing.cardmarket.avg1` | Number | ❌ | Harga rata-rata (24 jam terakhir) |
+| `pricing.cardmarket.avg7` | Number | ❌ | Harga rata-rata (7 hari terakhir) |
+| `pricing.cardmarket.avg30` | Number | ❌ | Harga rata-rata (30 hari terakhir) |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | Harga jual rata-rata (foil) |
+| `pricing.cardmarket.low-holo` | Number | ❌ | Harga pasar terendah (foil) |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | Harga tren dari grafik (foil) |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | Harga rata-rata (24 jam terakhir, foil) |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | Harga rata-rata (7 hari terakhir, foil) |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | Harga rata-rata (30 hari terakhir, foil) |
+
+<a id="pokémon-cards"></a>
+
+## Kartu Pokémon
+
+Properti tambahan untuk kartu Pokémon (mencakup semua [properti umum](#common-properties)):
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | Selalu "Pokemon" untuk kartu ini |
+| `dexId` | Array of Number | ❌ | ID Pokédex nasional Pokémon |
+| `hp` | Number | ❌ | HP Pokémon |
+| `types` | Array of String | ❌ | Jenis Pokémon (Api, Air, Rumput, dll.) |
+| `evolveFrom` | String | ❌ | Nama Pokémon asal evolusinya |
+| `description` | String | ❌ | Teks deskripsi (flavor text) |
+| `level` | String | ❌ | Level Pokémon (untuk kartu LV.X, levelnya adalah X) |
+| `stage` | String | ❌ | Tahap evolusi (Basic, Stage1, Stage2) |
+| `suffix` | String | ❌ | Pengidentifikasi kartu tambahan |
+| `item` | Object | ❌ | Informasi item yang dibawa |
+| `item.name` | String | ✅ | Nama item |
+| `item.effect` | String | ✅ | Deskripsi efek item |
+| `abilities` | Array of Object | ❌ | Kemampuan (`type`, `name`, `effect`) |
+| `attacks` | Array of Object | ❌ | Serangan (`cost`, `name`, `effect`, `damage`) |
+| `weaknesses` | Array of Object | ❌ | Kelemahan (`type`, `value`) |
+| `resistances` | Array of Object | ❌ | Resistensi (`type`, `value`) |
+| `retreat` | Number | ❌ | Biaya mundur |
+| `regulationMark` | String | ❌ | Tanda regulasi (sejak Sword & Shield) |
+
+<a id="trainer-cards"></a>
+
+## Kartu Trainer
+
+Properti tambahan untuk kartu Trainer (mencakup semua [properti umum](#common-properties)):
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | Selalu "Trainer" untuk kartu ini |
+| `effect` | String | ✅ | Teks efek kartu |
+| `trainerType` | String | ✅ | Jenis kartu Trainer |
+
+<a id="energy-cards"></a>
+
+## Kartu Energi
+
+Properti tambahan untuk kartu Energi (mencakup semua [properti umum](#common-properties)):
+
+| Properti | Tipe | Wajib | Deskripsi |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | Selalu "Energy" untuk kartu ini |
+| `effect` | String | ✅ | Teks efek kartu |
+| `energyType` | String | ✅ | Jenis kartu Energi |
+
+### Jenis Energi
+
+| Tipe | Deskripsi |
+|---|---|
+| `Normal` | Kartu energi standar non-khusus |
+| `Special` | Kartu energi dengan efek khusus |
+
+## Contoh
+
+Respons kartu Pokémon lengkap:
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## Sumber Daya Terkait
+
+<CardGrid>
+  <LinkCard title="Endpoint API REST" href="/id/rest/card" />
+</CardGrid>

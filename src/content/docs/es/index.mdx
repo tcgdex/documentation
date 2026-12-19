@@ -1,6 +1,6 @@
 ---
 title: La API multilingüe de Pokémon TCG
-description: TCGdex es una API en 14 idiomas para el TCG Pokémon, con datos detallados sobre cartas y sets, y un fácil acceso con una API REST/GraphQL y múltiples SDKs.
+description: TCGdex es una API multilingüe para el Pokémon TCG, con datos detallados sobre cartas, conjuntos y mucho más, y un acceso sencillo mediante API REST/GraphQL y múltiples SDK.
 # template: splash
 head:
   - tag: meta
@@ -8,17 +8,17 @@ head:
       property: "og:title"
       content: "La API multilingüe de Pokémon TCG - TCGdex API"
 hero:
-  tagline: ¡Toda la información de tus cartas disponible gratuitamente y de código abierto!
+  tagline: Toda la información de tus cartas, disponible gratuitamente y en código abierto.
   image:
-    dark: ../../../assets/furret_dark.png
-    light: ../../../assets/furret_light.png
-    alt: Carta del JCC Pokémon que representa a Furret combinada con su representación en JSON
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: Carta del JCC Pokémon que representa a Furret mezclada con su representación JSON
   actions:
-    - text: Prueba con un SDK
+    - text: Probar con un SDK
       link: /es/sdks
       icon: right-arrow
       variant: primary
-    - text: Revisa los endpoints
+    - text: Comprobar los endpoints
       link: /es/rest
       variant: minimal
 tableOfContents: false
@@ -28,54 +28,69 @@ editUrl: false
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
 
+<a id="whats-available"></a>
+
 ## Qué está disponible
 
 <CardGrid stagger>
-	<Card title="10 idiomas y contando" icon="heart">
-		¡La API completa está disponible en más de **10** idiomas!
+	<Card title="18 idiomas compatibles" icon="heart">
+		La API acepta **18** códigos de idioma, ¡con distintos niveles de completitud!
 
-		{/* Nota: los idiomas que están comentados actualmente no tienen tarjetas */}
-		**Idiomas Internacionales**:
-		- Inglés, Francés, Español
-		- Italiano{/* , Portugués (Portugal) */}, Portugués (Brasileño), Alemán{/* , Neerlandés, Polaco, Ruso */}
+		**Idiomas con datos de cartas** :
+			- Inglés, francés, español, español latinoamericano (`es-mx`)
+			- Italiano, portugués, portugués de Brasil, alemán
+			- Japonés, coreano, chino (tradicional), chino (simplificado), indonesio, tailandés
 
-		**Idiomas Asiáticos**:
-		- Japonés{/* , Coreano */}, Chino (Tradicional), Indonesio, Tailandés{/* , Chino (Simplificado) */}
+		**Próximamente** :
+			- Portugués (Portugal), neerlandés, polaco, ruso
 
-		**Próximamente**:
-		- Portugués (Portugal), Neerlandés, Polaco, Ruso
-		- Coreano, Chino (Simplificado)
-
-		*nota: Cada idioma tiene diferentes niveles de finalización, <a href="https://api.tcgdex.net/status" target="_blank">consulta el estado del proyecto aquí</a>*
+		*nota: cada idioma tiene distintos niveles de completitud; [consulta aquí el estado del proyecto](/es/status)*
 	</Card>
+	<Card title="una API REST JSON" icon="add-document">
+		Una [API REST JSON muy completa](/es/rest) para obtener información de cualquier carta
 
-	<Card title="una API REST en JSON" icon="add-document">
-		Una [API REST en JSON completa](/es/rest) para obtener cualquier información sobre las cartas
+		- Endpoints de [cartas](/es/rest/cards)
+		- Endpoints de [conjuntos](/es/rest/sets)
+		- Endpoints de [series](/es/rest/series)
+		- Endpoints de campos de [carta](/es/rest/other-fields)
 
-		- Endpoints de cartas
-		- Endpoints de conjuntos
-		- Endpoints de series
-		- Endpoints de campos de cartas
+		También se admiten el filtrado y la paginación en las operaciones de listado
 
-		El filtrado y la paginación también son compatibles para las operaciones de listado
-
-		Hay varios SDKs disponibles para ayudarte a comenzar
+		Hay varios SDK disponibles para ayudarte a empezar :
+		- [Java](/es/sdks/java)/[Kotlin](/es/sdks/kotlin)
+		- [PHP](/es/sdks/php)
+		- [JavaScript](/es/sdks/javascript)/[TypeScript](/es/sdks/typescript)
+		- [Python](/es/sdks/python)
+		- [Rust](/es/sdks/rust)
 	</Card>
 	<Card title="una API GraphQL" icon="setting">
-	La [API GraphQL](/es/graphql) te permite hacer tus propias solicitudes
+	La [API GraphQL](/es/graphql) te permite realizar tus propias consultas
 		- `Card` y `Cards` para obtener carta(s)
 		- `Set` y `Sets` para obtener conjunto(s)
 		- `Serie` y `Series` para obtener serie(s)
 
 		Las consultas admiten filtrado y paginación
 	</Card>
+	<Card title="Integración con TCG Pocket" icon="rocket">
+		Accede a datos de cartas Pokémon que funcionan sin problemas con TCG Pocket.
+
+		- Información y estadísticas completas de las cartas
+		- Imágenes de cartas de alta calidad
+		- Detalles de conjuntos y series
+		- Compatibilidad con los 9 idiomas de TCG Pocket
+		- Consulta qué carta está en cada Booster
+
+		Descubre nuestra [integración con TCG Pocket](/es/tcg-pocket) para obtener más información.
+	</Card>
 </CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
 
 ## ¿Quieres ayudar a la comunidad? ¡Únete a nosotros!
 
 <CardGrid>
-	<LinkCard href="https://tcgdex.dev/discord" title="Únete a nuestro Discord" description="Discord es nuestra principal forma de comunicación entre los miembros de la comunidad" />
-	<LinkCard href="https://github.com/tcgdex/cards-database" title="¡Dale una estrella al repositorio!" description="Ayuda a nuestro repositorio a alcanzar la luna dándole una estrella en Github" />
-	<LinkCard href="https://github.com/tcgdex/cards-database" title="Contribuir" description="Contribuir te ayudará a ti y a otros miembros de la comunidad" />
-	<LinkCard href="https://github.com/sponsors/tcgdex" title="Patrocina el proyecto" description="La API es costosa de ejecutar, además obtendrás algo a cambio de tu inversión :D" />
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Únete a nuestro Discord" description="Discord es nuestra principal vía de comunicación entre los miembros de la comunidad" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="¡Dale una estrella al repositorio!" description="Ayuda a que nuestro repositorio llegue a la luna dándole una estrella en GitHub" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Contribuye" description="Contribuir te ayudará a ti y a otros miembros de la comunidad" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="Patrocina el proyecto" description="Mantener la API es costoso, y además obtienes algo a cambio de tu inversión :D" />
 </CardGrid>

@@ -1,0 +1,26 @@
+---
+title: Errore generale
+description: Il server dell'API di TCGdex ha avuto un comportamento non valido
+---
+
+Questo errore significa che il server ha avuto un comportamento non valido che ha causato il crash della richiesta.
+
+Questo può dipendere da diverse cause, ma l'errore dovrebbe essere segnalato sul [canale Discord di supporto](https://discord.gg/KUEH6hexMs) o nelle [issue di GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Codice di stato
+
+### 500
+
+Errore generale del server
+
+## Esempio
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

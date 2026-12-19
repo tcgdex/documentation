@@ -1,0 +1,26 @@
+---
+title: Błąd ogólny
+description: Serwer API TCGdex zachował się nieprawidłowo
+---
+
+Ten błąd oznacza, że serwer zachował się nieprawidłowo, co spowodowało awarię żądania.
+
+Może to wynikać z wielu przyczyn, ale błąd należy zgłosić na [kanale pomocy na Discordzie](https://discord.gg/KUEH6hexMs) lub w [zgłoszeniach GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Kod statusu
+
+### 500
+
+Ogólny błąd serwera
+
+## Przykład
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

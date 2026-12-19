@@ -1,0 +1,50 @@
+---
+title: 語言無效錯誤
+description: 您嘗試搜尋的語言在 API 中無法使用
+---
+
+TCGdex API 遵循 Pokémon 官方推出的語言。
+
+這表示非官方的翻譯及/或卡牌不應出現在 API 中。
+
+您會遇到此狀態碼，是因為您嘗試以不正確的語言擷取資訊。
+
+可用語言清單如下：
+- `en`: 英文
+- `fr`: 法文
+- `es`: 西班牙文
+- `es-mx`: 西班牙文（拉丁美洲）
+- `it`: 義大利文
+- `pt`: 葡萄牙文
+- `pt-br`: 巴西葡萄牙文
+- `pt-pt`: 葡萄牙文（葡萄牙）
+- `de`: 德文
+- `nl`: 荷蘭文
+- `pl`: 波蘭文
+- `ru`: 俄文
+- `ja`: 日文
+- `ko`: 韓文
+- `zh-tw`: 繁體中文
+- `id`: 印尼文
+- `th`: 泰文
+- `zh-cn`: 簡體中文
+
+## 狀態碼
+
+### 404
+
+您使用的語言無效
+
+## 範例
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/language-invalid",
+	"title": "The chosen language is not available in the database",
+	"status": 404,
+	"endpoint": "/jp/cards",
+	"method": "GET",
+	"lang": "jp",
+	"details": "You must use one of the following languages (en, fr, es, es-mx, it, pt, pt-br, pt-pt, de, nl, pl, ru, ja, ko, zh-tw, id, th, zh-cn) while you used \"jp\""
+}
+```

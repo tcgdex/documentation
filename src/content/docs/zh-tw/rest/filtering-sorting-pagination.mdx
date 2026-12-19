@@ -1,0 +1,237 @@
+---
+title: 篩選、排序與分頁
+description: 如何在 REST API 上進行篩選、排序與分頁
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+大多數會傳回陣列的端點都可以在查詢中加入篩選、排序與分頁資訊，協助您加以運用
+
+## 篩選
+
+您可以為提出的請求加入篩選，系統會檢查您所檢查的欄位是否包含指定的字串元素或數字
+
+其建構方式如下：`object.key=value`，例如：`name=pikachu`
+
+### 範例
+
+請求：
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+回應：
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### 前綴
+
+為了讓 API 的使用更具彈性，您可以為篩選器加入不同的前綴來改變其運作方式。
+
+*簡而言之：下表摘要說明其運作方式*
+
+| 名稱 | 前綴 | 範例 | 預期輸出 |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| 寬鬆相等篩選器 | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | 包含該值的元素 |
+| 寬鬆不相等篩選器 | `not:`, `notlike:` | `name=not:fu` | 不包含該值的元素 |
+| 嚴格相等篩選器 | `eq:` | `name=eq:Furret` | 具有完全相同值的元素 |
+| 嚴格差異篩選器 | `neq:` | `name=neq:Furret` | 不具有完全相同值的元素 |
+| 大於或等於 | `gte:` | `hp=gte:50` | 值大於或等於指定值的元素 |
+| 小於或等於 | `lte:` | `hp=lte:50` | 值小於或等於指定值的元素 |
+| 大於 | `gt:` | `hp=gt:50` | 值大於指定值的元素 |
+| 小於 | `lt:` | `hp=lt:50` | 值小於指定值的元素 |
+| 為 null | `null:` | `effect=null:` | 沒有值的元素 |
+| 不為 null | `notnull:` | `effect=notnull:` | 有值的元素 |
+
+<detail>
+
+### 寬鬆相等篩選器 ` `, `like:`
+
+這是提出請求時的預設篩選器，會在指定的欄位中進行寬鬆搜尋，也就是檢查輸入是否為搜尋元素的一部分，而且搜尋不區分大小寫。
+
+例：`name=abo` 或 `name=like:abo`，`name` 的某處包含 `abo`（可能符合 `Abomasnow` 或 `Pumpkaboo`）
+
+如果您在開頭和／或結尾加上星號，例如 `name=*chu`，系統會檢查文字的開頭／結尾，如同 `*chu` 等於 `Pikachu` 但不等於 `Pikachu on the Ball`，同樣地 `fu*` 等於 `Furret` 但不等於 `Stufful`
+
+### 寬鬆不相等篩選器 `not:`, `notlike:`
+
+您可以將前綴改為 `not:` 或 `notlike:` 來反轉先前的篩選器，它會以與上述相同的方式找出不相等的項目。
+
+### 嚴格相等篩選器 `eq:`
+
+在請求中加入第二個等號 `=` 會搜尋完全相同的值，而不是預設的寬鬆比對
+
+`?name=eq:abo`
+
+<Aside type="caution" title="警告">
+	使用此方法時，您無法比對到 `Charizard` 卡牌（使用 `charizard`）！
+</Aside>
+
+
+### 嚴格不相等篩選器 `neq:`
+
+進行嚴格的相等檢查並移除符合的項目。
+
+例：`name=neq:abo`，`name` **絕對不能** 等於 `abo`
+
+### 大於或等於 `gte:`
+
+*僅適用於數字*
+
+可取得大於或等於輸入值的值
+
+例：`hp=gte:10`
+
+### 小於或等於 `lte:`
+
+*僅適用於數字*
+
+可取得小於或等於輸入值的值
+
+`hp=lte:10`
+
+### 大於 `gt:`
+
+*僅適用於數字*
+
+可取得大於或等於輸入值的值
+
+例：`hp=gt:10`
+
+### 小於 `lt:`
+
+*僅適用於數字*
+
+可取得小於或等於輸入值的值
+
+`hp=lt:10`
+
+### 為 null `null:`
+
+例：`effect=null:` 該卡牌沒有效果
+
+*請確認已設定 `:`！*
+
+### 不為 null `notnull:`
+
+例：`effect=notnull:` 該卡牌有效果
+
+*請確認已設定 `:`！*
+
+</detail>
+
+### 多個值 `|`
+
+某些欄位可以加入多個值來進行比較。
+
+例：`name=eq:Furret|Pikachu` 會同時符合 `Pikachu` 與 `Furret`
+
+
+
+## 排序
+
+API 預設會依據傳回的陣列進行排序：`releaseDate > localId > id`
+
+您可以將參數加入請求中來覆寫預設的排序演算法：
+
+| 查詢參數 | 預設值 | 可能的值 | 說明 |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | 物件的鍵 | 變更用於排序的欄位（**必須**是物件其中一個欄位的名稱） |
+| `sort:order` | ASC | `ASC`, `DESC` | 變更套用於該欄位的排序順序 |
+
+### 範例
+
+請求：
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+回應：
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## 分頁
+
+分頁不會自動執行，以加快您這一端的請求速度。
+
+您仍可使用以下查詢參數將其重新加入：
+
+| 查詢參數 | 預設值 | 可能的值 | 說明 |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | 數字 | 指明您目前所在的頁面 |
+| `pagination:itemsPerPage` | `100`（設定 `pagination:page` 時） | 數字 | 指明每頁顯示的項目數量 |
+
+### 範例
+
+請求：
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+回應：
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

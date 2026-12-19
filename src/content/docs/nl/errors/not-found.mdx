@@ -1,0 +1,25 @@
+---
+title: Fout bij niet gevonden resource
+description: Een resource in de API is niet gevonden of bestaat niet
+---
+
+Deze fout wordt gebruikt wanneer een resource niet is gevonden.
+
+## Statuscode
+
+### 404
+
+De URL is niet gekoppeld aan een endpoint of de bijbehorende resource bestaat niet
+
+
+## Voorbeeld
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

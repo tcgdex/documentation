@@ -1,0 +1,173 @@
+---
+title: การผสานรวมตลาด Pokémon TCG
+description: เข้าถึงข้อมูลราคาการ์ด Pokémon จาก Cardmarket และ TCGplayer ด้วย REST API ที่ครอบคลุมของ TCGdex ไม่ต้องใช้คีย์ API - รับราคาตลาดได้ทันที
+sidebar:
+  order: 300
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: ราคาตลาดแบบเรียลไทม์สำหรับการ์ด Pokémon ทุกใบ
+  image:
+    dark: "../../../assets/markets-prices/providers.dark.png"
+    light: "../../../assets/markets-prices/providers.light.png"
+    alt: "โลโก้ผู้ให้บริการ TCGdex (Cardmarket และ TCGPlayer)"
+  actions:
+    - text: เริ่มต้น
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: ดูตัวอย่าง API
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components'
+
+API ของ TCGdex มอบข้อมูลราคาที่ครอบคลุมสำหรับการ์ด Pokémon ซึ่งมาจากตลาดการ์ดสะสมที่ใหญ่ที่สุดในโลกโดยตรง เข้าถึงมูลค่าตลาดปัจจุบัน แนวโน้มย้อนหลัง และราคาแยกตามรูปแบบ
+
+## ข้อมูลราคาตลาดคืออะไร?
+
+ระบบราคาของเรารวบรวมข้อมูลตลาดจากแพลตฟอร์มการซื้อขายชั้นนำ เพื่อให้การประเมินมูลค่าที่ถูกต้องและเป็นปัจจุบันสำหรับการ์ด Pokémon ทุกใบในแอปพลิเคชันของคุณ
+
+คุณสมบัติหลัก ได้แก่:
+
+- **ราคาเรียลไทม์**: อัปเดตทุกชั่วโมง (TCGPlayer) ถึงทุกวัน (Cardmarket) ในตลาดหลักทั้งหมด
+- **หลายรูปแบบ**: ราคาแยกสำหรับแต่ละรูปแบบ (ขึ้นอยู่กับผู้ให้บริการ)
+- **แนวโน้มย้อนหลัง**: ติดตามการเปลี่ยนแปลงราคาในช่วง 1, 7 และ 30 วัน (ขึ้นอยู่กับผู้ให้บริการ)
+- **ครอบคลุมทั่วโลก**: ข้อมูลจาก Cardmarket (ยุโรป) และ TCGplayer (อเมริกาเหนือ)
+- **ข้อมูลฝังตัว**: ราคารวมอยู่ในการตอบกลับการ์ดโดยตรง - ไม่ต้องใช้เอนด์พอยต์แยกต่างหาก
+
+## ตลาดที่ใช้ได้
+
+API ของเราครอบคลุมตลาดการ์ด Pokémon ที่ใหญ่ที่สุดสองแห่งทั่วโลก:
+
+### 🏩 Cardmarket (ยุโรป)
+- **สกุลเงิน**: EUR
+- **การครอบคลุม**: ตลาด TCG ที่ใหญ่ที่สุดในยุโรป
+- **ความถี่ในการอัปเดต**: ทุกวัน
+- **จุดข้อมูล**: ค่าเฉลี่ยปัจจุบัน แนวโน้ม ราคาต่ำสุด และข้อมูลย้อนหลัง 7/30 วัน
+- **รูปแบบ**: ราคามาตรฐานและราคาเฉพาะแบบโฮโล
+
+### 🏦 TCGplayer (อเมริกาเหนือ)
+- **สกุลเงิน**: USD
+- **การครอบคลุม**: แพลตฟอร์มชั้นนำในอเมริกาเหนือ
+- **ความถี่ในการอัปเดต**: ทุกชั่วโมงถึงทุกวัน
+- **จุดข้อมูล**: ราคาต่ำ กลาง สูง ตลาด และราคาโดยตรง
+- **รูปแบบ**: รูปแบบปกติ, รีเวิร์สโฮโล และโฮโล
+
+<a id="getting-started"></a>
+
+## เริ่มต้นใช้งาน
+
+ข้อมูลราคาจะถูกรวมไว้โดยอัตโนมัติในการตอบกลับการ์ดทุกครั้งภายใต้ฟิลด์ `pricing` ไม่ต้องตั้งค่าหรือใช้เอนด์พอยต์เพิ่มเติม
+
+<Aside type="caution">
+หากการ์ดไม่ได้ลงรายการในตลาด ค่าของผู้ให้บริการนั้นจะเป็น `null`
+</Aside>
+
+### ตัวอย่างเริ่มต้นอย่างรวดเร็ว
+
+<Card title="REST API">
+```http
+GET https://api.tcgdex.net/v2/en/cards/swsh3-136
+```
+
+การตอบกลับมีข้อมูลราคาโดยตรงในออบเจ็กต์การ์ด:
+```json
+{
+  "id": "swsh3-136",
+  "name": "Furret",
+  "pricing": {
+    "cardmarket": { /* EUR pricing */ },
+    "tcgplayer": { /* USD pricing */ }
+  }
+}
+```
+</Card>
+
+<Card title="การผสานรวม SDK">
+```typescript
+import TCGdex from '@tcgdex/sdk'
+
+const tcgdex = new TCGdex('en')
+const card = await tcgdex.card.get('swsh3-136')
+
+// Access Cardmarket pricing (EUR)
+console.log(card.pricing.cardmarket.trend)
+console.log(card.pricing.cardmarket.avg30)
+
+// Access TCGplayer pricing (USD)
+console.log(card.pricing.tcgplayer['reverse-holofoil'].marketPrice)
+console.log(card.pricing.tcgplayer.normal.lowPrice)
+```
+</Card>
+
+<a id="api-examples"></a>
+
+## ตัวอย่าง API
+
+### การตอบกลับราคาแบบสมบูรณ์
+
+นี่คือตัวอย่าง[ข้อมูลราคา](/th/reference/card#pricing)ใน[การตอบกลับการ์ดทั่วไป](/th/rest/card):
+
+```json
+"pricing": {
+	"cardmarket": {
+		"updated": "2025-08-05T00:42:15.000Z",
+		"unit": "EUR",
+		"avg": 0.08,
+		"low": 0.02,
+		"trend": 0.08,
+		"avg1": 0.03,
+		"avg7": 0.08,
+		"avg30": 0.08,
+		"avg-holo": 0.27,
+		"low-holo": 0.03,
+		"trend-holo": 0.21,
+		"avg1-holo": 0.19,
+		"avg7-holo": 0.19,
+		"avg30-holo": 0.26
+	},
+	"tcgplayer": {
+		"updated": "2025-08-05T20:07:54.000Z",
+		"unit": "USD",
+		"normal": {
+			"lowPrice": 0.02,
+			"midPrice": 0.17,
+			"highPrice": 25.09,
+			"marketPrice": 0.09,
+			"directLowPrice": 0.04
+		},
+		"reverse-holofoil": {
+			"lowPrice": 0.09,
+			"midPrice": 0.26,
+			"highPrice": 5.17,
+			"marketPrice": 0.23,
+			"directLowPrice": 0.23
+		}
+	}
+```
+
+## ทรัพยากรชุมชน
+
+<CardGrid>
+  <LinkCard
+    href="/th/reference/card"
+    title="โครงสร้างข้อมูลการ์ด"
+    description="เอกสารอ้างอิงออบเจ็กต์การ์ดพร้อมข้อมูลราคาแบบเต็ม"
+  />
+  <LinkCard
+    href="/th/rest/card"
+    title="เอกสารอ้างอิง REST API การ์ด"
+    description="การเข้าถึง API ไปยังเอนด์พอยต์การ์ด"
+  />
+  <LinkCard
+    href="/th/sdks"
+    title="SDK อย่างเป็นทางการ"
+    description="ใช้การนำ SDK ของเราไปใช้งานเพื่อการผสานรวมที่รวดเร็วขึ้น"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="เข้าร่วม Discord ของเรา"
+    description="รับความช่วยเหลือเกี่ยวกับการผสานรวมราคาจากชุมชนของเรา"
+  />
+</CardGrid>

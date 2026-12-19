@@ -1,42 +1,42 @@
 ---
-title: Gestion des Images
-description: Comment les Images sont stockés dans l'API TCGdex
+title: Gestion des assets
+description: Comment les assets sont stockés dans l'API TCGdex
 ---
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
 
-Lorsque vous essayez d'obtenir une image de l'API, vous obtenez généralement une URL se terminant sans extension, comme ci-dessous.
+Lorsque vous essayez de récupérer une image depuis l'API, vous obtenez généralement une URL qui se termine sans aucune extension, comme ci-dessous.
 
 ```url
-https://assets.tcgdex.net/fr/swsh/swsh3/136
+https://assets.tcgdex.net/en/swsh/swsh3/136
 ```
 
 **C'est normal.**
 
-Nous vous permettons de personnaliser l'extension et la qualité _(pour les cartes)_ de l'image que vous souhaitez.
+Nous vous permettons de personnaliser l'extension et la qualité _(pour les cartes)_ de l'image souhaitée.
 
 <Tabs>
 	<TabItem label="Cartes">
-		Pour les `cartes`, l'URL peut être reconstruite comme suit
+		Pour les `cards`, l'URL peut être reconstruite comme suit
 
 		```bash
-		https://assets.tcgdex.net/fr/swsh/swsh3/136/{qualité}.{extension}
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
 		```
 
-		où `{qualité}` est remplacé par `high` ou `low`
+		avec `{quality}` remplacé par `high` ou `low`
 
-		et `{extension}` est remplacé par `png`, `webp` ou `jpg`
+		et `{extension}` remplacé par `png`, `webp` ou `jpg`
 
 		_[voir les détails ci-dessous](#extension)_
 	</TabItem>
 
 	<TabItem label="Symboles/Logos">
-		pour les `symboles` et `logos`, l'URL peut être reconstruite comme suit
+		pour les `symbols` et `logos`, l'URL peut être reconstruite comme suit
 
 		```bash
-		https://assets.tcgdex.net/fr/swsh/swsh3/symbol.{extension}
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
 		```
 
-		où `{extension}` est remplacé par `png`, `webp` ou `jpg`
+		avec `{extension}` remplacé par `png`, `webp` ou `jpg`
 
 		_[voir les détails ci-dessous](#extension)_
 	</TabItem>
@@ -44,30 +44,30 @@ Nous vous permettons de personnaliser l'extension et la qualité _(pour les cart
 
 -----------
 
-Certains des SDK ont des assistants pour les reconstruire facilement
+Certains SDK disposent d'assistants pour les reconstruire facilement
 
 <Tabs>
 	<TabItem label="Kotlin">
 		sur un objet `Card`
 
 		```kotlin
-			// obtenir l'URL finale
-			val url = card.getImageUrl("high", "webp")
-			// vous pouvez même obtenir l'image directement
-			val image = card.getImage("high", "webp")
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
 		sur un objet `Set`
 
 		```kotlin
-			// obtenir l'URL finale
-			val symbolURL = set.getSymbolUrl("webp")
-			// obtenir directement le tampon d'image du symbole
-			val symbol = set.getSymbol("webp")
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
 
-			// obtenir l'URL finale
-			val logoURL = set.getLogoUrl("webp")
-			// obtenir directement le tampon d'image du logo
-			val logo = set.getLogo("webp")
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 
@@ -75,52 +75,56 @@ Certains des SDK ont des assistants pour les reconstruire facilement
 		sur un objet `Card`
 
 		```java
-			// obtenir l'URL finale
-			String url = card.getImageUrl("high", "webp")
-			// vous pouvez même obtenir l'image directement
-			BufferedImage image = card.getImage("high", "webp")
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
 		sur un objet `Set`
 
 		```java
-			// obtenir l'URL finale
-			String symbolURL = set.getSymbolUrl("webp")
-			// obtenir directement le tampon d'image du symbole
-			BufferedImage symbol = set.getSymbol("webp")
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
 
-			// obtenir l'URL finale
-			String logoURL = set.getLogoUrl("webp")
-			// obtenir directement le tampon d'image du logo
-			BufferedImage logo = set.getLogo("webp")
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 </Tabs>
 
+
+
+<a id="extension"></a>
+
 ## Extension
 
-Tous les actifs sont disponibles avec trois extensions :
-- `png` : carte avec fond transparent
-- `jpg` : carte avec fond noir **(non recommandé)**
-- `webp` : format moderne plus compact que png/jpg avec un fond transparent **(recommandé)**
+Chaque asset est disponible avec trois extensions :
+- `png` : carte avec arrière-plan transparent
+- `jpg` : carte avec arrière-plan noir **(non recommandé)**
+- `webp` : format moderne plus compact que png/jpg avec un arrière-plan transparent **(recommandé)**
 
 <Aside type="tip">
 
-Lors de l'affichage de votre image sur le web, il est fortement recommandé d'afficher une image `webp`.
+Lors de l'affichage de votre image sur le web, il est fortement recommandé d'afficher une image `webp`
 
-Pour les autres formats, le `png` doit être utilisé car il ne perdra pas le fond transparent.
+pour les autres formats, il faut utiliser le `png` car il ne perdra pas l'arrière-plan transparent
 
 </Aside>
 
 ## Qualité
 
-Tous les actifs sont disponibles avec trois extensions :
+Chaque image de carte est disponible avec deux niveaux de qualité :
 - `high` : obtenir l'image au format 600x825
 - `low` : obtenir l'image au format 245x337
 
 <Aside type="tip">
 
-Lorsque vous souhaitez afficher beaucoup d'images qui ne sont pas grandes, utilisez `low`.
+Lorsque vous souhaitez afficher beaucoup d'images qui ne sont pas grandes, utilisez `low`
 
-Lorsque l'image est l'attraction principale, utilisez `high`.
+Lorsque l'image est l'élément principal, utilisez `high`
 
 </Aside>

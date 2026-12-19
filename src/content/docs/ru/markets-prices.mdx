@@ -1,0 +1,173 @@
+---
+title: Интеграция рынков Pokémon TCG
+description: Получайте данные о ценах на карты Pokémon от Cardmarket и TCGplayer с помощью комплексного REST API TCGdex. API-ключ не требуется - узнавайте рыночные цены мгновенно.
+sidebar:
+  order: 300
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: Рыночные цены в реальном времени для каждой карты Pokémon
+  image:
+    dark: "../../../assets/markets-prices/providers.dark.png"
+    light: "../../../assets/markets-prices/providers.light.png"
+    alt: "Логотипы провайдеров TCGdex (Cardmarket и TCGPlayer)"
+  actions:
+    - text: Начать
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: Посмотреть примеры API
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components'
+
+API TCGdex предоставляет комплексные данные о ценах на карты Pokémon, полученные напрямую с крупнейших в мире торговых площадок коллекционных карт. Получайте доступ к текущим рыночным значениям, историческим трендам и ценам по вариантам.
+
+## Что такое данные о рыночных ценах?
+
+Наша система ценообразования агрегирует рыночные данные с крупнейших торговых платформ, чтобы предоставлять точные и актуальные оценки для каждой карты Pokémon в ваших приложениях.
+
+Основные возможности:
+
+- **Цены в реальном времени**: обновление от ежечасного (TCGPlayer) до ежедневного (Cardmarket) на всех крупных торговых площадках
+- **Несколько вариантов**: отдельные цены для разных вариантов (зависит от провайдера)
+- **Исторические тренды**: отслеживайте динамику цен за периоды 1, 7 и 30 дней (зависит от провайдера)
+- **Глобальный охват**: данные от Cardmarket (Европа) и TCGplayer (Северная Америка)
+- **Встроенные данные**: цены включены непосредственно в ответы о картах - без отдельных эндпоинтов
+
+## Доступные торговые площадки
+
+Наш API охватывает две крупнейшие в мире торговые площадки карт Pokémon:
+
+### 🏩 Cardmarket (Европа)
+- **Валюта**: EUR
+- **Охват**: крупнейшая площадка для TCG в Европе
+- **Частота обновления**: ежедневно
+- **Точки данных**: текущие средние значения, тренды, минимумы и исторические данные за 7/30 дней
+- **Варианты**: стандартные цены и цены для голографических версий
+
+### 🏦 TCGplayer (Северная Америка)
+- **Валюта**: USD
+- **Охват**: ведущая платформа Северной Америки
+- **Частота обновления**: от ежечасной до ежедневной
+- **Точки данных**: низкие, средние, высокие, рыночные и прямые цены
+- **Варианты**: обычные, reverse holo и голографические варианты
+
+<a id="getting-started"></a>
+
+## Начало работы
+
+Данные о ценах автоматически включаются в каждый ответ о карте в поле `pricing`. Дополнительная настройка или эндпоинты не требуются.
+
+<Aside type="caution">
+Если карта не указана на торговой площадке, значение этого провайдера будет `null`.
+</Aside>
+
+### Примеры быстрого старта
+
+<Card title="REST API">
+```http
+GET https://api.tcgdex.net/v2/en/cards/swsh3-136
+```
+
+Ответ содержит данные о ценах непосредственно в объекте карты:
+```json
+{
+  "id": "swsh3-136",
+  "name": "Furret",
+  "pricing": {
+    "cardmarket": { /* EUR pricing */ },
+    "tcgplayer": { /* USD pricing */ }
+  }
+}
+```
+</Card>
+
+<Card title="Интеграция SDK">
+```typescript
+import TCGdex from '@tcgdex/sdk'
+
+const tcgdex = new TCGdex('en')
+const card = await tcgdex.card.get('swsh3-136')
+
+// Access Cardmarket pricing (EUR)
+console.log(card.pricing.cardmarket.trend)
+console.log(card.pricing.cardmarket.avg30)
+
+// Access TCGplayer pricing (USD)
+console.log(card.pricing.tcgplayer['reverse-holofoil'].marketPrice)
+console.log(card.pricing.tcgplayer.normal.lowPrice)
+```
+</Card>
+
+<a id="api-examples"></a>
+
+## Примеры использования API
+
+### Полный ответ с ценами
+
+Вот как выглядят [данные о ценах](/ru/reference/card#pricing) в [типичном ответе о карте](/ru/rest/card):
+
+```json
+"pricing": {
+	"cardmarket": {
+		"updated": "2025-08-05T00:42:15.000Z",
+		"unit": "EUR",
+		"avg": 0.08,
+		"low": 0.02,
+		"trend": 0.08,
+		"avg1": 0.03,
+		"avg7": 0.08,
+		"avg30": 0.08,
+		"avg-holo": 0.27,
+		"low-holo": 0.03,
+		"trend-holo": 0.21,
+		"avg1-holo": 0.19,
+		"avg7-holo": 0.19,
+		"avg30-holo": 0.26
+	},
+	"tcgplayer": {
+		"updated": "2025-08-05T20:07:54.000Z",
+		"unit": "USD",
+		"normal": {
+			"lowPrice": 0.02,
+			"midPrice": 0.17,
+			"highPrice": 25.09,
+			"marketPrice": 0.09,
+			"directLowPrice": 0.04
+		},
+		"reverse-holofoil": {
+			"lowPrice": 0.09,
+			"midPrice": 0.26,
+			"highPrice": 5.17,
+			"marketPrice": 0.23,
+			"directLowPrice": 0.23
+		}
+	}
+```
+
+## Ресурсы сообщества
+
+<CardGrid>
+  <LinkCard
+    href="/ru/reference/card"
+    title="Структура данных карты"
+    description="Справочник по объекту карты с полным описанием цен"
+  />
+  <LinkCard
+    href="/ru/rest/card"
+    title="Справочник REST API карт"
+    description="Доступ к API для эндпоинта карт"
+  />
+  <LinkCard
+    href="/ru/sdks"
+    title="Официальные SDK"
+    description="Используйте наши реализации SDK для более быстрой интеграции"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="Присоединяйтесь к нашему Discord"
+    description="Получите помощь с интеграцией цен от нашего сообщества"
+  />
+</CardGrid>

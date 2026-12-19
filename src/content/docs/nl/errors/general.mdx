@@ -1,0 +1,26 @@
+---
+title: Algemene fout
+description: De server van de TCGdex-API vertoonde ongeldig gedrag
+---
+
+Deze fout betekent dat de server ongeldig gedrag vertoonde waardoor het verzoek crashte.
+
+Dit kan verschillende oorzaken hebben, maar de fout moet worden gemeld aan het [Discord-ondersteuningskanaal](https://discord.gg/KUEH6hexMs) of bij de [GitHub-issues](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Statuscode
+
+### 500
+
+Algemene serverfout
+
+## Voorbeeld
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

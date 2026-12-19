@@ -1,0 +1,133 @@
+---
+title: Häufig gestellte Fragen
+description: Antworten auf häufige Fragen zur TCGdex-API — Preise, Varianten, Bilder und Datenbeiträge.
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## Preise
+
+<Aside type="note">
+  Karten können ein optionales Feld `variants_detailed` enthalten, das jede bekannte Kartenvariante beschreibt, einschließlich ihres Typs, optionalen Untertyps, Stempels, Foil-Effekts und der marktplatzspezifischen IDs jeder Variante samt Preisen. Es ist nur vorhanden, wenn detaillierte Variantendaten verfügbar sind. Die Abdeckung und Genauigkeit dieser Marktplatz-IDs verbessern sich weiter, während Daten verknüpft werden, und Sie müssen nichts unternehmen.
+</Aside>
+
+### Warum zeigen manche Karten keine Preisdaten?
+
+Nicht jede Karte ist bei Cardmarket oder TCGPlayer gelistet. Die häufigsten Fälle sind:
+
+- **EX-/Full-Art-Karten aus älteren Sets** (BW-Ära, HGSS-Ära) — viele davon haben auf keinem der beiden Marktplätze einzelne Angebote, daher ist der entsprechende Anbietereintrag (`pricing.cardmarket` oder `pricing.tcgplayer`) `null`.
+- **Sehr neue Veröffentlichungen** — neue Karten haben möglicherweise noch nicht genügend Marktaktivität, um in unseren Preis-Feeds zu erscheinen.
+- **Regionale Exklusivtitel** — Karten, die nur in bestimmten Märkten erschienen sind, tauchen möglicherweise nur bei einem Anbieter oder bei keinem auf.
+
+Jede Kartenantwort enthält ein Objekt `pricing` mit den Schlüsseln `cardmarket` und `tcgplayer`. Hat ein Anbieter keine Daten für eine Karte, ist sein Wert `null`, statt dass das gesamte Objekt `pricing` weggelassen wird. Die Abdeckung wird sich verbessern, sobald Marktplatzdaten verknüpft werden.
+
+### Warum zeigt eine normale Karte denselben Preis wie ihre Special Illustration Rare?
+
+Preise werden anhand der Karten-IDs mit Angeboten auf Cardmarket und TCGPlayer abgeglichen, und `variants_detailed` (falls vorhanden) speichert explizite Marktplatz-IDs pro Variante. In manchen Fällen können zwei verschiedene Drucke desselben Pokémon dennoch demselben externen Angebot zugeordnet werden — wodurch sie identische Preise anzeigen.
+
+Behandeln Sie Preise von Karten, die sich einen Pokémon-Namen über Seltenheiten hinweg teilen, mit einer gewissen Vorsicht und melden Sie konkrete Abweichungen, wenn Sie welche finden.
+
+### Warum sind manche Cardmarket- oder TCGPlayer-IDs falsch?
+
+Jeder Eintrag in `variants_detailed` kann seine eigenen expliziten `thirdParty`-IDs für Cardmarket und TCGPlayer tragen, und Preise werden pro Variante aufgelöst, wenn verfügbar. Wenn eine bestimmte Variante immer noch eine falsche oder fehlende Marktplatz-ID hat, können Sie dies über [Discord](https://tcgdex.dev/discord) oder ein [GitHub-Issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A) melden.
+
+---
+
+## Varianten und Kartendaten
+
+<Aside type="note">
+  Jede Karte enthält ein Objekt `variants` und kann ein optionales Array `variants_detailed` enthalten. Falls vorhanden, liefert `variants_detailed` reichhaltigere Informationen pro Variante, einschließlich Variantentyp, optionalem Untertyp/Stempel/Foil/Größe, Marktplatz-IDs und Variantenpreisen; der Server lässt es weg, wenn keine detaillierten Variantendaten verfügbar sind.
+</Aside>
+
+### Wie funktionieren die Varianten normal / reverse / holo?
+
+Jedes Kartenobjekt enthält derzeit ein Feld `variants`, das beschreibt, welche Drucke bekanntermaßen existieren:
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+Ein Wert `true` bedeutet, dass dieser Druck bekanntermaßen existiert. Falls vorhanden, erweitert das Array `variants_detailed` dies um marktplatzspezifische IDs und Preise für jede Variante, was genauere Preis- und Datenabfragen ermöglicht.
+
+Wenn eine Variante für ein bestimmtes Set offensichtlich falsche Daten anzeigt (zum Beispiel die Varianten von Ascended Heroes), können Sie dies gerne über [Discord](https://tcgdex.dev/discord) oder ein [GitHub-Issue](https://github.com/tcgdex/cards-database/issues) melden, wobei viele bekannte Probleme im Rahmen der laufenden Verbesserungen bereits erfasst sind.
+
+### Warum fehlt eine Karte in einem Set oder zeigt eine falsche lokale ID?
+
+Kartendaten werden von der Community gepflegt. Wenn Ihnen eine fehlende Karte oder eine falsche `localId` auffällt, können Sie direkt im [cards-database-Repository](https://github.com/tcgdex/cards-database) eine Korrektur beitragen.
+
+---
+
+## Bilder
+
+### Warum fehlen manche Kartenbilder?
+
+Kartenbilder werden getrennt von den Kartendaten gehostet. Eine Bild-URL ist in der API-Antwort vorhanden, sobald das Bild beigetragen und verarbeitet wurde. Hat eine Karte kein Feld `image`, wurde das Bild noch nicht zur Datenbank hinzugefügt.
+
+### Wie kann ich ein fehlendes Kartenbild beitragen?
+
+Derzeit werden Bildbeiträge über die [Discord-Community](https://tcgdex.dev/discord) abgewickelt. Melden Sie sich dort und ein Maintainer führt Sie durch den Prozess.
+
+<Aside type="tip">
+  Bei Bildbeiträgen sind Scans in hoher Auflösung im PNG- oder WebP-Format bevorzugt. Sehen Sie sich die [Assets-Dokumentation](/de/assets) an, um Details zum Aufbau von Bild-URLs zu erhalten.
+</Aside>
+
+### Warum hat eine Bild-URL keine Dateiendung?
+
+Das ist beabsichtigt — sehen Sie sich die Seite [Asset-Verwaltung](/de/assets) für eine vollständige Erklärung an. Sie hängen Qualität und Endung selbst an:
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## Beitragen und Probleme melden
+
+### Wie melde ich fehlerhafte Daten?
+
+- **Discord** — der schnellste Weg zu einer Antwort: [tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — für Bugs und Datenfehler: [cards-database-Probleme](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+Bitte geben Sie die betroffene Karten-ID (z. B. `bw10-99`) sowie eine Beschreibung an, was falsch ist und welcher Wert korrekt sein sollte.
+
+### Wie kann ich Kartendaten oder Übersetzungen beitragen?
+
+Die Kartendatenbank ist Open Source. Sie können Pull Requests einreichen, um fehlende Karten hinzuzufügen, Daten zu korrigieren oder Übersetzungen zu ergänzen:
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="cards-database auf GitHub" description="Das Hauptrepository für alle Kartendaten und Übersetzungen" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Treten Sie unserem Discord bei" description="Stellen Sie Fragen und erhalten Sie Hilfe, bevor Sie beitragen" />
+</CardGrid>
+
+Übersetzungsdateien liegen im Verzeichnis `meta/translations` des Repositorys.
+
+---
+
+## Allgemeine API-Fragen
+
+### Ist eine Authentifizierung erforderlich?
+
+Nein. Die TCGdex-API ist kostenlos nutzbar und erfordert keinen API-Schlüssel.
+
+### Gibt es Ratenlimits?
+
+Es gibt keine veröffentlichten festen Ratenlimits, aber bitte seien Sie rücksichtsvoll. Für Massendaten-Anforderungen sollten Sie Antworten lokal zwischenspeichern, statt dieselben Daten wiederholt abzurufen.
+
+### Welche Formate unterstützt die API?
+
+Die REST-API gibt JSON zurück. Eine [GraphQL-API](/de/graphql) ist ebenfalls für flexiblere Abfragen verfügbar.
+
+### Welche Sprachen werden unterstützt?
+
+Die API akzeptiert 18 Sprachcodes: Englisch (`en`), Französisch (`fr`), Spanisch (`es`), Lateinamerikanisches Spanisch (`es-mx`), Italienisch (`it`), Portugiesisch (`pt`), Brasilianisches Portugiesisch (`pt-br`), Europäisches Portugiesisch (`pt-pt`), Deutsch (`de`), Niederländisch (`nl`), Polnisch (`pl`), Russisch (`ru`), Japanisch (`ja`), Koreanisch (`ko`), Traditionelles Chinesisch (`zh-tw`), Indonesisch (`id`), Thailändisch (`th`) und Vereinfachtes Chinesisch (`zh-cn`). Kartendaten sind für `pt-pt`, `nl`, `pl` und `ru` noch nicht verfügbar; sehen Sie sich die [Projektstatusseite](/de/status) an, um die aktuellen Fertigstellungsgrade pro Sprache zu erfahren.

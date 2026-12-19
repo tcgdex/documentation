@@ -1,0 +1,49 @@
+---
+title: Comenzar a usar la API REST
+description: La API REST es la principal forma de obtener la información de Pokémon TCG que buscas.
+sidebar:
+  order: 1
+---
+import { LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+La API REST es la principal forma de obtener la información de Pokémon TCG que buscas.
+
+## Uso
+
+Puedes usar la API REST de varias maneras.
+
+1. Usando uno de los [SDKs](/es-mx/sdks)
+2. Consultando directamente la API
+
+Todo está detallado en la documentación para que puedas hacer ambas cosas.
+
+<CardGrid>
+  <LinkCard title="Prueba uno de nuestros SDKs" href="/es-mx/sdks" />
+  <LinkCard title="Mira la API" href="/es-mx/rest/card" />
+</CardGrid>
+
+## Información
+
+- La API REST devuelve objetos predecibles definidos para cada solicitud.
+- Solo está disponible en HTTPS (las solicitudes HTTP se redirigen a HTTPS)
+- Todas las solicitudes DEBEN ser solicitudes GET.
+- la API devuelve respuestas JSON en el cuerpo
+- Usamos códigos de respuesta HTTP estándar y todas las respuestas posibles se indican en cada página
+
+## Historial
+
+### V2
+
+La V2 de la API es la actual y se habilitó por primera vez en enero de 2021.
+
+Actualmente alcanza más de 10 millones de solicitudes al mes.
+
+### V1
+
+La V1 de la API estuvo activa de febrero de 2020 a agosto de 2021.
+
+Alcanzó su punto máximo (febrero de 2021) con alrededor de 200k solicitudes al mes.
+
+La V1 quedó obsoleta en febrero de 2021 y se eliminó por completo después de 6 meses de obsolescencia:
+- Todos los SDKs funcionan con la v2
+- recibiendo menos de 1k solicitudes al mes durante los dos meses anteriores

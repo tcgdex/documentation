@@ -1,0 +1,97 @@
+---
+title: 카드 검색
+description: REST API를 사용하여 Pokémon TCG 카드 목록을 가져오는 방법
+sidebar:
+  order: 3
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 요청
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		$cards = $tcgdex->card->list(Query::create()->equal('name', 'furret'));
+		```
+		_[PHP SDK 설정 방법 보기](/ko/sdks/php)_
+
+		_[전체 필터링 문서는 여기에서 확인하세요](/ko/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[Javascript SDK 설정 방법 보기](/ko/sdks/javascript)_
+
+		_[전체 필터링 문서는 여기에서 확인하세요](/ko/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[TypeScript SDK 설정 방법 보기](/ko/sdks/typescript)_
+
+		_[전체 필터링 문서는 여기에서 확인하세요](/ko/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		CardResume[] cards = tcgdex.fetchCards();
+		```
+		_[Java SDK 설정 방법 보기](/ko/sdks/java)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCards()
+		```
+		_[Kotlin SDK 설정 방법 보기](/ko/sdks/kotlin)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards
+		```
+		_[URL 준비 방법 보기](/ko/rest)_
+
+		_[필터링 문서](/ko/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## 응답 예시
+
+### 200 응답
+
+요청은 [`CardBrief` 객체 배열](/ko/reference/card-brief)을 반환합니다
+
+```json
+[
+	{
+		"id": "base4-1",
+		"localId": "1",
+		"name": "Alakazam",
+		"image": "https://assets.tcgdex.net/en/base/base4/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY99",
+		"localId": "XY99",
+		"name": "Aerodactyl Spirit Link",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY99"
+	}
+]
+```

@@ -1,0 +1,25 @@
+---
+title: Błąd nieznalezionego zasobu
+description: Zasób w API nie został znaleziony lub nie istnieje
+---
+
+Ten błąd jest używany, gdy zasób nie został znaleziony.
+
+## Kod statusu
+
+### 404
+
+Adres URL nie jest powiązany z żadnym endpointem lub powiązany zasób nie istnieje
+
+
+## Przykład
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

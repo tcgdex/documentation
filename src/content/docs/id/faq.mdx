@@ -1,0 +1,133 @@
+---
+title: Pertanyaan Umum
+description: Jawaban atas pertanyaan umum tentang API TCGdex — harga, varian, gambar, dan kontribusi data.
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## Harga
+
+<Aside type="note">
+  Kartu dapat menyertakan bidang opsional `variants_detailed` yang menjelaskan setiap varian kartu yang diketahui, termasuk jenisnya, subjenis opsional, cap, foil, dan ID marketplace per varian beserta harganya. Bidang ini hanya ada saat data varian terperinci tersedia. Cakupan dan akurasi ID marketplace ini terus meningkat seiring data ditautkan, dan Anda tidak perlu melakukan tindakan apa pun.
+</Aside>
+
+### Mengapa beberapa kartu tidak menampilkan data harga?
+
+Tidak semua kartu terdaftar di Cardmarket atau TCGPlayer. Kasus yang paling umum adalah:
+
+- **Kartu EX / Full Art dari set lama** (era BW, era HGSS) — banyak di antaranya tidak memiliki daftar individual di kedua marketplace tersebut, sehingga entri penyedia itu (`pricing.cardmarket` atau `pricing.tcgplayer`) bernilai `null`.
+- **Rilis yang sangat baru** — kartu baru mungkin belum memiliki aktivitas pasar yang cukup untuk muncul di feed harga kami.
+- **Eksklusif regional** — kartu yang dirilis hanya di pasar tertentu mungkin hanya muncul di satu penyedia, atau tidak di keduanya.
+
+Setiap respons kartu menyertakan objek `pricing` dengan kunci `cardmarket` dan `tcgplayer`. Jika penyedia tidak memiliki data untuk suatu kartu, nilainya adalah `null` alih-alih seluruh objek `pricing` dihilangkan. Cakupan akan meningkat seiring data marketplace ditautkan.
+
+### Mengapa kartu biasa menampilkan harga yang sama dengan Special Illustration Rare-nya?
+
+Harga dicocokkan dengan daftar Cardmarket dan TCGPlayer menggunakan ID kartu, dan `variants_detailed` (jika ada) menyimpan ID marketplace yang eksplisit per varian. Dalam beberapa kasus, dua cetakan berbeda dari Pokémon yang sama tetap dapat dipetakan ke daftar eksternal yang sama — sehingga keduanya menampilkan harga identik.
+
+Perlakukan harga kartu yang berbagi nama Pokémon lintas kelangkaan dengan hati-hati, dan laporkan ketidakcocokan spesifik jika Anda menemukannya.
+
+### Mengapa beberapa ID Cardmarket atau TCGPlayer salah?
+
+Setiap entri dalam `variants_detailed` dapat membawa ID `thirdParty` eksplisitnya sendiri untuk Cardmarket dan TCGPlayer, dan harga diselesaikan per varian bila tersedia. Jika varian tertentu masih memiliki ID marketplace yang salah atau hilang, Anda dapat melaporkannya melalui [Discord](https://tcgdex.dev/discord) atau [issue GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+---
+
+## Varian & Data Kartu
+
+<Aside type="note">
+  Setiap kartu menyertakan objek `variants` dan mungkin menyertakan array opsional `variants_detailed`. Jika ada, `variants_detailed` menyediakan informasi per varian yang lebih kaya termasuk jenis varian, subjenis/cap/foil/ukuran opsional, ID marketplace, dan harga varian; server menghilangkannya jika tidak ada data varian terperinci yang tersedia.
+</Aside>
+
+### Bagaimana cara kerja varian normal / reverse / holo?
+
+Setiap objek kartu saat ini berisi bidang `variants` yang menjelaskan cetakan mana yang diketahui ada:
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+Nilai `true` berarti cetakan tersebut diketahui ada. Jika ada, array `variants_detailed` memperluasnya dengan menyertakan ID spesifik marketplace dan harga untuk setiap varian, sehingga pencarian harga dan data menjadi lebih akurat.
+
+Jika suatu varian menampilkan data yang jelas salah untuk set tertentu (misalnya, varian Ascended Heroes), Anda dipersilakan melaporkannya melalui [Discord](https://tcgdex.dev/discord) atau [issue GitHub](https://github.com/tcgdex/cards-database/issues), meskipun banyak masalah yang diketahui sudah tercatat sebagai bagian dari peningkatan yang sedang berlangsung.
+
+### Mengapa suatu kartu hilang dari set, atau menampilkan ID lokal yang salah?
+
+Data kartu dikelola oleh komunitas. Jika Anda melihat kartu yang hilang atau `localId` yang salah, Anda dapat berkontribusi perbaikan secara langsung di [repositori cards database](https://github.com/tcgdex/cards-database).
+
+---
+
+## Gambar
+
+### Mengapa beberapa gambar kartu hilang?
+
+Gambar kartu dihosting terpisah dari data kartu. URL gambar akan ada dalam respons API setelah gambar dikontribusikan dan diproses. Jika kartu tidak memiliki bidang `image`, gambar belum ditambahkan ke basis data.
+
+### Bagaimana cara saya berkontribusi gambar kartu yang hilang?
+
+Saat ini, kontribusi gambar ditangani melalui [komunitas Discord](https://tcgdex.dev/discord). Hubungi mereka di sana dan pengelola akan memandu Anda melalui prosesnya.
+
+<Aside type="tip">
+  Saat berkontribusi gambar, pindaian beresolusi tinggi dalam format PNG atau WebP lebih disukai. Lihat [dokumentasi Assets](/id/assets) untuk detail tentang bagaimana URL gambar disusun.
+</Aside>
+
+### Mengapa URL gambar tidak memiliki ekstensi berkas?
+
+Ini disengaja — lihat halaman [Pengelolaan Assets](/id/assets) untuk penjelasan lengkap. Anda menambahkan kualitas dan ekstensi sendiri:
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## Berkontribusi & Melaporkan Masalah
+
+### Bagaimana cara melaporkan data yang salah?
+
+- **Discord** — cara tercepat untuk mendapatkan respons: [tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — untuk bug dan kesalahan data: [issue cards-database](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+Sertakan ID kartu yang terdampak (mis. `bw10-99`) dan deskripsi tentang apa yang salah dan nilai yang seharusnya benar.
+
+### Bagaimana cara saya berkontribusi data kartu atau terjemahan?
+
+Basis data kartu bersifat open source. Anda dapat mengirim pull request untuk menambahkan kartu yang hilang, memperbaiki data, atau menambahkan terjemahan:
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="cards-database di GitHub" description="Repositori utama untuk semua data kartu dan terjemahan" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Bergabunglah dengan Discord kami" description="Ajukan pertanyaan dan dapatkan bantuan sebelum berkontribusi" />
+</CardGrid>
+
+Berkas terjemahan berada di direktori `meta/translations` repositori.
+
+---
+
+## Pertanyaan Umum API
+
+### Apakah autentikasi diperlukan?
+
+Tidak. API TCGdex gratis digunakan dan tidak memerlukan kunci API.
+
+### Apakah ada batas laju?
+
+Tidak ada batas laju keras yang dipublikasikan, tetapi mohon berhati-hati. Untuk kebutuhan data massal, simpan respons secara lokal dalam cache alih-alih mengambil data yang sama berulang kali.
+
+### Format apa yang didukung API?
+
+API REST mengembalikan JSON. [API GraphQL](/id/graphql) juga tersedia untuk kueri yang lebih fleksibel.
+
+### Bahasa apa saja yang didukung?
+
+API menerima 18 kode bahasa: Inggris (`en`), Prancis (`fr`), Spanyol (`es`), Spanyol Amerika Latin (`es-mx`), Italia (`it`), Portugis (`pt`), Portugis Brasil (`pt-br`), Portugis Eropa (`pt-pt`), Jerman (`de`), Belanda (`nl`), Polandia (`pl`), Rusia (`ru`), Jepang (`ja`), Korea (`ko`), Mandarin Tradisional (`zh-tw`), Indonesia (`id`), Thai (`th`), dan Mandarin Sederhana (`zh-cn`). Data kartu belum tersedia untuk `pt-pt`, `nl`, `pl`, atau `ru`; lihat [halaman status proyek](/id/status) untuk tingkat penyelesaian saat ini per bahasa.

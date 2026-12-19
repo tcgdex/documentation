@@ -1,0 +1,84 @@
+---
+title: Pesquisando séries
+description: Como obter uma lista de séries Pokémon TCG usando a API REST do TCGdex
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Requisição
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$series = $tcgdex->fetchSeries();
+		```
+		_[Veja como configurar o SDK PHP](/pt-br/sdks/php)_
+
+		_O SDK atualmente não oferece suporte a [filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Veja como configurar o SDK Javascript](/pt-br/sdks/javascript)_
+
+		_O SDK atualmente não oferece suporte a [filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Veja como configurar o SDK Typescript](/pt-br/sdks/typescript)_
+
+		_O SDK atualmente não oferece suporte a [filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		SerieResume[] series = tcgdex.fetchSeries();
+		```
+		_[Veja como configurar o SDK Java](/pt-br/sdks/java)_
+
+		_O SDK atualmente não oferece suporte a [filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val series = tcgdex.fetchSeries()
+		```
+		_[Veja como configurar o SDK Kotlin](/pt-br/sdks/kotlin)_
+
+		_O SDK atualmente não oferece suporte a [filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series
+		```
+		_[Veja como preparar suas URLs](/pt-br/rest)_
+
+		_[Documentação sobre filtragem](/pt-br/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## Resposta
+
+A requisição retorna [um array de objetos `SerieBrief`](/pt-br/reference/serie-brief)
+
+```json
+[
+	{
+		"id": "base",
+		"name": "Base",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo"
+	},
+	// ...
+	{
+		"id": "xy",
+		"name": "XY",
+		"logo": "https://assets.tcgdex.net/en/xy/xyp/logo"
+	}
+]
+```

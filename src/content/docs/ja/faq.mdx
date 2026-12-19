@@ -1,0 +1,133 @@
+---
+title: よくある質問
+description: TCGdex API に関するよくある質問への回答 — 価格、バリアント、画像、データへの貢献について。
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## 価格
+
+<Aside type="note">
+  カードには、既知の各カードバリアントを説明する任意のフィールド `variants_detailed` が含まれる場合があります。これにはバリアントの種類、任意のサブタイプ、スタンプ、フォイル、および各バリアントのマーケットプレイス ID と価格が含まれます。これは詳細なバリアントデータが利用可能な場合にのみ存在します。これらのマーケットプレイス ID の網羅性と正確性は、データの関連付けが進むにつれて向上し続けており、ユーザー側での操作は必要ありません。
+</Aside>
+
+### 一部のカードに価格データが表示されないのはなぜですか？
+
+すべてのカードが Cardmarket や TCGPlayer に掲載されているわけではありません。最も一般的なケースは次のとおりです。
+
+- **古いセットの EX / Full Art カード**（BW 世代、HGSS 世代） — これらの多くはどちらのマーケットプレイスにも個別の出品がないため、そのプロバイダーのエントリ（`pricing.cardmarket` または `pricing.tcgplayer`）は `null` になります。
+- **非常に新しいリリース** — 新しいカードはまだ価格フィードに表示されるだけの市場活動がない可能性があります。
+- **地域限定カード** — 特定の市場でのみリリースされたカードは、一方のプロバイダーにのみ表示されるか、どちらにも表示されない場合があります。
+
+すべてのカードレスポンスには、`pricing` オブジェクト（`cardmarket` と `tcgplayer` というキーを含む）が含まれます。プロバイダーにそのカードのデータがない場合、その値が `null` になり、`pricing` オブジェクト全体が省略されることはありません。マーケットプレイスのデータが関連付けられるにつれて、網羅性は向上していきます。
+
+### 通常カードがスペシャルイラストレアと同じ価格を表示するのはなぜですか？
+
+価格はカード ID を使用して Cardmarket や TCGPlayer の出品と紐付けられ、`variants_detailed`（存在する場合）は各バリアントごとの明示的なマーケットプレイス ID を保存します。場合によっては、同じポケモンの 2 つの異なる印刷が同じ外部出品にマッピングされ続け、同じ価格が表示されることがあります。
+
+レアリティをまたいで同じポケモン名を共有するカードの価格は少し慎重に扱い、具体的な不一致を見つけた場合は報告してください。
+
+### Cardmarket や TCGPlayer の ID が間違っているのはなぜですか？
+
+`variants_detailed` の各エントリは、Cardmarket と TCGPlayer 用の明示的な `thirdParty` ID を独自に持つことができ、利用可能な場合はバリアントごとに価格が解決されます。特定のバリアントにまだ誤ったまたは欠落したマーケットプレイス ID がある場合は、[Discord](https://tcgdex.dev/discord) または [GitHub の issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A) で報告できます。
+
+---
+
+## バリアントとカードデータ
+
+<Aside type="note">
+  各カードには `variants` オブジェクトが含まれ、任意で `variants_detailed` 配列が含まれる場合があります。存在する場合、`variants_detailed` はバリアントの種類、任意のサブタイプ/スタンプ/フォイル/サイズ、マーケットプレイス ID、バリアントごとの価格など、より詳細なバリアントごとの情報を提供します。詳細なバリアントデータがない場合、サーバーはこれを省略します。
+</Aside>
+
+### normal / reverse / holo バリアントはどのように機能しますか？
+
+現在、各カードオブジェクトには、存在が知られている印刷を説明する `variants` フィールドが含まれています。
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+`true` の値は、その印刷の存在が知られていることを意味します。存在する場合、`variants_detailed` 配列は、各バリアントのマーケットプレイス固有の ID と価格を含めることでこれを拡張し、より正確な価格検索とデータ検索を可能にします。
+
+特定のセットでバリアントが明らかに誤ったデータを表示している場合（たとえば、Ascended Heroes のバリアント）、[Discord](https://tcgdex.dev/discord) または [GitHub の issue](https://github.com/tcgdex/cards-database/issues) で報告できますが、既知の問題の多くは進行中の改善の一環としてすでに把握されています。
+
+### カードがセットに存在しない、または誤ったローカル ID を表示するのはなぜですか？
+
+カードデータはコミュニティによって維持されています。カードの欠落や誤った `localId` に気付いた場合は、[cards database リポジトリ](https://github.com/tcgdex/cards-database)で直接修正を提案できます。
+
+---
+
+## 画像
+
+### 一部のカード画像が欠落しているのはなぜですか？
+
+カード画像はカードデータとは別にホストされています。画像が提供されて処理されると、画像 URL が API レスポンスに含まれます。カードに `image` フィールドがない場合、画像はまだデータベースに追加されていません。
+
+### 欠落しているカード画像を提供するにはどうすればよいですか？
+
+現在、画像の提供は [Discord コミュニティ](https://tcgdex.dev/discord)を通じて処理されています。そこに連絡すると、メンテナーが手順を案内します。
+
+<Aside type="tip">
+  画像を提供する際は、PNG または WebP 形式の高解像度スキャンが推奨されます。画像 URL の構造について詳しくは、[Assets のドキュメント](/ja/assets)をご覧ください。
+</Aside>
+
+### 画像 URL にファイル拡張子がないのはなぜですか？
+
+これは意図的なものです — 詳しい説明は [Assets の管理](/ja/assets)ページをご覧ください。品質と拡張子はユーザー側で追加します。
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## 貢献と問題の報告
+
+### 誤ったデータを報告するにはどうすればよいですか？
+
+- **Discord** — 最速で回答を得られる方法：[tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — バグやデータエラー向け：[cards-database の issue](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+影響を受けるカード ID（例：`bw10-99`）と、何が誤っているのか、正しい値は何であるべきかの説明を含めてください。
+
+### カードデータや翻訳を提供するにはどうすればよいですか？
+
+カードデータベースはオープンソースです。プルリクエストを送信して、不足しているカードの追加、データの修正、翻訳の追加を行えます。
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="GitHub の cards-database" description="すべてのカードデータと翻訳のメインリポジトリ" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Discord に参加する" description="貢献前に質問して助けを得る" />
+</CardGrid>
+
+翻訳ファイルはリポジトリの `meta/translations` ディレクトリにあります。
+
+---
+
+## API に関する一般的な質問
+
+### 認証は必要ですか？
+
+いいえ。TCGdex API は無料で利用でき、API キーは必要ありません。
+
+### レート制限はありますか？
+
+公開されている厳格なレート制限はありませんが、ご配慮ください。大量のデータが必要な場合は、同じデータを繰り返し取得するのではなく、レスポンスをローカルにキャッシュしてください。
+
+### API はどのような形式に対応していますか？
+
+REST API は JSON を返します。より柔軟なクエリには [GraphQL API](/ja/graphql)も利用できます。
+
+### どの言語がサポートされていますか？
+
+API は 18 の言語コードを受け付けます：英語（`en`）、フランス語（`fr`）、スペイン語（`es`）、ラテンアメリカスペイン語（`es-mx`）、イタリア語（`it`）、ポルトガル語（`pt`）、ブラジルポルトガル語（`pt-br`）、ヨーロッパポルトガル語（`pt-pt`）、ドイツ語（`de`）、オランダ語（`nl`）、ポーランド語（`pl`）、ロシア語（`ru`）、日本語（`ja`）、韓国語（`ko`）、繁体字中国語（`zh-tw`）、インドネシア語（`id`）、タイ語（`th`）、簡体字中国語（`zh-cn`）。カードデータは `pt-pt`、`nl`、`pl`、`ru` ではまだ利用できません。言語ごとの現在の完了状況については、[プロジェクトのステータスページ](/ja/status)をご覧ください。

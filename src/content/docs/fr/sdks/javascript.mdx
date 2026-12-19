@@ -6,19 +6,19 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 <p class="flex gap-2 justify-center">
 	<a href="http://npmjs.com/@tcgdex/sdk">
-		<img src="https://img.shields.io/npm/v/@tcgdex/sdk?style=flat-square" alt="NPM Version" />
+		<img src="https://img.shields.io/npm/v/@tcgdex/sdk?style=flat-square" alt="Version NPM" />
 	</a>
 	<a href="https://github.com/tcgdex/javascript-sdk/stargazers">
-		<img src="https://img.shields.io/github/stars/tcgdex/javascript-sdk?style=flat-square" alt="Github stars" />
+		<img src="https://img.shields.io/github/stars/tcgdex/javascript-sdk?style=flat-square" alt="Étoiles GitHub" />
 	</a>
 	<a href="http://npmjs.com/@tcgdex/sdk">
-		<img src="https://img.shields.io/npm/dm/@tcgdex/sdk?style=flat-square" alt="NPM Downloads" />
+		<img src="https://img.shields.io/npm/dm/@tcgdex/sdk?style=flat-square" alt="Téléchargements NPM" />
 	</a>
 	<a href="https://app.codecov.io/gh/tcgdex/javascript-sdk/">
-		<img src="https://img.shields.io/codecov/c/github/tcgdex/javascript-sdk?style=flat-square&token=FR4BI94N4Q" alt="Coverage" />
+		<img src="https://img.shields.io/codecov/c/github/tcgdex/javascript-sdk?style=flat-square&token=FR4BI94N4Q" alt="Couverture" />
 	</a>
 	<a href="https://github.com/tcgdex/javascript-sdk/actions/workflows/build.yml">
-		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/javascript-sdk/build.yml?style=flat-square" alt="Build Status" />
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/javascript-sdk/build.yml?style=flat-square" alt="État de la compilation" />
 	</a>
 </p>
 
@@ -49,7 +49,7 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 		```
 	</TabItem>
 
-	<TabItem label="Browser">
+	<TabItem label="Navigateur">
 		```html
 		<script src="https://cdn.jsdelivr.net/npm/@tcgdex/sdk@2/dist/tcgdex.browser.global.min.js"></script>
 		```
@@ -61,34 +61,34 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 <Tabs syncKey='tool'>
 	<TabItem label="Node/Bun">
 		```javascript
-		// Importer le SDK en ESM/TypeScript
+		// Import the SDK in ESM/TypeScript
 		import TCGdex from '@tcgdex/sdk'
 
-		// OU importer le SDK en CommonJS
+		// OR import the SDK in CommonJS
 		const TCGdex = require('@tcgdex/sdk').default
 
-		// Instancier le SDK avec votre langue préférée
+		// Instantiate the SDK with your preferred language
 		const tcgdex = new TCGdex('en');
 
-		// Utilisation dans un contexte asynchrone
+		// Use in an async context
 		(async () => {
-			// Récupérer Fouinar du set Ténèbres Embrasées
+			// Retrieve Furret from the Darkness Ablaze Set
 			const card = await tcgdex.card.get('swsh3-136');
 			console.log(card.name); // "Furret"
 		})();
 		```
 	</TabItem>
 
-	<TabItem label="Browser">
+	<TabItem label="Navigateur">
 		```html
 		<script src="https://cdn.jsdelivr.net/npm/@tcgdex/sdk@2/dist/tcgdex.browser.global.min.js"></script>
 		<script>
-			// Instancier le SDK
+			// Instantiate the SDK
 			const tcgdex = new TCGdex('en');
 
-			// Utilisation dans un contexte asynchrone
+			// Use in an async context
 			(async () => {
-				// Récupérer Fouinar du set Ténèbres Embrasées
+				// Retrieve Furret from the Darkness Ablaze Set
 				const card = await tcgdex.card.get('swsh3-136');
 				console.log(card.name); // "Furret"
 			})();
@@ -99,34 +99,34 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 ## Récupération des données
 
-Le SDK fournit des endpoints dédiés pour les types de données courants :
+Le SDK fournit des points de terminaison dédiés pour les types de données courants :
 
 ```javascript
-// Obtenir une carte spécifique
+// Get a specific card
 const card = await tcgdex.card.get('swsh3-136');
 
-// Obtenir un set spécifique
+// Get a specific set
 const set = await tcgdex.set.get('swsh3');
 
-// Obtenir une série spécifique
+// Get a specific serie
 const serie = await tcgdex.serie.get('swsh');
 
-// Obtenir une liste de toutes les cartes
+// Get a list of all cards
 const allCards = await tcgdex.card.list();
 ```
 
 ### Obtenir des données aléatoires
 
-Vous pouvez également récupérer des cartes, sets ou séries aléatoires :
+Vous pouvez également récupérer des cartes, des ensembles ou des séries aléatoires :
 
 ```javascript
-// Obtenir une carte aléatoire
+// Get a random card
 const randomCard = await tcgdex.random.card();
 
-// Obtenir un set aléatoire
+// Get a random set
 const randomSet = await tcgdex.random.set();
 
-// Obtenir une série aléatoire
+// Get a random serie
 const randomSerie = await tcgdex.random.serie();
 ```
 
@@ -139,43 +139,43 @@ import TCGdex, { Query } from '@tcgdex/sdk';
 
 const tcgdex = new TCGdex('en');
 
-// Créer une requête pour trouver les cartes Pikachu avec un HP entre 60 et 70
+// Create a query to find Pikachu cards with HP between 60 and 70
 const pikachuCards = await tcgdex.card.list(
-		Query.create()
-				.equal('name', 'Pikachu')  // Correspond au nom exact
-				.greaterOrEqualThan('hp', 60)  // HP >= 60
-				.lesserThan('hp', 70)  // HP < 70
-				.sort('localId', 'ASC')  // Trier par ID en ordre croissant
+  Query.create()
+    .equal('name', 'Pikachu')  // Match exact name
+    .greaterOrEqualThan('hp', 60)  // HP >= 60
+    .lesserThan('hp', 70)  // HP < 70
+    .sort('localId', 'ASC')  // Sort by ID ascending
 );
 
-// Trouver des cartes contenant "5" dans leur ID mais pas "tg"
+// Find cards containing "5" in their ID but not "tg"
 const filteredCards = await tcgdex.card.list(
-		Query.create()
-				.contains('localId', '5')  // L'ID contient "5"
-				.not.contains('localId', 'tg')  // L'ID ne contient pas "tg"
+  Query.create()
+    .contains('localId', '5')  // ID contains "5"
+    .not.contains('localId', 'tg')  // ID doesn't contain "tg"
 );
 
-// Exemple de pagination - obtenir la page 3 avec 2 éléments par page
+// Pagination example - get page 3 with 2 items per page
 const paginatedCards = await tcgdex.card.list(
-		Query.create()
-				.paginate(3, 2)
+  Query.create()
+    .paginate(3, 2)
 );
 ```
 
 ## Relations entre objets
 
-Le SDK facilite la navigation entre les relations d'objets :
+Le SDK facilite la navigation dans les relations entre les objets :
 
 ```javascript
-// Obtenir une carte puis récupérer son set
+// Get a card then retrieve its set
 const card = await tcgdex.card.get('swsh3-136');
 const set = await card.getSet();
 
-// Obtenir un set puis récupérer sa série
+// Get a set then retrieve its serie
 const set = await tcgdex.set.get('swsh3');
 const serie = await set.getSerie();
 
-// Obtenir une carte à partir de la liste de cartes d'un set
+// Get a card from a set's card list
 const set = await tcgdex.set.get('swsh3');
 const firstCardResume = set.cards[0];
 const fullCard = await firstCardResume.getCard();
@@ -183,38 +183,38 @@ const fullCard = await firstCardResume.getCard();
 
 ## Filtrage par attributs
 
-Trouvez des cartes par attributs spécifiques :
+Trouvez des cartes selon des attributs spécifiques :
 
 ```javascript
-// Obtenir toutes les cartes de type feu
+// Get all fire type cards
 const fireType = await tcgdex.type.get('fire');
 
-// Obtenir toutes les cartes avec un HP spécifique
+// Get all cards with specific HP
 const hp90Cards = await tcgdex.hp.get('90');
 
-// Obtenir toutes les cartes d'un illustrateur spécifique
+// Get all cards by a specific illustrator
 const illustratorCards = await tcgdex.illustrator.get('TOKIYA');
 
-// Obtenir toutes les cartes avec une rareté spécifique
+// Get all cards with a specific rarity
 const rareCards = await tcgdex.rarity.get('rare');
 ```
 
 ## Options de configuration
 
-Le SDK fournit plusieurs options de configuration :
+Le SDK propose plusieurs options de configuration :
 
 ```javascript
-// Créer le SDK avec une langue spécifique
-const tcgdex = new TCGdex('fr');  // Français
+// Create SDK with a specific language
+const tcgdex = new TCGdex('fr');  // French
 
-// Changer la langue après l'initialisation
-tcgdex.setLang('en');  // Passer à l'anglais
+// Change the language after initialization
+tcgdex.setLang('en');  // Switch to English
 
-// Définir un endpoint API personnalisé
+// Set a custom API endpoint
 tcgdex.setEndpoint('https://custom-api.example.com/v2');
 
-// Configurer la mise en cache
-tcgdex.setCacheTTL(3600);  // Définir la durée du cache à 1 heure
+// Configure caching
+tcgdex.setCacheTTL(3600);  // Set cache duration to 1 hour
 ```
 
 ## Images des cartes
@@ -224,16 +224,16 @@ Accédez facilement aux images des cartes :
 ```javascript
 const card = await tcgdex.card.get('swsh3-136');
 
-// Obtenir l'URL d'une image PNG haute qualité
+// Get high-quality PNG image URL
 const highQualityPng = card.getImageURL('high', 'png');
 
-// Obtenir l'URL d'une image WEBP basse qualité pour les performances
+// Get low-quality WEBP image URL for performance
 const lowQualityWebp = card.getImageURL('low', 'webp');
 ```
 
 ## Ressources connexes
 
-- [Consultez la documentation complète de l'API REST](/rest) pour tous les endpoints disponibles
-- [Code source sur GitHub](https://github.com/tcgdex/javascript-sdk)
-- [Package NPM](https://www.npmjs.com/package/@tcgdex/sdk)
-- [Communauté Discord](https://discord.gg/peACSRMZ7V)
+[Consultez la documentation complète de l'API REST](/fr/rest) pour tous les endpoints disponibles
+[Code source sur GitHub](https://github.com/tcgdex/javascript-sdk)
+[Paquet NPM](https://www.npmjs.com/package/@tcgdex/sdk)
+[Communauté Discord](https://discord.gg/peACSRMZ7V)

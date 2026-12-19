@@ -1,0 +1,66 @@
+---
+title: De Kotlin-SDK
+description: Leer hoe u de TCGdex Kotlin-SDK installeert en gebruikt
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk/overview">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="Pakketversie" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="GitHub-sterren" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="De TCGdex Java-SDK wordt uitgebracht onder de MIT-licentie." />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="De TCGdex Kotlin/Java-SDK wordt uitgebracht onder de MIT-licentie." />
+	</a>
+</p>
+
+## Installatie
+
+<Tabs>
+	<TabItem label="Gradle (Groovy)">
+			Voeg de afhankelijkheid toe aan uw `build.gradle`
+
+				```groovy
+				dependencies {
+					implementation 'net.tcgdex:sdk:{Version}'
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Gradle (Kotlin)">
+			Voeg de afhankelijkheid toe aan uw `build.gradle.kts`
+
+				```groovy
+				dependencies {
+					implementation("net.tcgdex:sdk:{Version}")
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Maven">
+			Voeg de **afhankelijkheid** toe aan uw `pom.xml`
+
+				```xml
+				<dependency>
+					<groupId>net.tcgdex</groupId>
+					<artifactId>sdk</artifactId>
+					<version>{Version}</version>
+				</dependency>
+				```
+	</TabItem>
+</Tabs>
+
+## Gebruik
+
+Nog in ontwikkeling
+
+U kunt de [documentatie van de JSON REST API](/nl/rest) bekijken en het juiste tabblad selecteren om de specifieke opdracht voor uw SDK te zien
+
+### Broncode
+
+[De broncode van de SDK is beschikbaar op GitHub!](https://github.com/tcgdex/java-sdk)

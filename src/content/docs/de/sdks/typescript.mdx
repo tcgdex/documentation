@@ -1,24 +1,24 @@
 ---
-title: Das TypeScript SDK
-description: Erfahren Sie, wie Sie das TCGdex TypeScript SDK für den Zugriff auf Pokémon TCG-Daten installieren und verwenden
+title: Das TypeScript-SDK
+description: Erfahren Sie, wie Sie das TCGdex TypeScript-SDK installieren und verwenden, um auf Pokémon-TCG-Daten zuzugreifen
 ---
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 <p class="flex gap-2 justify-center">
 	<a href="http://npmjs.com/@tcgdex/sdk">
-		<img src="https://img.shields.io/npm/v/@tcgdex/sdk?style=flat-square" alt="NPM Version" />
+		<img src="https://img.shields.io/npm/v/@tcgdex/sdk?style=flat-square" alt="NPM-Version" />
 	</a>
 	<a href="https://github.com/tcgdex/javascript-sdk/stargazers">
-		<img src="https://img.shields.io/github/stars/tcgdex/javascript-sdk?style=flat-square" alt="Github stars" />
+		<img src="https://img.shields.io/github/stars/tcgdex/javascript-sdk?style=flat-square" alt="GitHub-Sterne" />
 	</a>
 	<a href="http://npmjs.com/@tcgdex/sdk">
-		<img src="https://img.shields.io/npm/dm/@tcgdex/sdk?style=flat-square" alt="NPM Downloads" />
+		<img src="https://img.shields.io/npm/dm/@tcgdex/sdk?style=flat-square" alt="NPM-Downloads" />
 	</a>
 	<a href="https://app.codecov.io/gh/tcgdex/javascript-sdk/">
-		<img src="https://img.shields.io/codecov/c/github/tcgdex/javascript-sdk?style=flat-square&token=FR4BI94N4Q" alt="Coverage" />
+		<img src="https://img.shields.io/codecov/c/github/tcgdex/javascript-sdk?style=flat-square&token=FR4BI94N4Q" alt="Abdeckung" />
 	</a>
 	<a href="https://github.com/tcgdex/javascript-sdk/actions/workflows/build.yml">
-		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/javascript-sdk/build.yml?style=flat-square" alt="Build Status" />
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/javascript-sdk/build.yml?style=flat-square" alt="Build-Status" />
 	</a>
 </p>
 
@@ -53,15 +53,15 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 ## Grundlegende Verwendung
 
 ```javascript
-// SDK in ESM/TypeScript importieren
+// Import the SDK in ESM/TypeScript
 import TCGdex from '@tcgdex/sdk'
 
-// SDK mit Ihrer bevorzugten Sprache instanziieren
+// Instantiate the SDK with your preferred language
 const tcgdex = new TCGdex('en');
 
-// In einem asynchronen Kontext verwenden
+// Use in an async context
 (async () => {
-	// Furret aus dem Darkness Ablaze Set abrufen
+	// Retrieve Furret from the Darkness Ablaze Set
 	const card = await tcgdex.card.get('swsh3-136');
 	console.log(card.name); // "Furret"
 })();
@@ -69,19 +69,19 @@ const tcgdex = new TCGdex('en');
 
 ## Daten abrufen
 
-Das SDK bietet dedizierte Endpunkte für gängige Datentypen:
+Das SDK bietet spezielle Endpunkte für gängige Datentypen:
 
 ```javascript
-// Eine bestimmte Karte abrufen
+// Get a specific card
 const card = await tcgdex.card.get('swsh3-136');
 
-// Ein bestimmtes Set abrufen
+// Get a specific set
 const set = await tcgdex.set.get('swsh3');
 
-// Eine bestimmte Serie abrufen
+// Get a specific serie
 const serie = await tcgdex.serie.get('swsh');
 
-// Eine Liste aller Karten abrufen
+// Get a list of all cards
 const allCards = await tcgdex.card.list();
 ```
 
@@ -90,120 +90,120 @@ const allCards = await tcgdex.card.list();
 Sie können auch zufällige Karten, Sets oder Serien abrufen:
 
 ```javascript
-// Eine zufällige Karte abrufen
+// Get a random card
 const randomCard = await tcgdex.random.card();
 
-// Ein zufälliges Set abrufen
+// Get a random set
 const randomSet = await tcgdex.random.set();
 
-// Eine zufällige Serie abrufen
+// Get a random serie
 const randomSerie = await tcgdex.random.serie();
 ```
 
 ## Erweiterte Abfragen
 
-Das SDK bietet ein leistungsstarkes Abfragesystem zur Filterung von Daten:
+Das SDK bietet ein leistungsstarkes Abfragesystem zum Filtern von Daten:
 
 ```javascript
 import TCGdex, { Query } from '@tcgdex/sdk';
 
 const tcgdex = new TCGdex('en');
 
-// Abfrage erstellen, um Pikachu-Karten mit HP zwischen 60 und 70 zu finden
+// Create a query to find Pikachu cards with HP between 60 and 70
 const pikachuCards = await tcgdex.card.list(
-		Query.create()
-				.equal('name', 'Pikachu')  // Exakter Namensabgleich
-				.greaterOrEqualThan('hp', 60)  // HP >= 60
-				.lesserThan('hp', 70)  // HP < 70
-				.sort('localId', 'ASC')  // Nach ID aufsteigend sortieren
+  Query.create()
+    .equal('name', 'Pikachu')  // Match exact name
+    .greaterOrEqualThan('hp', 60)  // HP >= 60
+    .lesserThan('hp', 70)  // HP < 70
+    .sort('localId', 'ASC')  // Sort by ID ascending
 );
 
-// Karten finden, die "5" in ihrer ID enthalten, aber nicht "tg"
+// Find cards containing "5" in their ID but not "tg"
 const filteredCards = await tcgdex.card.list(
-		Query.create()
-				.contains('localId', '5')  // ID enthält "5"
-				.not.contains('localId', 'tg')  // ID enthält nicht "tg"
+  Query.create()
+    .contains('localId', '5')  // ID contains "5"
+    .not.contains('localId', 'tg')  // ID doesn't contain "tg"
 );
 
-// Paginierungsbeispiel - Seite 3 mit 2 Elementen pro Seite abrufen
+// Pagination example - get page 3 with 2 items per page
 const paginatedCards = await tcgdex.card.list(
-		Query.create()
-				.paginate(3, 2)
+  Query.create()
+    .paginate(3, 2)
 );
 ```
 
-## Objektbeziehungen
+## Beziehungen zwischen Objekten
 
-Das SDK erleichtert die Navigation zwischen Objektbeziehungen:
+Mit dem SDK lassen sich Beziehungen zwischen Objekten einfach navigieren:
 
 ```javascript
-// Eine Karte abrufen und dann das zugehörige Set abrufen
+// Get a card then retrieve its set
 const card = await tcgdex.card.get('swsh3-136');
 const set = await card.getSet();
 
-// Ein Set abrufen und dann die zugehörige Serie abrufen
+// Get a set then retrieve its serie
 const set = await tcgdex.set.get('swsh3');
 const serie = await set.getSerie();
 
-// Eine Karte aus der Kartenliste eines Sets abrufen
+// Get a card from a set's card list
 const set = await tcgdex.set.get('swsh3');
 const firstCardResume = set.cards[0];
 const fullCard = await firstCardResume.getCard();
 ```
 
-## Filtern nach Attributen
+## Nach Attributen filtern
 
-Finden Sie Karten nach bestimmten Attributen:
+Karten anhand spezifischer Attribute finden:
 
 ```javascript
-// Alle Feuer-Typ-Karten abrufen
+// Get all fire type cards
 const fireType = await tcgdex.type.get('fire');
 
-// Alle Karten mit bestimmten HP abrufen
+// Get all cards with specific HP
 const hp90Cards = await tcgdex.hp.get('90');
 
-// Alle Karten eines bestimmten Illustrators abrufen
+// Get all cards by a specific illustrator
 const illustratorCards = await tcgdex.illustrator.get('TOKIYA');
 
-// Alle Karten mit einer bestimmten Seltenheit abrufen
+// Get all cards with a specific rarity
 const rareCards = await tcgdex.rarity.get('rare');
 ```
 
 ## Konfigurationsoptionen
 
-Das SDK bietet verschiedene Konfigurationsoptionen:
+Das SDK bietet mehrere Konfigurationsoptionen:
 
 ```javascript
-// SDK mit einer bestimmten Sprache erstellen
-const tcgdex = new TCGdex('fr');  // Französisch
+// Create SDK with a specific language
+const tcgdex = new TCGdex('fr');  // French
 
-// Sprache nach der Initialisierung ändern
-tcgdex.setLang('en');  // Zu Englisch wechseln
+// Change the language after initialization
+tcgdex.setLang('en');  // Switch to English
 
-// Einen benutzerdefinierten API-Endpunkt festlegen
+// Set a custom API endpoint
 tcgdex.setEndpoint('https://custom-api.example.com/v2');
 
-// Caching konfigurieren
-tcgdex.setCacheTTL(3600);  // Cache-Dauer auf 1 Stunde setzen
+// Configure caching
+tcgdex.setCacheTTL(3600);  // Set cache duration to 1 hour
 ```
 
 ## Kartenbilder
 
-Greifen Sie einfach auf Kartenbilder zu:
+Einfach auf Kartenbilder zugreifen:
 
 ```javascript
 const card = await tcgdex.card.get('swsh3-136');
 
-// URL für hochqualitatives PNG-Bild abrufen
+// Get high-quality PNG image URL
 const highQualityPng = card.getImageURL('high', 'png');
 
-// URL für niedrigqualitatives WEBP-Bild für bessere Performance abrufen
+// Get low-quality WEBP image URL for performance
 const lowQualityWebp = card.getImageURL('low', 'webp');
 ```
 
 ## Verwandte Ressourcen
 
-- [Vollständige REST-API-Dokumentation prüfen](/rest) für alle verfügbaren Endpunkte
-- [Quellcode auf GitHub](https://github.com/tcgdex/javascript-sdk)
-- [NPM-Paket](https://www.npmjs.com/package/@tcgdex/sdk)
-- [Discord-Community](https://discord.gg/peACSRMZ7V)
+[Vollständige REST-API-Dokumentation ansehen](/de/rest) für alle verfügbaren Endpunkte
+[Quellcode auf GitHub](https://github.com/tcgdex/javascript-sdk)
+[NPM-Paket](https://www.npmjs.com/package/@tcgdex/sdk)
+[Discord-Community](https://discord.gg/peACSRMZ7V)
