@@ -64,7 +64,7 @@ const sponsors: Array<{
 	<p>{Astro.locals.t('sponsors.title')}</p>
 	<div class="grid lg:grid-cols-2 rounded-xl overflow-hidden gap-1 w-full mt-2">
 		{sponsors.map(sponsor => (
-			<a href={sponsor.url} class:list={{'col-span-2': sponsor.size === 'large'}} target="_blank" rel="noopener noreferrer">
+			<a href={sponsor.url} class:list={{'col-span-2': sponsor.size === 'large'}} target="_blank" rel="noopener">
 				<article>
 					{sponsor.img ? (
 						<Image height={sponsor.size === 'large' ? 30 : 24} src={sponsor.img} style={{ maxWidth: '100%' }} alt={Astro.locals.t('sponsors.logoAlt', { name: sponsor.name })}/>
@@ -75,7 +75,7 @@ const sponsors: Array<{
 			</a>
 		))}
 	</div>
-	<a href="https://github.com/sponsors/tcgdex" target="_blank" rel="noopener noreferrer" class="font-light text-sm italic">{Astro.locals.t('sponsors.cta')}</a>
+	<a href="https://github.com/sponsors/tcgdex" target="_blank" rel="noopener" class="font-light text-sm italic">{Astro.locals.t('sponsors.cta')}</a>
 </section>
 
 <style>
