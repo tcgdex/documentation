@@ -1,0 +1,373 @@
+---
+title: Card 객체
+description: API의 Pokémon TCG 카드 객체에 대한 종합 가이드
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+Card 객체는 TCGdex API 전체에서 사용되는 핵심 데이터 구조입니다. 속성, 변형, 관련 메타데이터를 모두 갖춘 단일 Pokémon Trading Card Game 카드를 나타냅니다.
+
+<Aside type="note">
+	필수 열은 어떤 필드가 필수인지 나타냅니다.
+	- ✅ 필드는 응답에 항상 포함됩니다.
+	- ❌ 필드는 응답에 값이 없을 때 생략됩니다.
+</Aside>
+
+## 카드 유형
+
+모든 카드는 공통 속성을 공유하며, 카테고리에 특화된 추가 필드가 있습니다:
+
+- **[공통 속성](#common-properties)** - 모든 카드의 공통 속성
+- **[포켓몬 카드 속성](#pokémon-cards)** - HP, 기술, 특성을 가진 배틀 생물
+- **[트레이너 카드 속성](#trainer-cards)** - 다양한 효과와 유형을 가진 지원 카드
+- **[에너지 카드 속성](#energy-cards)** - 포켓몬 기술을 사용하는 데 필요한 자원 카드
+
+<a id="common-properties"></a>
+
+## 공통 속성
+
+카테고리와 관계없이 모든 카드가 공유하는 속성:
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | 카드의 고유 식별자(예: "swsh3-136") |
+| `localId` | String | ✅ | 세트 내 카드 번호 |
+| `name` | String | ✅ | 공식 카드 이름 |
+| `image` | String | ❌ | 카드 이미지 URL([애셋](/ko/assets) 참조) |
+| `category` | String | ✅ | 카드 유형: "Pokemon", "Energy", "Trainer" |
+| `illustrator` | String | ❌ | 카드를 그린 일러스트레이터 |
+| `rarity` | String | ✅ | 카드 희귀도(Common, Uncommon, Rare 등) |
+| `set` | [SetBrief](/ko/reference/set-brief) | ✅ | 세트 정보([세트 API](/ko/rest/set) 참조) |
+| `variants` | [Object](#variants) | ✅ | 사용 가능한 카드 변형 |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | 변형별 상세 정보(선택 사항, 데이터가 없으면 생략됨) |
+| `boosters` | [Array](#boosters) | ❌ | 이 카드를 포함한 부스터 팩(모든 부스터에서 사용 가능하면 null) |
+| `pricing` | [Object](#pricing) | ✅ | 시장 가격 정보(사용할 수 없는 경우 공급자는 `null`) |
+| `updated` | String (ISO8601) | ✅ | 카드 데이터가 마지막으로 업데이트된 시점([가격](#pricing) 정보 제외) |
+| `legal` | [Object](#legal) | ✅ | 카드의 토너먼트 합법성 |
+
+<a id="variants"></a>
+
+### 변형
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | 표준 비홀로 카드 버전 사용 가능 |
+| `variants.reverse` | Boolean | ✅ | 리버스 홀로포일 버전 사용 가능 |
+| `variants.holo` | Boolean | ✅ | 홀로포일 버전 사용 가능 |
+| `variants.firstEdition` | Boolean | ✅ | 초판 인쇄 사용 가능 |
+| `variants.wPromo` | Boolean | ✅ | 프로모 변형 사용 가능 |
+
+<a id="variants-detailed"></a>
+
+### 상세 변형
+
+알려진 각 실제 변형을 자세히 설명하는 선택적 `variants_detailed` 배열입니다. 상세한 변형 데이터가 없으면 생략됩니다.
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | 변형 유형(예: `normal`, `reverse`, `holo`) |
+| `variants_detailed[].subtype` | String | ❌ | 변형 하위 유형(예: `shadowless`, `unlimited`) |
+| `variants_detailed[].size` | String | ❌ | 카드 크기(예: `standard`, `jumbo`) |
+| `variants_detailed[].stamp` | Array of String | ❌ | 변형에 적용된 스탬프(예: `1st-edition`, `w-promo`) |
+| `variants_detailed[].foil` | String | ❌ | 홀로 또는 리버스 변형의 포일 패턴 |
+| `variants_detailed[].thirdParty` | Object | ❌ | 이 변형의 마켓플레이스 ID |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | Cardmarket 제품 ID |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | TCGPlayer 제품 ID |
+| `variants_detailed[].variantId` | String | ✅ | 이 변형의 고유 식별자 |
+| `variants_detailed[].pricing` | Object | ❌ | 마켓플레이스 데이터가 있을 때 서버가 추가하는 변형별 가격 |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | 이 변형의 Cardmarket 가격(또는 `null`) |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | 이 변형의 TCGPlayer 가격(또는 `null`) |
+
+<a id="legal"></a>
+
+### 합법성
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | Standard 형식에서 합법 |
+| `legal.expanded` | Boolean | ✅ | Expanded 형식에서 합법 |
+
+<a id="boosters"></a>
+
+### 부스터
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | 고유 부스터 식별자 |
+| `boosters[].name` | String | ✅ | 현지화된 부스터 이름 |
+| `boosters[].logo` | String | ❌ | 부스터 팩 로고 이미지 |
+| `boosters[].artwork_front` | String | ❌ | 앞면 아트워크 이미지 |
+| `boosters[].artwork_back` | String | ❌ | 뒷면 아트워크 이미지 |
+
+<a id="pricing"></a>
+
+## 가격
+
+모든 카드 응답에는 `pricing` 객체가 포함됩니다. 각 공급자 항목은 존재하지만 해당 마켓플레이스에 카드 데이터가 없으면 `null`일 수 있습니다:
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | TCGPlayer 마켓플레이스 데이터(또는 `null`) |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Cardmarket 가격 데이터(또는 `null`) |
+
+<a id="tcgplayer-pricing"></a>
+
+### TCGPlayer 가격
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | 가격이 마지막으로 조회된 타임스탬프 |
+| `pricing.tcgplayer.unit` | String | ✅ | 가격의 통화 코드(예: `"USD"`) |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | 표준 비홀로 카드 |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | 홀로포일 마감 카드 |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | 리버스 홀로포일 카드 |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | 초판 카드 |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | 초판 홀로포일 카드 |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | 무제한 판 카드 |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | 무제한 홀로포일 카드 |
+
+<a id="variant-infos"></a>
+
+#### 변형 정보
+TCGPlayer 데이터는 카드 변형별로 정리됩니다. 각 변형에는 다음이 포함될 수 있습니다:
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | 가장 낮은 사용 가능 가격 |
+| `midPrice` | Number | ❌ | 시장 가격 중앙값 |
+| `highPrice` | Number | ❌ | 가장 높은 사용 가능 가격 |
+| `marketPrice` | Number | ❌ | 현재 시장 가격 |
+| `directLowPrice` | Number | ❌ | 직접 판매자의 최저 가격 |
+
+<a id="cardmarket-pricing"></a>
+
+### Cardmarket 가격
+
+포일 및 비포일 변형에 대해 별도로 책정된 유럽 시장 데이터:
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | 가격이 마지막으로 조회된 타임스탬프 |
+| `pricing.cardmarket.unit` | String | ✅ | 가격의 통화 코드(예: `"EUR"`) |
+| `pricing.cardmarket.avg` | Number | ❌ | 평균 판매 가격(비포일) |
+| `pricing.cardmarket.low` | Number | ❌ | 최저 시장 가격(비포일) |
+| `pricing.cardmarket.trend` | Number | ❌ | 차트 기준 추세 가격(비포일) |
+| `pricing.cardmarket.avg1` | Number | ❌ | 평균 가격(최근 24시간) |
+| `pricing.cardmarket.avg7` | Number | ❌ | 평균 가격(최근 7일) |
+| `pricing.cardmarket.avg30` | Number | ❌ | 평균 가격(최근 30일) |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | 평균 판매 가격(포일) |
+| `pricing.cardmarket.low-holo` | Number | ❌ | 최저 시장 가격(포일) |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | 차트 기준 추세 가격(포일) |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | 평균 가격(최근 24시간, 포일) |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | 평균 가격(최근 7일, 포일) |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | 평균 가격(최근 30일, 포일) |
+
+<a id="pokémon-cards"></a>
+
+## 포켓몬 카드
+
+포켓몬 카드의 추가 속성(모든 [공통 속성](#common-properties) 포함):
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | 이 카드는 항상 "Pokemon" |
+| `dexId` | Array of Number | ❌ | 포켓몬의 전국 도감 ID |
+| `hp` | Number | ❌ | 포켓몬의 HP |
+| `types` | Array of String | ❌ | 포켓몬 유형(불꽃, 물, 풀 등) |
+| `evolveFrom` | String | ❌ | 진화 전 포켓몬 이름 |
+| `description` | String | ❌ | 플레이버 텍스트 설명 |
+| `level` | String | ❌ | 포켓몬 레벨(LV.X 카드의 경우 레벨은 X) |
+| `stage` | String | ❌ | 진화 단계(Basic, Stage1, Stage2) |
+| `suffix` | String | ❌ | 추가 카드 식별자 |
+| `item` | Object | ❌ | 지니고 있는 아이템 정보 |
+| `item.name` | String | ✅ | 아이템 이름 |
+| `item.effect` | String | ✅ | 아이템 효과 설명 |
+| `abilities` | Array of Object | ❌ | 특성(`type`, `name`, `effect`) |
+| `attacks` | Array of Object | ❌ | 기술(`cost`, `name`, `effect`, `damage`) |
+| `weaknesses` | Array of Object | ❌ | 약점(`type`, `value`) |
+| `resistances` | Array of Object | ❌ | 저항(`type`, `value`) |
+| `retreat` | Number | ❌ | 후퇴 비용 |
+| `regulationMark` | String | ❌ | 규제 표시(소드 & 실드 이후) |
+
+<a id="trainer-cards"></a>
+
+## 트레이너 카드
+
+트레이너 카드의 추가 속성(모든 [공통 속성](#common-properties) 포함):
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | 이 카드는 항상 "Trainer" |
+| `effect` | String | ✅ | 카드 효과 텍스트 |
+| `trainerType` | String | ✅ | 트레이너 카드 유형 |
+
+<a id="energy-cards"></a>
+
+## 에너지 카드
+
+에너지 카드의 추가 속성(모든 [공통 속성](#common-properties) 포함):
+
+| 속성 | 유형 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | 이 카드는 항상 "Energy" |
+| `effect` | String | ✅ | 카드 효과 텍스트 |
+| `energyType` | String | ✅ | 에너지 카드 유형 |
+
+### 에너지 유형
+
+| 유형 | 설명 |
+|---|---|
+| `Normal` | 표준 비특수 에너지 카드 |
+| `Special` | 특수 효과 에너지 카드 |
+
+## 예제
+
+전체 포켓몬 카드 응답:
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## 관련 리소스
+
+<CardGrid>
+  <LinkCard title="REST API 엔드포인트" href="/ko/rest/card" />
+</CardGrid>

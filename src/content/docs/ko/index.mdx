@@ -1,0 +1,96 @@
+---
+title: 다국어 Pokémon TCG API
+description: TCGdex는 Pokémon TCG를 위한 다국어 API로, 카드와 세트 등에 대한 상세한 데이터를 제공하며 REST/GraphQL API와 다양한 SDK로 쉽게 접근할 수 있습니다.
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "다국어 Pokémon TCG API - TCGdex API"
+hero:
+  tagline: 카드에 관한 모든 정보를 무료로 오픈 소스로 제공합니다!
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: 직구리와 JSON 표현이 결합된 포켓몬 카드 게임 카드
+  actions:
+    - text: SDK로 체험하기
+      link: /ko/sdks
+      icon: right-arrow
+      variant: primary
+    - text: 엔드포인트 확인하기
+      link: /ko/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## 사용 가능한 기능
+
+<CardGrid stagger>
+	<Card title="18개 언어 지원" icon="heart">
+		API는 **18**개의 언어 코드를 지원하며, 언어별 완성도가 다릅니다!
+
+		**카드 데이터가 있는 언어** :
+			- 영어, 프랑스어, 스페인어, 라틴 아메리카 스페인어(`es-mx`)
+			- 이탈리아어, 포르투갈어, 브라질 포르투갈어, 독일어
+			- 일본어, 한국어, 중국어(번체), 중국어(간체), 인도네시아어, 태국어
+
+		**출시 예정** :
+			- 포르투갈어(포르투갈), 네덜란드어, 폴란드어, 러시아어
+
+		*참고: 언어마다 완성도가 다릅니다. [프로젝트 상태 확인하기](/ko/status)*
+	</Card>
+	<Card title="JSON REST API" icon="add-document">
+		모든 카드 정보를 가져올 수 있는 [완전한 기능의 JSON REST API](/ko/rest)
+
+		- [카드](/ko/rest/cards) 엔드포인트
+		- [세트](/ko/rest/sets) 엔드포인트
+		- [시리즈](/ko/rest/series) 엔드포인트
+		- [카드](/ko/rest/other-fields) 필드 엔드포인트
+
+		목록 작업에는 필터링과 페이지네이션도 지원됩니다
+
+		시작하는 데 도움이 되는 여러 SDK가 제공됩니다 :
+		- [Java](/ko/sdks/java)/[Kotlin](/ko/sdks/kotlin)
+		- [PHP](/ko/sdks/php)
+		- [JavaScript](/ko/sdks/javascript)/[TypeScript](/ko/sdks/typescript)
+		- [Python](/ko/sdks/python)
+		- [Rust](/ko/sdks/rust)
+	</Card>
+	<Card title="GraphQL API" icon="setting">
+	[GraphQL API](/ko/graphql)를 사용하면 직접 요청을 만들 수 있습니다
+		- `Card` 및 `Cards`로 카드 가져오기
+		- `Set` 및 `Sets`로 세트 가져오기
+		- `Serie` 및 `Series`로 시리즈 가져오기
+
+		쿼리는 필터링과 페이지네이션을 지원합니다
+	</Card>
+	<Card title="TCG Pocket 통합" icon="rocket">
+		TCG Pocket과 원활하게 연동되는 포켓몬 카드 데이터에 접근하세요.
+
+		- 완전한 카드 정보와 능력치
+		- 고품질 카드 이미지
+		- 세트 및 시리즈 세부 정보
+		- TCG Pocket의 모든 9개 언어 지원
+		- 어떤 카드가 어떤 부스터에 포함되어 있는지 확인
+
+		자세한 내용은 [TCG Pocket 통합](/ko/tcg-pocket)을 확인하세요.
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## 커뮤니티를 돕고 싶으신가요? 함께해 주세요!
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Discord 참여하기" description="Discord는 커뮤니티 구성원 간의 주요 소통 창구입니다" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="저장소에 스타를 눌러 주세요!" description="GitHub에서 스타를 눌러 우리 저장소를 달로 보내 주세요" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="기여하기" description="기여하면 여러분과 다른 커뮤니티 구성원에게 도움이 됩니다" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="프로젝트 후원하기" description="API 운영에는 비용이 많이 들지만, 투자에 대한 보상도 받을 수 있습니다 :D" />
+</CardGrid>

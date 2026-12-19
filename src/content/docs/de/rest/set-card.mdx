@@ -1,0 +1,138 @@
+---
+title: Eine Karte anhand ihrer lokalen ID und Set-ID abrufen
+description: So rufen Sie eine Pokémon-TCG-Karte mit ihrer Set-ID und lokalen ID über die TCGdex-REST-API ab
+sidebar:
+  order: 6
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Anfrage
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$set = $tcgdex->fetchCard('136', 'swsh3');
+		```
+		_[So richten Sie das PHP-SDK ein](/de/sdks/php)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const set = await tcgdex.fetch('sets', 'swsh3', '136');
+		```
+		_[So richten Sie das Javascript-SDK ein](/de/sdks/javascript)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const set = await tcgdex.fetch('sets', 'swsh3', '136');
+		```
+		_[So richten Sie das TypeScript-SDK ein](/de/sdks/typescript)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		Card card = tcgdex.fetchCard("swsh3", "136");
+		```
+		_[So richten Sie das Java-SDK ein](/de/sdks/java)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val set = tcgdex.fetchCard("swsh3", "136")
+		```
+		_[So richten Sie das Kotlin-SDK ein](/de/sdks/kotlin)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/sets/swsh3/136
+		```
+		_[So bereiten Sie Ihre URLs vor](/de/rest)_
+	</TabItem>
+</Tabs>
+
+## Antwort
+
+### Antwort 200
+
+Die Anfrage gibt [ein Card-Objekt](/de/reference/card) zurück
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Feelin' Fine",
+		"effect": "Draw 3 cards."
+		},
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Tail Smash",
+		"effect": "Flip a coin. If tails, this attack does nothing.",
+		"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	}
+}
+```
+
+### Antwort 404
+
+Die Karte wurde nicht gefunden :( es wird eine RFC 9457-Fehlerantwort zurückgegeben (nicht übersetzt)
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/sets/swsh3/136s",
+	"method": "GET"
+}
+```

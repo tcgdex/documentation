@@ -1,0 +1,96 @@
+---
+title: 多语言 Pokémon TCG API
+description: TCGdex 是一个面向 Pokémon TCG 的多语言 API，提供卡牌、套装等详细数据，并可通过 REST/GraphQL API 和多种 SDK 轻松访问。
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "多语言 Pokémon TCG API - TCGdex API"
+hero:
+  tagline: 您卡牌的所有信息均可免费获取并以开源方式提供！
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: 展示大尾立并结合其 JSON 表示的宝可梦集换式卡牌游戏卡牌
+  actions:
+    - text: 使用 SDK 试试
+      link: /zh-cn/sdks
+      icon: right-arrow
+      variant: primary
+    - text: 查看端点
+      link: /zh-cn/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## 可用内容
+
+<CardGrid stagger>
+	<Card title="支持 18 种语言" icon="heart">
+		API 接受 **18** 种语言代码，各语言的完善程度各不相同！
+
+		**拥有卡牌数据的语言** :
+			- 英语、法语、西班牙语、拉丁美洲西班牙语（`es-mx`）
+			- 意大利语、葡萄牙语、巴西葡萄牙语、德语
+			- 日语、韩语、中文（繁体）、中文（简体）、印度尼西亚语、泰语
+
+		**即将推出** :
+			- 葡萄牙语（葡萄牙）、荷兰语、波兰语、俄语
+
+		*注意：每种语言的完善程度不同；[在此查看项目状态](/zh-cn/status)*
+	</Card>
+	<Card title="JSON REST API" icon="add-document">
+		功能完整的 [JSON REST API](/zh-cn/rest)，可获取任何卡牌信息
+
+		- [卡牌](/zh-cn/rest/cards)端点
+		- [套装](/zh-cn/rest/sets)端点
+		- [系列](/zh-cn/rest/series)端点
+		- [卡牌](/zh-cn/rest/other-fields)字段端点
+
+		列表操作同样支持筛选和分页
+
+		提供多种 SDK 帮助您快速上手 :
+		- [Java](/zh-cn/sdks/java)/[Kotlin](/zh-cn/sdks/kotlin)
+		- [PHP](/zh-cn/sdks/php)
+		- [JavaScript](/zh-cn/sdks/javascript)/[TypeScript](/zh-cn/sdks/typescript)
+		- [Python](/zh-cn/sdks/python)
+		- [Rust](/zh-cn/sdks/rust)
+	</Card>
+	<Card title="GraphQL API" icon="setting">
+	[GraphQL API](/zh-cn/graphql) 允许您发起自己的请求
+		- 使用 `Card` 和 `Cards` 获取卡牌
+		- 使用 `Set` 和 `Sets` 获取套装
+		- 使用 `Serie` 和 `Series` 获取系列
+
+		查询支持筛选和分页
+	</Card>
+	<Card title="TCG Pocket 集成" icon="rocket">
+		访问可与 TCG Pocket 无缝配合的宝可梦卡牌数据。
+
+		- 完整的卡牌信息和属性
+		- 高质量卡牌图片
+		- 套装和系列详情
+		- 支持 TCG Pocket 全部 9 种语言
+		- 查看哪张卡牌位于哪个补充包
+
+		了解更多关于我们的 [TCG Pocket 集成](/zh-cn/tcg-pocket)。
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## 想帮助社区吗？加入我们！
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="加入我们的 Discord" description="Discord 是社区成员之间主要的沟通方式" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="为仓库加星！" description="在 GitHub 上为我们的仓库加星，帮助它飞向月球" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="贡献" description="贡献将帮助您和其他社区成员" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="赞助项目" description="API 的运营成本高昂，而且您还能获得一些投资回报 :D" />
+</CardGrid>

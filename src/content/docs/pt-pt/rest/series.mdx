@@ -1,0 +1,84 @@
+---
+title: Pesquisa de séries
+description: Como obter uma lista de séries Pokémon TCG através da API REST TCGdex
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Pedido
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$series = $tcgdex->fetchSeries();
+		```
+		_[Veja como configurar o SDK PHP](/pt-pt/sdks/php)_
+
+		_O SDK não suporta atualmente [a filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Veja como configurar o SDK Javascript](/pt-pt/sdks/javascript)_
+
+		_O SDK não suporta atualmente [a filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Veja como configurar o SDK Typescript](/pt-pt/sdks/typescript)_
+
+		_O SDK não suporta atualmente [a filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		SerieResume[] series = tcgdex.fetchSeries();
+		```
+		_[Veja como configurar o SDK Java](/pt-pt/sdks/java)_
+
+		_O SDK não suporta atualmente [a filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val series = tcgdex.fetchSeries()
+		```
+		_[Veja como configurar o SDK Kotlin](/pt-pt/sdks/kotlin)_
+
+		_O SDK não suporta atualmente [a filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series
+		```
+		_[Veja como preparar os seus URLs](/pt-pt/rest)_
+
+		_[Documentação sobre filtragem](/pt-pt/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## Resposta
+
+O pedido devolve [uma lista de objetos `SerieBrief`](/pt-pt/reference/serie-brief)
+
+```json
+[
+	{
+		"id": "base",
+		"name": "Base",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo"
+	},
+	// ...
+	{
+		"id": "xy",
+		"name": "XY",
+		"logo": "https://assets.tcgdex.net/en/xy/xyp/logo"
+	}
+]
+```

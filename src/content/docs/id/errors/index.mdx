@@ -1,0 +1,33 @@
+---
+title: Pelaporan Kesalahan
+description: API TCGdex mengikuti RFC 9457 untuk memformat kesalahannya
+---
+
+API TCGdex dapat mengembalikan berbagai jenis kesalahan tergantung pada apa yang Anda lakukan. Kesalahan dilaporkan menggunakan struktur JSON detail masalah RFC 9457.
+
+RFC 9457 adalah format standar untuk menyatakan detail kesalahan dalam respons API HTTP, sehingga memudahkan klien untuk memahami dan menangani kesalahan.
+
+## Fitur
+- **Content-Type:** Detail kesalahan disampaikan dalam isi JSON dengan `Content-Type` sama dengan `application/json; charset=utf-8`.
+- **Standard Attributes:** Dokumen ini menyertakan beberapa atribut standar untuk menjelaskan masalah:
+  - **`type`**: URL yang mengidentifikasi jenis masalah. Ini juga merupakan tautan ke dokumentasi tentang kesalahan tersebut.
+  - **`title`**: Ringkasan singkat dan dapat dibaca manusia tentang jenis masalah.
+  - **`status`**: Kode status HTTP.
+  - **`detail`**: Penjelasan yang dapat dibaca manusia khusus untuk kejadian masalah ini.
+  {/* - **`instance`**: An indication on which instance of the server the error occured NOT USED currently */}
+
+## Contoh
+Contoh respons JSON yang menggunakan RFC 9457 terlihat seperti ini:
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/i-do-not-exists",
+	"method": "GET"
+}
+```
+
+Untuk informasi lebih rinci tentang RFC, Anda dapat membaca [dokumen lengkap RFC 9457](https://www.rfc-editor.org/rfc/9457).
+
+Anda juga dapat melihat kesalahan khusus API TCGdex di bawah ini.

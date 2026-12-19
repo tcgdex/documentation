@@ -1,0 +1,70 @@
+---
+title: Status
+description: Informasi real-time tentang kemajuan terjemahan, status penyelesaian, dan kesehatan sistem API TCGdex
+hero:
+  tagline: Tetap dapatkan informasi terbaru tentang kemajuan terjemahan API kami dan performa sistem
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Kemajuan API
+
+API TCGdex bertujuan membuat setiap kartu Pokémon TCG tersedia dalam semua bahasa tempat kartu tersebut dirilis secara resmi. Pelacak status real-time kami di bawah ini menunjukkan kemajuan terjemahan kami saat ini di seluruh basis data.
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="Status Terjemahan API TCGdex" style="max-width: 100%; width: 100%;" />
+</div>
+
+Grafik ini menampilkan persentase kartu dengan data lengkap di setiap bahasa yang didukung. API menerima 18 kode bahasa yang didukung dengan tingkat penyelesaian yang berbeda-beda:
+
+- **Bahasa dengan data kartu**: Inggris (`en`), Prancis (`fr`), Spanyol (`es`), Spanyol Amerika Latin (`es-mx`), Italia (`it`), Portugis (`pt`), Portugis Brasil (`pt-br`), Jerman (`de`), Jepang (`ja`), Korea (`ko`), Tionghoa Tradisional (`zh-tw`), Tionghoa Sederhana (`zh-cn`), Indonesia (`id`), dan Thailand (`th`)
+- **Segera hadir** (belum ada kartu): Portugis Eropa (`pt-pt`), Belanda (`nl`), Polandia (`pl`), dan Rusia (`ru`)
+
+Tingkat penyelesaian bervariasi tergantung pada rilis kartu resmi di setiap bahasa dan sumber daya terjemahan yang tersedia.
+
+Anda bisa mendapatkan detail lengkapnya langsung di API melalui https://api.tcgdex.net/status
+
+<Aside type="tip">
+  **Ingin membantu terjemahan?**
+
+  Anda dapat berkontribusi dengan menambahkan terjemahan ke objek kartu yang saat ini memiliki data dalam setidaknya satu bahasa. File terjemahan tambahan terletak di direktori `meta/translations` pada [repositori GitHub](https://github.com/tcgdex/cards-database) kami.
+</Aside>
+
+## Ketersediaan API
+
+Infrastruktur kami dipantau 24/7 untuk memastikan ketersediaan dan kinerja yang tinggi. Monitor status di bawah ini menyediakan informasi real-time tentang layanan inti kami.
+
+### Layanan API Inti
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+Monitor ini melacak status endpoint API utama kami. Endpoint ini menyajikan data kartu, informasi set, dan fitur API inti lainnya.
+
+
+### Jaringan Pengiriman Aset
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+Monitor ini melacak jaringan pengiriman aset kami, yang menyajikan gambar kartu, simbol set, dan aset grafis lainnya.
+
+
+## Ikut Terlibat
+
+<CardGrid>
+  <LinkCard title="Bergabunglah dengan Komunitas Kami" href="https://tcgdex.dev/discord" description="Diskusikan API, laporkan masalah, atau berkontribusi pada basis data multibahasa kami yang terus berkembang" />
+
+  <LinkCard title="Tinjau Kualitas Data" href="https://github.com/tcgdex/cards-database/issues" description="Bantu kami menjaga data berkualitas tinggi dengan melaporkan ketidakakuratan atau informasi yang hilang" />
+
+  <LinkCard title="Dukung Proyek" href="https://github.com/sponsors/tcgdex" description="API gratis digunakan, tetapi biaya hosting dan pengembangan itu nyata. Pertimbangkan untuk mendukung kami!" />
+</CardGrid>

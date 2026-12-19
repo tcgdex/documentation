@@ -1,0 +1,84 @@
+---
+title: 시리즈 검색
+description: TCGdex REST API를 사용하여 Pokémon TCG 시리즈 목록을 가져오는 방법
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 요청
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$series = $tcgdex->fetchSeries();
+		```
+		_[PHP SDK 설정 방법 보기](/ko/sdks/php)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Javascript SDK 설정 방법 보기](/ko/sdks/javascript)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Typescript SDK 설정 방법 보기](/ko/sdks/typescript)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		SerieResume[] series = tcgdex.fetchSeries();
+		```
+		_[Java SDK 설정 방법 보기](/ko/sdks/java)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val series = tcgdex.fetchSeries()
+		```
+		_[Kotlin SDK 설정 방법 보기](/ko/sdks/kotlin)_
+
+		_현재 SDK는 [필터링](/ko/rest/filtering-sorting-pagination)을 지원하지 않습니다_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series
+		```
+		_[URL 준비 방법 보기](/ko/rest)_
+
+		_[필터링 문서](/ko/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## 응답
+
+요청은 [`SerieBrief` 객체 배열](/ko/reference/serie-brief)을 반환합니다
+
+```json
+[
+	{
+		"id": "base",
+		"name": "Base",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo"
+	},
+	// ...
+	{
+		"id": "xy",
+		"name": "XY",
+		"logo": "https://assets.tcgdex.net/en/xy/xyp/logo"
+	}
+]
+```

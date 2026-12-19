@@ -1,0 +1,130 @@
+---
+title: Pengelolaan Aset
+description: Cara aset disimpan di dalam API TCGdex
+---
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+Saat Anda mencoba mengambil gambar dari API, Anda biasanya akan mendapatkan URL yang berakhir tanpa ekstensi apa pun seperti di bawah ini.
+
+```url
+https://assets.tcgdex.net/en/swsh/swsh3/136
+```
+
+**Itu normal.**
+
+Kami memungkinkan Anda menyesuaikan ekstensi dan kualitas _(untuk Kartu)_ gambar yang Anda inginkan.
+
+<Tabs>
+	<TabItem label="Kartu">
+		Untuk `cards`, URL dapat direkonstruksi seperti ini
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
+		```
+
+		dengan `{quality}` diganti menjadi `high` atau `low`
+
+		dan `{extension}` diganti menjadi `png`, `webp`, atau `jpg`
+
+		_[lihat detailnya di bawah](#extension)_
+	</TabItem>
+
+	<TabItem label="Simbol/Logo">
+		untuk `symbols` dan `logos`, URL dapat direkonstruksi seperti ini
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
+		```
+
+		dengan `{extension}` diganti menjadi `png`, `webp`, atau `jpg`
+
+		_[lihat detailnya di bawah](#extension)_
+	</TabItem>
+</Tabs>
+
+-----------
+
+Beberapa SDK memiliki pembantu untuk merekonstruksinya dengan mudah
+
+<Tabs>
+	<TabItem label="Kotlin">
+		pada objek `Card`
+
+		```kotlin
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		pada objek `Set`
+
+		```kotlin
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+
+	<TabItem label="Java">
+		pada objek `Card`
+
+		```java
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		pada objek `Set`
+
+		```java
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+</Tabs>
+
+
+
+<a id="extension"></a>
+
+## Ekstensi
+
+Setiap aset tersedia dengan tiga ekstensi:
+- `png`: kartu dengan latar belakang transparan
+- `jpg`: kartu dengan latar belakang hitam **(tidak disarankan)**
+- `webp`: format modern yang lebih ringkas daripada png/jpg dengan latar belakang transparan **(disarankan)**
+
+<Aside type="tip">
+
+Saat menampilkan gambar Anda di web, sangat disarankan untuk menampilkan gambar `webp`
+
+untuk format lain, sebaiknya gunakan `png` karena tidak akan kehilangan latar belakang transparan
+
+</Aside>
+
+## Kualitas
+
+Setiap gambar kartu tersedia dengan dua tingkat kualitas:
+- `high`: dapatkan gambar dalam format 600x825
+- `low`: dapatkan gambar dalam format 245x337
+
+<Aside type="tip">
+
+Saat Anda ingin menampilkan banyak gambar yang tidak terlalu besar, gunakan `low`
+
+Saat gambar menjadi daya tarik utama, gunakan `high`
+
+</Aside>

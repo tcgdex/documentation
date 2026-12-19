@@ -1,0 +1,25 @@
+---
+title: リソースが見つからないエラー
+description: API 内のリソースが見つからないか、存在しません
+---
+
+このエラーは、リソースが見つからない場合に使用されます。
+
+## ステータスコード
+
+### 404
+
+URL がどのエンドポイントにもリンクされていないか、関連付けられたリソースが存在しません
+
+
+## 例
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/sfgdfh",
+	"method": "GET"
+}
+```

@@ -1,21 +1,21 @@
 ---
 title: Das Java-SDK
-description: Erfahren Sie, wie Sie das Java-SDK von TCGdex installieren und verwenden
+description: Erfahren Sie, wie Sie das TCGdex Java-SDK installieren und verwenden
 ---
 import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 <p class="flex gap-2 justify-center">
-	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk/overview">
-		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="Package Version" />
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="Paketversion" />
 	</a>
 	<a href="https://github.com/tcgdex/java-sdk/stargazers">
-		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="Sterne auf Github" />
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="GitHub-Sterne" />
 	</a>
 	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
-		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="Das Java-SDK von TCGdex ist unter der MIT-Lizenz veröffentlicht." />
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="Das TCGdex Java-SDK wird unter der MIT-Lizenz veröffentlicht." />
 	</a>
 	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
-		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="Das Java-SDK von TCGdex ist unter der MIT-Lizenz veröffentlicht." />
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="Das TCGdex Java-SDK wird unter der MIT-Lizenz veröffentlicht." />
 	</a>
 </p>
 
@@ -23,22 +23,22 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 <Tabs>
 	<TabItem label="Gradle">
-			Fügen Sie die Abhängigkeit zu Ihrer `build.gradle` hinzu
+			Fügen Sie die Abhängigkeit in Ihrer `build.gradle` hinzu
 
 				```groovy
 				dependencies {
-					implementation 'net.tcgdex:java-sdk:{Version}'
+					implementation 'net.tcgdex:sdk:{Version}'
 				}
 				```
 	</TabItem>
 
 	<TabItem label="Maven">
-			Fügen Sie die **Abhängigkeit** zu Ihrer `pom.xml` hinzu
+			Fügen Sie die **Abhängigkeit** in Ihrer `pom.xml` hinzu
 
 				```xml
 				<dependency>
 					<groupId>net.tcgdex</groupId>
-					<artifactId>java-sdk</artifactId>
+					<artifactId>sdk</artifactId>
 					<version>{Version}</version>
 				</dependency>
 				```
@@ -47,10 +47,10 @@ import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
 
 ## Verwendung
 
-In Entwicklung
+In Arbeit
 
-Sie können die [JSON-REST-API-Dokumentation](/rest) einsehen und den richtigen Tab auswählen, um den spezifischen Befehl für Ihr SDK zu sehen.
+Sie können die [Dokumentation der JSON-REST-API](/de/rest) ansehen und den passenden Tab auswählen, um den spezifischen Befehl für Ihr SDK zu sehen
 
 ### Quellcode
 
-[Der Quellcode des SDKs ist auf Github verfügbar!](https://github.com/tcgdex/java-sdk)
+[Der Quellcode des SDKs ist auf GitHub verfügbar!](https://github.com/tcgdex/java-sdk)

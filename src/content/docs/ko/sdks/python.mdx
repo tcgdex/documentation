@@ -1,0 +1,210 @@
+---
+title: Python SDK
+description: TCGdex Python SDK를 설치하고 사용하는 방법을 알아보세요
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://www.tcgdex.net">
+		<img src="https://www.tcgdex.net/assets/og.png" alt="TCGdex 메인 이미지" />
+	</a>
+</p>
+<p class="flex gap-2 justify-center">
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/v/tcgdex-sdk?style=flat-square" alt="PyPI 버전" />
+	</a>
+	<a href="http://pypi.org/project/tcgdex-sdk">
+		<img src="https://img.shields.io/pypi/dm/tcgdex-sdk?style=flat-square" alt="PyPI 다운로드" />
+	</a>
+		<a href="https://github.com/tcgdex/python-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/python-sdk?style=flat-square" alt="GitHub 스타" />
+	</a>
+	<a href="https://github.com/tcgdex/python-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/python-sdk/build.yml?style=flat-square" alt="빌드 상태" />
+	</a>
+	<a href="https://discord.gg/peACSRMZ7V">
+		<img src="https://img.shields.io/discord/857231041261076491?color=%235865F2&label=Discord&style=flat-square" alt="Discord 링크" />
+	</a>
+</p>
+
+비동기 및 동기 옵션 모두로 Pokémon Trading Card Game 데이터에 액세스할 수 있는 TCGdex API용 완전히 유형이 지정된 Python SDK입니다.
+
+```python
+from tcgdexsdk import TCGdex
+from tcgdexsdk.enums import Extension
+
+# Init the SDK
+tcgdex = TCGdex()
+
+# Fetch a card in one line
+card = await tcgdex.card.get("swsh3-136")
+# Or use the sync version
+card = tcgdex.card.getSync("swsh3-136")
+
+print(f"Found: {card.name} ({card.localId}/{card.set.cardCount.total})")
+```
+
+## 설치 및 기본 설정
+
+<Steps>
+
+1. pip를 사용하여 SDK 설치:
+	```bash
+	pip install tcgdex-sdk
+	```
+
+2. 가져오기 및 초기화:
+	```python
+	from tcgdexsdk import TCGdex, Language
+
+	tcgdex = TCGdex() # Initialize with default language (English)
+
+	# Initialize with language as string
+	tcgdex = TCGdex("en")
+
+	# Or using the Language enum
+	tcgdex = TCGdex(Language.EN)
+	```
+
+3. 요청 시작:
+	```python
+	# Async usage
+	card = await tcgdex.card.get("swsh3-136")
+
+	# Sync usage
+	card = tcgdex.card.getSync("swsh3-136")
+	```
+</Steps>
+
+## 주요 기능
+
+- **유형 안전성**: 모든 모델이 완전히 유형이 지정되어 IDE 통합 향상
+- **이중 API**: 비동기 및 동기 인터페이스 모두 제공
+- **유연한 쿼리**: 결과를 필터링하고 정렬하는 강력한 쿼리 빌더
+- **다국어 지원**: 여러 언어로 카드 데이터에 액세스
+- **포괄적인 모델**: 카드, 세트, 시리즈 등에 대한 상세한 데이터 모델
+- **이미지 액세스**: 카드 이미지 및 세트 기호에 직접 액세스
+
+## 엔드포인트
+
+SDK는 다양한 데이터 유형에 대해 특화된 엔드포인트를 제공합니다:
+
+```python
+sdk = TCGdex()
+
+# Base card endpoint
+sdk.card          # Full card information
+
+# Collection endpoints
+sdk.set            # Card sets (e.g., "Darkness Ablaze")
+sdk.serie          # Card series (e.g., "Sword & Shield")
+
+# Card data endpoints
+sdk.rarity        # Card rarities
+sdk.hp            # HP values
+sdk.illustrator   # Card illustrators
+
+# Game mechanics endpoints
+sdk.type          # Pokémon types
+sdk.energyType    # Energy types
+sdk.retreat       # Retreat costs
+sdk.stage         # Evolution stages
+
+# Card details endpoints
+sdk.variant        # Card variants (holo, reverse, etc.)
+sdk.suffix         # Card suffixes
+sdk.regulationMark # Regulation marks
+sdk.dexId          # Pokédex IDs
+```
+
+## 쿼리 예제
+
+SDK에는 결과를 필터링하고 정렬하는 강력한 쿼리 빌더가 포함되어 있습니다:
+
+```python
+from tcgdexsdk import TCGdex, Query
+
+sdk = TCGdex()
+
+# Find all cards with specific name
+furrets = await sdk.card.list(Query().equal("name", "Furret"))
+
+# Find cards with 'ban' in illustrator name (case-insensitive)
+ban_cards = await sdk.card.list(Query().contains("illustrator", "ban"))
+
+# Find high HP Pokémon, sorted by HP
+tanks = await sdk.card.list(
+    Query()
+        .greaterThan("hp", 200)
+        .sort("hp", "DESC")
+)
+
+# Find cards with no attacks but with abilities
+basics = await sdk.card.list(
+    Query()
+        .isNull("attacks")
+        .notNull("abilities")
+)
+
+# Pagination support
+page2 = await sdk.card.list(
+    Query().paginate(page=2, itemsPerPage=20)
+)
+```
+
+## 언어 지원
+
+SDK는 카드 데이터에 대해 여러 언어를 지원합니다:
+
+```python
+from tcgdexsdk import TCGdex, Language
+
+# Using string codes
+en_sdk = TCGdex("en")  # English
+fr_sdk = TCGdex("fr")  # French
+de_sdk = TCGdex("de")  # German
+
+# Using enum for type safety
+en_sdk = TCGdex(Language.EN) # default to english if not set
+
+# Change language on existing instance
+sdk = TCGdex()
+sdk.setLanguage(Language.FR)
+```
+
+[_전체 언어 코드 목록_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+## 이미지 작업
+
+카드, 세트, 시리즈에는 액세스할 수 있는 이미지가 포함되는 경우가 많습니다:
+
+```python
+from tcgdexsdk.enums import Quality, Extension
+
+# Get a card
+card = await sdk.card.get("swsh3-136")
+
+# Get image URL with quality and format
+image_url = card.get_image_url(quality="high", extension="png")
+# Or using enums
+image_url = card.get_image_url(Quality.HIGH, Extension.PNG)
+
+# Download image directly
+image_data = card.get_image(Quality.HIGH, Extension.PNG)
+
+# Sets and series also have image methods
+set_data = await sdk.set.get("swsh3")
+
+logo_url = set_data.get_logo_url(Extension.PNG)
+logo = set_data.get_logo(Extension.PNG)
+
+symbol_url = set_data.get_symbol_url(Extension.WEBP)
+symbol = set_data.get_symbol(Extension.WEBP)
+```
+
+## 리소스
+
+- [GitHub 리포지토리](https://github.com/tcgdex/python-sdk)
+- [PyPI 패키지](https://pypi.org/project/tcgdex-sdk/)
+- [API 문서](/ko/rest)
+- [Discord 커뮤니티](https://discord.gg/peACSRMZ7V)

@@ -1,0 +1,373 @@
+---
+title: Card オブジェクト
+description: API における Pokémon TCG カードオブジェクトの包括的なガイド
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+Card オブジェクトは、TCGdex API 全体で使用される中核的なデータ構造です。プロパティ、バリアント、関連メタデータをすべて備えた 1 枚の Pokémon トレーディングカードゲームのカードを表します。
+
+<Aside type="note">
+	「必須」列は、どのフィールドが必須であるかを示します。
+	- ✅ フィールドはレスポンスに常に含まれます。
+	- ❌ フィールドはレスポンスに値がない場合に省略されます。
+</Aside>
+
+## カードの種類
+
+すべてのカードは共通プロパティを共有し、カテゴリに固有の追加フィールドを持っています:
+
+- **[共通プロパティ](#common-properties)** - すべてのカードに共通するプロパティ
+- **[ポケモンカードのプロパティ](#pokémon-cards)** - HP、わざ、特性を持つバトル用クリーチャー
+- **[トレーナーズカードのプロパティ](#trainer-cards)** - さまざまな効果と種類を持つサポートカード
+- **[エネルギーカードのプロパティ](#energy-cards)** - ポケモンのわざを使うために必要なリソースカード
+
+<a id="common-properties"></a>
+
+## 共通プロパティ
+
+カテゴリに関係なくすべてのカードに共通するプロパティ:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | カードの一意の識別子（例: "swsh3-136"） |
+| `localId` | String | ✅ | セット内のカード番号 |
+| `name` | String | ✅ | カードの公式名 |
+| `image` | String | ❌ | カード画像の URL（[アセット](/ja/assets)を参照） |
+| `category` | String | ✅ | カードの種類: "Pokemon"、"Energy"、"Trainer" |
+| `illustrator` | String | ❌ | カードを描いたイラストレーター |
+| `rarity` | String | ✅ | カードのレアリティ（Common、Uncommon、Rare など） |
+| `set` | [SetBrief](/ja/reference/set-brief) | ✅ | セット情報（[セット API](/ja/rest/set)を参照） |
+| `variants` | [Object](#variants) | ✅ | 利用可能なカードバリアント |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | バリアントごとの詳細情報（任意。利用できない場合は省略） |
+| `boosters` | [Array](#boosters) | ❌ | このカードを含むブースターパック（すべてのブースターで利用可能な場合は null） |
+| `pricing` | [Object](#pricing) | ✅ | 市場価格情報（利用できない場合、プロバイダーは `null`） |
+| `updated` | String (ISO8601) | ✅ | カードデータが最後に更新された日時（[価格](#pricing)情報を除く） |
+| `legal` | [Object](#legal) | ✅ | カードのトーナメントでの合法性 |
+
+<a id="variants"></a>
+
+### バリアント
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | 標準の非箔バージョンが利用可能 |
+| `variants.reverse` | Boolean | ✅ | リバースホロフォイルバージョンが利用可能 |
+| `variants.holo` | Boolean | ✅ | ホロフォイルバージョンが利用可能 |
+| `variants.firstEdition` | Boolean | ✅ | 初版印刷が利用可能 |
+| `variants.wPromo` | Boolean | ✅ | プロモバリアントが利用可能 |
+
+<a id="variants-detailed"></a>
+
+### 詳細バリアント
+
+既知の各物理バリアントを詳細に記述する任意の `variants_detailed` 配列。詳細なバリアントデータがない場合は省略されます。
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | バリアントの種類（例: `normal`、`reverse`、`holo`） |
+| `variants_detailed[].subtype` | String | ❌ | バリアントのサブタイプ（例: `shadowless`、`unlimited`） |
+| `variants_detailed[].size` | String | ❌ | カードのサイズ（例: `standard`、`jumbo`） |
+| `variants_detailed[].stamp` | Array of String | ❌ | バリアントに押されたスタンプ（例: `1st-edition`、`w-promo`） |
+| `variants_detailed[].foil` | String | ❌ | ホロまたはリバースバリアントの箔パターン |
+| `variants_detailed[].thirdParty` | Object | ❌ | このバリアントのマーケットプレイス ID |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | Cardmarket 商品 ID |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | TCGPlayer 商品 ID |
+| `variants_detailed[].variantId` | String | ✅ | このバリアントの一意の識別子 |
+| `variants_detailed[].pricing` | Object | ❌ | マーケットプレイスデータが利用可能な場合にサーバーが追加するバリアントごとの価格 |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | このバリアントの Cardmarket 価格（または `null`） |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | このバリアントの TCGPlayer 価格（または `null`） |
+
+<a id="legal"></a>
+
+### 合法性
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | Standard フォーマットで合法 |
+| `legal.expanded` | Boolean | ✅ | Expanded フォーマットで合法 |
+
+<a id="boosters"></a>
+
+### ブースター
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | ブースターの一意の識別子 |
+| `boosters[].name` | String | ✅ | ローカライズされたブースター名 |
+| `boosters[].logo` | String | ❌ | ブースターパックのロゴ画像 |
+| `boosters[].artwork_front` | String | ❌ | 前面アートワーク画像 |
+| `boosters[].artwork_back` | String | ❌ | 背面アートワーク画像 |
+
+<a id="pricing"></a>
+
+## 価格
+
+すべてのカードレスポンスには `pricing` オブジェクトが含まれます。各プロバイダーのエントリは存在しますが、そのマーケットプレイスにカードのデータがない場合は `null` になることがあります:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | TCGPlayer マーケットプレイスデータ（または `null`） |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Cardmarket 価格データ（または `null`） |
+
+<a id="tcgplayer-pricing"></a>
+
+### TCGPlayer 価格
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | 価格が最後に取得されたタイムスタンプ |
+| `pricing.tcgplayer.unit` | String | ✅ | 価格の通貨コード（例: `"USD"`） |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | 標準の非箔カード |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | ホロフォイル仕上げのカード |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | リバースホロフォイルカード |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | 初版カード |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | 初版ホロフォイルカード |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | 無制限版カード |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | 無制限ホロフォイルカード |
+
+<a id="variant-infos"></a>
+
+#### バリアント情報
+TCGPlayer のデータはカードバリアントごとに整理されています。各バリアントには以下が含まれる場合があります:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | 最安の利用可能価格 |
+| `midPrice` | Number | ❌ | 市場価格の中央値 |
+| `highPrice` | Number | ❌ | 最高の利用可能価格 |
+| `marketPrice` | Number | ❌ | 現在の市場価格 |
+| `directLowPrice` | Number | ❌ | 直接販売者の最安価格 |
+
+<a id="cardmarket-pricing"></a>
+
+### Cardmarket 価格
+
+箔と非箔のバリアントに分かれた価格を持つヨーロッパ市場のデータ:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | 価格が最後に取得されたタイムスタンプ |
+| `pricing.cardmarket.unit` | String | ✅ | 価格の通貨コード（例: `"EUR"`） |
+| `pricing.cardmarket.avg` | Number | ❌ | 平均販売価格（非箔） |
+| `pricing.cardmarket.low` | Number | ❌ | 最安市場価格（非箔） |
+| `pricing.cardmarket.trend` | Number | ❌ | チャートからのトレンド価格（非箔） |
+| `pricing.cardmarket.avg1` | Number | ❌ | 平均価格（過去 24 時間） |
+| `pricing.cardmarket.avg7` | Number | ❌ | 平均価格（過去 7 日間） |
+| `pricing.cardmarket.avg30` | Number | ❌ | 平均価格（過去 30 日間） |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | 平均販売価格（箔） |
+| `pricing.cardmarket.low-holo` | Number | ❌ | 最安市場価格（箔） |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | チャートからのトレンド価格（箔） |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | 平均価格（過去 24 時間、箔） |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | 平均価格（過去 7 日間、箔） |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | 平均価格（過去 30 日間、箔） |
+
+<a id="pokémon-cards"></a>
+
+## ポケモンカード
+
+ポケモンカードの追加プロパティ（すべての[共通プロパティ](#common-properties)を含む）:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | これらのカードでは常に "Pokemon" |
+| `dexId` | Array of Number | ❌ | ポケモンの全国図鑑 ID |
+| `hp` | Number | ❌ | ポケモンの HP |
+| `types` | Array of String | ❌ | ポケモンのタイプ（炎、水、草など） |
+| `evolveFrom` | String | ❌ | 進化元のポケモン名 |
+| `description` | String | ❌ | フレーバーテキスト |
+| `level` | String | ❌ | ポケモンのレベル（LV.X カードの場合、レベルは X） |
+| `stage` | String | ❌ | 進化段階（Basic、Stage1、Stage2） |
+| `suffix` | String | ❌ | 追加のカード識別子 |
+| `item` | Object | ❌ | 持っているアイテムの情報 |
+| `item.name` | String | ✅ | アイテム名 |
+| `item.effect` | String | ✅ | アイテムの効果の説明 |
+| `abilities` | Array of Object | ❌ | 特性（`type`、`name`、`effect`） |
+| `attacks` | Array of Object | ❌ | わざ（`cost`、`name`、`effect`、`damage`） |
+| `weaknesses` | Array of Object | ❌ | 弱点（`type`、`value`） |
+| `resistances` | Array of Object | ❌ | 抵抗力（`type`、`value`） |
+| `retreat` | Number | ❌ | にげるコスト |
+| `regulationMark` | String | ❌ | レギュレーションマーク（ソード&シールド以降） |
+
+<a id="trainer-cards"></a>
+
+## トレーナーズカード
+
+トレーナーズカードの追加プロパティ（すべての[共通プロパティ](#common-properties)を含む）:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | これらのカードでは常に "Trainer" |
+| `effect` | String | ✅ | カードの効果テキスト |
+| `trainerType` | String | ✅ | トレーナーズカードの種類 |
+
+<a id="energy-cards"></a>
+
+## エネルギーカード
+
+エネルギーカードの追加プロパティ（すべての[共通プロパティ](#common-properties)を含む）:
+
+| プロパティ | 型 | 必須 | 説明 |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | これらのカードでは常に "Energy" |
+| `effect` | String | ✅ | カードの効果テキスト |
+| `energyType` | String | ✅ | エネルギーカードの種類 |
+
+### エネルギーの種類
+
+| 型 | 説明 |
+|---|---|
+| `Normal` | 標準の非特殊エネルギーカード |
+| `Special` | 特殊効果を持つエネルギーカード |
+
+## 例
+
+完全なポケモンカードのレスポンス:
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## 関連リソース
+
+<CardGrid>
+  <LinkCard title="REST API エンドポイント" href="/ja/rest/card" />
+</CardGrid>

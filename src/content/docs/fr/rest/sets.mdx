@@ -1,6 +1,6 @@
 ---
-title: Recherche des sets
-description: Comment obtenir une liste des sets du JCC Pokémon en utilisant l'API REST TCGdex
+title: Recherche d'ensembles
+description: Comment obtenir une liste d'ensembles Pokémon TCG à l'aide de l'API REST TCGdex
 sidebar:
   order: 5
 ---
@@ -11,65 +11,66 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 <Tabs syncKey="sdk">
 	<TabItem label="PHP">
 		```php
-		// récupération du set
+		// Fetch the cards !
 		$sets = $tcgdex->fetchSets();
 		```
-		_[Voir comment configurer le SDK PHP](/sdks/php)_
+		_[Voir comment configurer le SDK PHP](/fr/sdks/php)_
 
-		_Le SDK ne supporte actuellement pas [le filtrage](/rest/filtering-sorting-pagination)_
+		_Le SDK ne supporte actuellement pas [le filtrage](/fr/rest/filtering-sorting-pagination)_
 	</TabItem>
 
 	<TabItem label="Javascript">
 		```javascript
-		// récupération du set
+		// Fetch the cards !
 		const sets = await tcgdex.fetch('sets');
 		```
-		_[Voir comment configurer le SDK Javascript](/sdks/javascript)_
+		_[Voir comment configurer le SDK Javascript](/fr/sdks/javascript)_
 
-		_Le SDK ne supporte actuellement pas [le filtrage](/rest/filtering-sorting-pagination)_
+		_Le SDK ne supporte actuellement pas [le filtrage](/fr/rest/filtering-sorting-pagination)_
 	</TabItem>
 
 	<TabItem label="Typescript">
 		```typescript
-		// récupération du set
+		// Fetch the cards !
 		const sets = await tcgdex.fetch('sets');
 		```
-		_[Voir comment configurer le SDK Typescript](/sdks/typescript)_
+		_[Voir comment configurer le SDK TypeScript](/fr/sdks/typescript)_
 
-		_Le SDK ne supporte actuellement pas [le filtrage](/rest/filtering-sorting-pagination)_
+		_Le SDK ne supporte actuellement pas [le filtrage](/fr/rest/filtering-sorting-pagination)_
+
 	</TabItem>
 
 	<TabItem label="Java">
 		```java
-		// récupération du set
-		ArrayList<SetResume> sets = tcgdex.getchSets();
+		// Fetch the cards !
+		SetResume[] sets = tcgdex.fetchSets();
 		```
-		_[Voir comment configurer le SDK Java](/sdks/java)_
+		_[Voir comment configurer le SDK Java](/fr/sdks/java)_
 
-		_Le SDK ne supporte actuellement pas [le filtrage](/rest/filtering-sorting-pagination)_
+		_Le SDK ne supporte actuellement pas [le filtrage](/fr/rest/filtering-sorting-pagination)_
 	</TabItem>
 
 	<TabItem label="Kotlin">
 		```kotlin
-		// Retourne un object set avec toute les informations !
-		val sets = tcgdex.getchSets()
+		// returns you a Card Class with every informations filled!
+		val sets = tcgdex.fetchSets()
 		```
-		_[Voir comment configurer le SDK Kotlin](/sdks/kotlin)_
+		_[Voir comment configurer le SDK Kotlin](/fr/sdks/kotlin)_
 
-		_Le SDK ne supporte actuellement pas [le filtrage](/rest/filtering-sorting-pagination)_
+		_Le SDK ne supporte actuellement pas [le filtrage](/fr/rest/filtering-sorting-pagination)_
 	</TabItem>
 
 	<TabItem label="cURL">
 		```
-		https://api.tcgdex.net/v2/fr/sets
+		https://api.tcgdex.net/v2/en/sets
 		```
-		_[Voir comment préparer vos URLs](/rest)_
+		_[Voir comment préparer vos URLs](/fr/rest)_
 
-		_[Documentation sur le filtrage](/rest/filtering-sorting-pagination)_
+		_[Documentation sur le filtrage](/fr/rest/filtering-sorting-pagination)_
 	</TabItem>
 </Tabs>
 
-## Exemple de Réponse 200
+## Exemple de réponse
 
 ```json
 [

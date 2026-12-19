@@ -1,0 +1,139 @@
+---
+title: Een enkele kaart ophalen
+description: Een specifieke kaart van Pokémon TCG ophalen via de TCGdex API
+sidebar:
+  order: 2
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Aanvraag
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->get('swsh3-136');
+		```
+		_[Bekijk hoe u de PHP SDK instelt](/nl/sdks/php)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.get('swsh3-136');
+		```
+		_[Bekijk hoe u de Javascript SDK instelt](/nl/sdks/javascript)_
+
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.get('swsh3-136');
+		```
+		_[Bekijk hoe u de Typescript SDK instelt](/nl/sdks/typescript)_
+
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		Card card = tcgdex.fetchCard("swsh3-136");
+		```
+		_[Bekijk hoe u de Java SDK instelt](/nl/sdks/java)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCard("swsh3-136")
+		```
+		_[Bekijk hoe u de Kotlin SDK instelt](/nl/sdks/kotlin)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards/swsh3-136
+		```
+		_[Bekijk hoe u uw URL's voorbereidt](/nl/rest)_
+	</TabItem>
+</Tabs>
+
+## Antwoord
+
+### Antwoord 200
+
+De aanvraag retourneert [een Card-object](/nl/reference/card)
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Feelin' Fine",
+		"effect": "Draw 3 cards."
+		},
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Tail Smash",
+		"effect": "Flip a coin. If tails, this attack does nothing.",
+		"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	}
+}
+```
+
+### Antwoord 404
+
+De kaart is niet gevonden :( er wordt een RFC 9457 foutantwoord geretourneerd (niet vertaald)
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/cards/swsh3-136s",
+	"method": "GET"
+}
+```

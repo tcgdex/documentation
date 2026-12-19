@@ -1,0 +1,130 @@
+---
+title: การจัดการแอสเซต
+description: วิธีที่แอสเซตถูกจัดเก็บภายใน TCGdex API
+---
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+เมื่อคุณพยายามดึงรูปภาพจาก API คุณมักจะได้รับ URL ที่ลงท้ายโดยไม่มีนามสกุลไฟล์ ดังตัวอย่างด้านล่าง
+
+```url
+https://assets.tcgdex.net/en/swsh/swsh3/136
+```
+
+**นี่เป็นเรื่องปกติ**
+
+เราอนุญาตให้คุณกำหนดนามสกุลและคุณภาพ _(สำหรับการ์ด)_ ของรูปภาพที่คุณต้องการได้เอง
+
+<Tabs>
+	<TabItem label="การ์ด">
+		สำหรับ `cards` สามารถสร้าง URL ขึ้นมาใหม่ได้ดังนี้
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
+		```
+
+		โดยแทนที่ `{quality}` ด้วย `high` หรือ `low`
+
+		และแทนที่ `{extension}` ด้วย `png`, `webp` หรือ `jpg`
+
+		_[ดูรายละเอียดด้านล่าง](#extension)_
+	</TabItem>
+
+	<TabItem label="สัญลักษณ์/โลโก้">
+		สำหรับ `symbols` และ `logos` สามารถสร้าง URL ขึ้นมาใหม่ได้ดังนี้
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
+		```
+
+		โดยแทนที่ `{extension}` ด้วย `png`, `webp` หรือ `jpg`
+
+		_[ดูรายละเอียดด้านล่าง](#extension)_
+	</TabItem>
+</Tabs>
+
+-----------
+
+SDK บางตัวมีตัวช่วยสำหรับสร้าง URL เหล่านี้ได้อย่างง่ายดาย
+
+<Tabs>
+	<TabItem label="Kotlin">
+		บนออบเจ็กต์ `Card`
+
+		```kotlin
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		บนออบเจ็กต์ `Set`
+
+		```kotlin
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+
+	<TabItem label="Java">
+		บนออบเจ็กต์ `Card`
+
+		```java
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		บนออบเจ็กต์ `Set`
+
+		```java
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+</Tabs>
+
+
+
+<a id="extension"></a>
+
+## นามสกุลไฟล์
+
+ทุกแอสเซตมีให้ใช้งานในสามนามสกุลไฟล์:
+- `png`: การ์ดที่มีพื้นหลังโปร่งใส
+- `jpg`: การ์ดที่มีพื้นหลังสีดำ **(ไม่แนะนำ)**
+- `webp`: รูปแบบสมัยใหม่ที่กะทัดรัดกว่า png/jpg และมีพื้นหลังโปร่งใส **(แนะนำ)**
+
+<Aside type="tip">
+
+เมื่อแสดงรูปภาพของคุณบนเว็บ ขอแนะนำอย่างยิ่งให้แสดงรูปภาพ `webp`
+
+สำหรับรูปแบบอื่น ควรใช้ `png` เนื่องจากจะไม่สูญเสียพื้นหลังโปร่งใส
+
+</Aside>
+
+## คุณภาพ
+
+รูปภาพการ์ดทุกใบมีให้เลือกสองระดับคุณภาพ:
+- `high`: รับรูปภาพในรูปแบบ 600x825
+- `low`: รับรูปภาพในรูปแบบ 245x337
+
+<Aside type="tip">
+
+เมื่อคุณต้องการแสดงรูปภาพจำนวนมากที่มีขนาดไม่ใหญ่ ให้ใช้ `low`
+
+เมื่อรูปภาพเป็นจุดสนใจหลัก ให้ใช้ `high`
+
+</Aside>

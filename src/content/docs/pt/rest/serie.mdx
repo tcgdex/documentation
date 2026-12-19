@@ -1,0 +1,102 @@
+---
+title: Obter uma única série
+description: Obter uma série do Pokémon TCG usando a API TCGdex
+sidebar:
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Pedido
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$serie = $tcgdex->fetchSerie('swsh');
+		```
+		_[Veja como configurar o SDK PHP](/pt/sdks/php)_
+	</TabItem>
+	<TabItem label="Javascript">
+		```javascript
+		const serie = await tcgdex.fetch('series', 'swsh');
+		```
+		_[Veja como configurar o SDK Javascript](/pt/sdks/javascript)_
+
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const serie = await tcgdex.fetch('series', 'swsh');
+		```
+		_[Veja como configurar o SDK Typescript](/pt/sdks/typescript)_
+
+	</TabItem>
+	<TabItem label="Java">
+		```java
+		Serie serie = tcgdex.fetchSerie("swsh");
+		```
+		_[Veja como configurar o SDK Java](/pt/sdks/java)_
+
+	</TabItem>
+	<TabItem label="Kotlin">
+		```kotlin
+		val serie = tcgdex.fetchSerie("swsh")
+		```
+		_[Veja como configurar o SDK Kotlin](/pt/sdks/kotlin)_
+	</TabItem>
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series/swsh
+		```
+		_[Veja como preparar os seus URLs](/pt/rest)_
+
+	</TabItem>
+</Tabs>
+
+## Resposta
+
+### Resposta 200
+
+O pedido devolve [um objeto Série](/pt/reference/serie)
+
+```json
+{
+	"id": "swsh",
+	"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+	"name": "Sword & Shield",
+	"sets": [
+		{
+			"cardCount": {
+				"official": 107,
+				"total": 166
+			},
+			"id": "swshp",
+			"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+			"name": "SWSH Black Star Promos",
+			"symbol": "https://assets.tcgdex.net/univ/swsh/swshp/symbol"
+		},
+		// ...
+		{
+			"cardCount": {
+				"official": 159,
+				"total": 230
+			},
+			"id": "swsh12.5",
+			"logo": "https://assets.tcgdex.net/en/swsh/swsh12.5/logo",
+			"name": "Crown Zenith"
+		}
+	]
+}
+```
+
+### Resposta 404
+
+A série não foi encontrada :( será devolvida uma resposta de erro RFC 9457 (não traduzida)
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/series/swsh-invalid",
+	"method": "GET"
+}
+```

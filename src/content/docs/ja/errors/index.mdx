@@ -1,0 +1,33 @@
+---
+title: エラーの報告
+description: TCGdex API はエラーの書式設定に RFC 9457 に従います
+---
+
+TCGdex API は、実行中の操作に応じてさまざまな種類のエラーを返すことがあります。エラーは RFC 9457 の問題詳細 JSON 構造を使用して報告されます。
+
+RFC 9457 は、HTTP API の応答でエラーの詳細を表現するための標準化された形式であり、クライアントがエラーを理解して処理しやすくなります。
+
+## 機能
+- **Content-Type:** エラーの詳細は、`Content-Type` が `application/json; charset=utf-8` である JSON ボディで伝えられます。
+- **Standard Attributes:** ドキュメントには、問題を説明するための標準化された属性がいくつか含まれています。
+  - **`type`**: 問題の種類を識別する URL です。また、エラーに関するドキュメントへのリンクでもあります。
+  - **`title`**: 問題の種類を短く人間が読める形でまとめたものです。
+  - **`status`**: HTTP ステータスコードです。
+  - **`detail`**: この問題の発生に固有の、人間が読める説明です。
+  {/* - **`instance`**: An indication on which instance of the server the error occured NOT USED currently */}
+
+## 例
+RFC 9457 を使用した JSON 応答の例は次のとおりです。
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/i-do-not-exists",
+	"method": "GET"
+}
+```
+
+RFC の詳細については、[RFC 9457 の完全なドキュメント](https://www.rfc-editor.org/rfc/9457)をご覧ください。
+
+以下では、TCGdex API 固有のエラーも確認できます。

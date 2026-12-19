@@ -1,0 +1,302 @@
+---
+title: De PHP SDK
+description: Leer hoe u de TCGdex PHP SDK installeert en gebruikt
+---
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/github/v/release/tcgdex/php-sdk?include_prereleases&style=flat-square" alt="Packagist-versie"/>
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/php-sdk?style=flat-square" alt="GitHub-sterren" />
+	</a>
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/packagist/dt/tcgdex/sdk?style=flat-square" alt="Packagist-downloads" />
+	</a>
+	<a href="https://app.codecov.io/gh/tcgdex/php-sdk/">
+		<img src="https://img.shields.io/codecov/c/github/tcgdex/php-sdk?style=flat-square&token=MCENGBDCXN" alt="Dekking" />
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/actions/workflows/build-test.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/php-sdk/build-test.yml?style=flat-square" alt="De geautomatiseerde builds van de TCGdex PHP SDK." />
+	</a>
+</p>
+
+Een volledig getypeerde PHP SDK voor toegang tot Pokémon Trading Card Game-gegevens via de TCGdex API.
+
+```php
+// Quick example
+use TCGdex\TCGdex;
+
+// Initialize the SDK
+$tcgdex = new TCGdex("en");
+
+// Fetch a card by ID
+$card = $tcgdex->card->get('swsh3-136');
+
+echo "Found: {$card->name} ({$card->localId}/{$card->set->cardCount->total})";
+```
+
+## Installatie
+
+<Steps>
+1. Installeer de SDK met Composer
+	```bash
+	composer require tcgdex/sdk
+	```
+
+2. De SDK vereist PSR-16- (SimpleCache), PSR-17- (HTTP Factories) en PSR-18- (HTTP Client) implementaties. Als u deze niet hebt geïnstalleerd, kunt u ze toevoegen met:
+
+	<Tabs syncKey='framework'>
+		<TabItem label='Basis-PHP'>
+			```bash
+			composer require symfony/cache nyholm/psr7 kriswallsmith/buzz
+			```
+		</TabItem>
+		<TabItem label='Symfony'>
+			```bash
+			composer require nyholm/psr7
+			```
+
+			<Aside>
+				Symfony bevat al PSR-16- en PSR-18-implementaties:
+				- PSR-16: `symfony/cache`
+				- PSR-18: `symfony/http-client`
+			</Aside>
+		</TabItem>
+	</Tabs>
+
+</Steps>
+
+## Basisgebruik
+
+<Tabs syncKey='framework'>
+	<TabItem label='Basis-PHP'>
+		```php
+		// Import the package
+		use TCGdex\TCGdex;
+
+		// Initialize the SDK with the language (defaults to "en" if not specified)
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+
+		// Access card data
+		echo $card->name;           // "Furret"
+		echo $card->illustrator;    // "tetsuya koizumi"
+		echo $card->set->name;      // "Darkness Ablaze"
+
+		// Get card types, attacks, etc.
+		$types = $card->types;      // ["Colorless"]
+		$attacks = $card->attacks;  // Array of Attack objects
+		```
+		<Aside type="caution">
+			Als u problemen ondervindt en de SDK niet goed werkt, betekent dit meestal dat de PSR-implementaties ontbreken of niet correct zijn geconfigureerd. Veelvoorkomende problemen zijn:
+
+			- Ontbrekende PSR-16-cache-implementatie
+			- Incompatibele PSR-17 HTTP-factories
+			- PSR-18 HTTP-client niet correct geïnitialiseerd
+
+			Om deze problemen op te lossen, controleert u uw Composer-afhankelijkheden en zorgt u ervoor dat alle vereiste pakketten zijn geïnstalleerd. Voor geavanceerde configuratieopties ziet u de sectie [Aangepaste HTTP-/cacheconfiguratie](#custom-httpcache-configuration) hieronder.
+		</Aside>
+	</TabItem>
+	<TabItem label='Symfony'>
+		```php
+		use TCGdex\TCGdex;
+		use Symfony\Component\HttpClient\Psr18Client;
+		use Nyholm\Psr7\Factory\Psr17Factory;
+
+		// Create PSR-17 factories
+		$psr17Factory = new Psr17Factory();
+
+		// Set up the factories and client
+		TCGdex::$requestFactory = $psr17Factory;
+		TCGdex::$responseFactory = $psr17Factory;
+		TCGdex::$client = new Psr18Client();
+
+		// Initialize the SDK with the language
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+		```
+	</TabItem>
+</Tabs>
+
+## Functies
+
+- **Typeveiligheid**: Alle gegevens worden weergegeven door sterk getypeerde modellen
+- **Meerdere endpoints**: Toegang tot kaarten, sets, series en verschillende kaartattributen
+- **Filteren en sorteren**: Vraag de API op met filters, sortering en paginering
+- **Ondersteuning voor meerdere talen**: Gegevens in verschillende talen ophalen
+- **Volledige API-dekking**: Volledige dekking van alle TCGdex API-endpoints
+
+## Endpoints
+
+De SDK biedt gespecialiseerde endpoints voor verschillende gegevenstypen:
+
+```php
+$tcgdex = new TCGdex();
+
+// Main endpoints for core data
+$tcgdex->card          // Card information
+$tcgdex->set           // Card sets (e.g., "Darkness Ablaze")
+$tcgdex->serie         // Card series (e.g., "Sword & Shield")
+
+// Card attribute endpoints
+$tcgdex->rarity        // Card rarities
+$tcgdex->hp            // HP values
+$tcgdex->illustrator   // Card illustrators
+$tcgdex->category      // Card categories
+
+// Game mechanics endpoints
+$tcgdex->type          // Pokémon types
+$tcgdex->energyType    // Energy types
+$tcgdex->retreat       // Retreat costs
+$tcgdex->stage         // Evolution stages
+
+// Card details endpoints
+$tcgdex->variant        // Card variants (holo, reverse, etc.)
+$tcgdex->suffix         // Card suffixes
+$tcgdex->regulationMark // Regulation marks
+$tcgdex->dexId          // Pokédex IDs
+$tcgdex->trainerType    // Trainer card types
+```
+
+## Gegevens ophalen
+
+### Eén resource ophalen
+
+```php
+// Get a card by its ID
+$card = $tcgdex->card->get('swsh3-136');
+
+// Get a set by its ID
+$set = $tcgdex->set->get('swsh3');
+
+// Get a card by its set code and local ID
+$card = $tcgdex->set->getCard('swsh3', '136');
+
+// Get a series by its ID
+$serie = $tcgdex->serie->get('swsh');
+```
+
+### Resources weergeven
+
+```php
+// Get all cards
+$cards = $tcgdex->card->list();
+
+// Get all sets
+$sets = $tcgdex->set->list();
+
+// Get all series
+$series = $tcgdex->serie->list();
+
+// Get all Pokémon types
+$types = $tcgdex->type->list();
+```
+
+## Filteren met de query builder
+
+U kunt resultaten filteren met de `Query`-builder:
+
+```php
+use TCGdex\Query;
+
+// Create a new query
+$query = Query::create()
+    ->equal('type', 'Colorless')  // Filter by exact match
+    ->contains('name', 'Pikachu') // Filter by partial match
+    ->sort('hp', 'DESC')          // Sort by HP descending
+    ->paginate(1, 20);            // Get page 1 with 20 items per page
+
+// Use the query to get filtered results
+$filteredCards = $tcgdex->card->list($query);
+```
+
+Beschikbare querymethoden:
+
+```php
+// Basic filters
+$query->equal('field', 'value');      // Field equals value
+$query->contains('field', 'value');   // Field contains value
+
+// Sorting
+$query->sort('field', 'ASC');         // Sort ascending
+$query->sort('field', 'DESC');        // Sort descending
+
+// Pagination
+$query->paginate(2, 10);              // Page 2, 10 items per page
+```
+
+## Navigeren door modellen
+
+Resources verwijzen vaak naar andere resources. U kunt ertussen navigeren:
+
+```php
+// Get a card and navigate to its set
+$card = $tcgdex->card->get('swsh3-136');
+$setResume = $card->set;              // Get SetResume from card
+$fullSet = $setResume->toSet();       // Get full Set from SetResume
+
+// Get a series and navigate to its sets
+$serie = $tcgdex->serie->get('swsh');
+foreach ($serie->sets as $setResume) {
+    $fullSet = $setResume->toSet();
+    // Now you have access to all set data including cards
+    $cards = $fullSet->cards;
+}
+```
+
+## Taalondersteuning
+
+De SDK ondersteunt meerdere talen voor kaartgegevens:
+
+```php
+// English (default)
+$enTcgdex = new TCGdex();
+$enTcgdex = new TCGdex("en");
+
+// French
+$frTcgdex = new TCGdex("fr");
+
+// German
+$deTcgdex = new TCGdex("de");
+```
+
+[_volledige lijst van alle ondersteunde taalcodes hier beschikbaar_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+<a id="custom-httpcache-configuration"></a>
+## Aangepaste HTTP-/cacheconfiguratie
+
+De SDK gebruikt PSR-16-, PSR-17- en PSR-18-implementaties voor caching en HTTP-verzoeken. U kunt aangepaste implementaties bieden:
+
+```php
+// Set custom implementations
+use Psr\SimpleCache\CacheInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Client\ClientInterface;
+
+// Set custom cache
+TCGdex::$cache = /* PSR16 CacheInterface */;
+
+// Set custom HTTP factories
+TCGdex::$requestFactory = /* PSR17 RequestFactoryInterface */;
+TCGdex::$responseFactory = /* PSR17 ResponseFactoryInterface */;
+
+// Set custom HTTP client
+TCGdex::$client = /* PSR18 ClientInterface */;
+
+// Set cache TTL (in milliseconds)
+TCGdex::$ttl = 3600 * 1000; // 1 hour
+```
+
+## Bronnen
+
+- [De JSON REST API-documentatie](/nl/rest) - API-referentie met PHP SDK-voorbeelden
+- [Packagist](https://packagist.org/packages/tcgdex/sdk)
+- [Broncode op GitHub](https://github.com/tcgdex/php-sdk)
+- [Discord-gemeenschap](https://discord.gg/peACSRMZ7V)

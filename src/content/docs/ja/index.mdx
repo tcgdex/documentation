@@ -1,0 +1,96 @@
+---
+title: 多言語対応のPokémon TCG API
+description: TCGdexはPokémon TCG向けの多言語APIで、カードやセットなどの詳細なデータを備え、REST/GraphQL APIや複数のSDKで簡単にアクセスできます。
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "多言語対応のPokémon TCG API - TCGdex API"
+hero:
+  tagline: カードに関するあらゆる情報を無料でオープンソースで公開！
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: オオタチとそのJSON表現を組み合わせたポケモンカードゲームのカード
+  actions:
+    - text: SDKで試す
+      link: /ja/sdks
+      icon: right-arrow
+      variant: primary
+    - text: エンドポイントを確認
+      link: /ja/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## 利用可能なもの
+
+<CardGrid stagger>
+	<Card title="18言語をサポート" icon="heart">
+		APIは**18**の言語コードを受け付けており、充実度は言語によって異なります！
+
+		**カードデータがある言語** :
+			- 英語、フランス語、スペイン語、ラテンアメリカスペイン語（`es-mx`）
+			- イタリア語、ポルトガル語、ブラジルポルトガル語、ドイツ語
+			- 日本語、韓国語、中国語（繁体字）、中国語（簡体字）、インドネシア語、タイ語
+
+		**近日公開** :
+			- ポルトガル語（ポルトガル）、オランダ語、ポーランド語、ロシア語
+
+		*注：言語ごとに充実度は異なります。[プロジェクトの状況はこちら](/ja/status)*
+	</Card>
+	<Card title="JSON REST API" icon="add-document">
+		あらゆるカード情報を取得できる[高機能なJSON REST API](/ja/rest)
+
+		- [カード](/ja/rest/cards)のエンドポイント
+		- [セット](/ja/rest/sets)のエンドポイント
+		- [シリーズ](/ja/rest/series)のエンドポイント
+		- [カード](/ja/rest/other-fields)フィールドのエンドポイント
+
+		一覧取得ではフィルタリングとページネーションもサポートしています
+
+		すぐに始められるよう、複数のSDKを用意しています :
+		- [Java](/ja/sdks/java)/[Kotlin](/ja/sdks/kotlin)
+		- [PHP](/ja/sdks/php)
+		- [JavaScript](/ja/sdks/javascript)/[TypeScript](/ja/sdks/typescript)
+		- [Python](/ja/sdks/python)
+		- [Rust](/ja/sdks/rust)
+	</Card>
+	<Card title="GraphQL API" icon="setting">
+	[GraphQL API](/ja/graphql)では独自のリクエストを作成できます
+		- `Card`と`Cards`でカードを取得
+		- `Set`と`Sets`でセットを取得
+		- `Serie`と`Series`でシリーズを取得
+
+		クエリはフィルタリングとページネーションに対応しています
+	</Card>
+	<Card title="TCG Pocket連携" icon="rocket">
+		TCG Pocketとシームレスに連携するポケモンカードデータにアクセスできます。
+
+		- カードの詳細情報とステータス
+		- 高品質なカード画像
+		- セットとシリーズの詳細
+		- TCG Pocketの全9言語に対応
+		- どのカードがどのブースターに入っているか確認
+
+		詳しくは[TCG Pocket連携](/ja/tcg-pocket)をご覧ください。
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## コミュニティを手伝いたい？参加しよう！
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Discordに参加" description="Discordはコミュニティメンバー間の主な連絡手段です" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="リポジトリにスターを付ける！" description="GitHubでスターを付けて、リポジトリを月へ送りましょう" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="貢献する" description="貢献することで、あなたや他のコミュニティメンバーの助けになります" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="プロジェクトをスポンサーする" description="APIの運用にはコストがかかりますが、投資に見合うリターンも得られます :D" />
+</CardGrid>

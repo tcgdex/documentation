@@ -1,0 +1,130 @@
+---
+title: Gestione degli asset
+description: Come vengono archiviati gli asset all'interno dell'API TCGdex
+---
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+Quando provi a ottenere un'immagine dall'API, nella maggior parte dei casi ricevi un URL che termina senza alcuna estensione, come mostrato di seguito.
+
+```url
+https://assets.tcgdex.net/en/swsh/swsh3/136
+```
+
+**È normale.**
+
+Ti permettiamo di personalizzare l'estensione e la qualità _(per le carte)_ dell'immagine che desideri.
+
+<Tabs>
+	<TabItem label="Carte">
+		Per le `cards`, l'URL può essere ricostruito in questo modo
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
+		```
+
+		dove `{quality}` viene sostituito da `high` o `low`
+
+		e `{extension}` viene sostituito da `png`, `webp` o `jpg`
+
+		_[vedi i dettagli di seguito](#extension)_
+	</TabItem>
+
+	<TabItem label="Simboli/Loghi">
+		per `symbols` e `logos`, l'URL può essere ricostruito in questo modo
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
+		```
+
+		dove `{extension}` viene sostituito da `png`, `webp` o `jpg`
+
+		_[vedi i dettagli di seguito](#extension)_
+	</TabItem>
+</Tabs>
+
+-----------
+
+Alcuni SDK dispongono di helper per ricostruirli facilmente
+
+<Tabs>
+	<TabItem label="Kotlin">
+		su un oggetto `Card`
+
+		```kotlin
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		su un oggetto `Set`
+
+		```kotlin
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+
+	<TabItem label="Java">
+		su un oggetto `Card`
+
+		```java
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		su un oggetto `Set`
+
+		```java
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+</Tabs>
+
+
+
+<a id="extension"></a>
+
+## Estensione
+
+Ogni asset è disponibile con tre estensioni:
+- `png`: carta con sfondo trasparente
+- `jpg`: carta con sfondo nero **(non consigliato)**
+- `webp`: formato moderno più compatto di png/jpg con sfondo trasparente **(consigliato)**
+
+<Aside type="tip">
+
+Quando mostri la tua immagine sul web, è altamente consigliato visualizzare un'immagine `webp`
+
+per gli altri formati, dovrebbe essere usato `png`, poiché non perde lo sfondo trasparente
+
+</Aside>
+
+## Qualità
+
+Ogni immagine delle carte è disponibile con due livelli di qualità:
+- `high`: ottenere l'immagine in formato 600x825
+- `low`: ottenere l'immagine in formato 245x337
+
+<Aside type="tip">
+
+Quando vuoi mostrare molte immagini che non sono grandi, usa `low`
+
+Quando l'immagine è l'elemento principale, usa `high`
+
+</Aside>

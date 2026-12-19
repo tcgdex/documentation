@@ -1,128 +1,130 @@
 ---
 title: Asset-Verwaltung
-description: Wie Assets in der TCGdex API gespeichert werden
+description: Wie Assets in der TCGdex-API gespeichert werden
 ---
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
 
-Wenn du versuchst, ein Bild von der API zu erhalten, bekommst du meistens eine URL ohne eine Dateierweiterung, wie unten gezeigt.
+Wenn Sie versuchen, ein Bild von der API abzurufen, erhalten Sie meist eine URL, die ohne eine Dateiendung endet, wie unten gezeigt.
 
 ```url
-https://assets.tcgdex.net/de/swsh/swsh3/136
+https://assets.tcgdex.net/en/swsh/swsh3/136
 ```
 
 **Das ist normal.**
 
-Wir erlauben dir, die Erweiterung und die Qualität _(für Karten)_ des gewünschten Bildes anzupassen.
+Wir ermöglichen Ihnen, die Dateiendung und die Qualität _(für Karten)_ des gewünschten Bildes anzupassen.
 
 <Tabs>
 	<TabItem label="Karten">
-		Für `cards` kann die URL wie folgt rekonstruiert werden:
+		Für `cards` kann die URL wie folgt rekonstruiert werden
 
 		```bash
-		https://assets.tcgdex.net/de/swsh/swsh3/136/{quality}.{extension}
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
 		```
 
-		mit `{quality}`, das durch `high` oder `low` ersetzt wird,
+		wobei `{quality}` durch `high` oder `low` ersetzt wird
 
-		und `{extension}`, das durch `png`, `webp` oder `jpg` ersetzt wird.
+		und `{extension}` durch `png`, `webp` oder `jpg` ersetzt wird
 
-		_[Details siehe unten](#extension)_
+		_[Details finden Sie unten](#extension)_
 	</TabItem>
 
 	<TabItem label="Symbole/Logos">
-		Für `symbols` und `logos` kann die URL wie folgt rekonstruiert werden:
+		Für `symbols` und `logos` kann die URL wie folgt rekonstruiert werden
 
 		```bash
-		https://assets.tcgdex.net/de/swsh/swsh3/symbol.{extension}
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
 		```
 
-		mit `{extension}`, das durch `png`, `webp` oder `jpg` ersetzt wird.
+		wobei `{extension}` durch `png`, `webp` oder `jpg` ersetzt wird
 
-		_[Details siehe unten](#extension)_
+		_[Details finden Sie unten](#extension)_
 	</TabItem>
 </Tabs>
 
 -----------
 
-Einige SDKs haben Helferfunktionen, um diese leicht zu rekonstruieren.
+Einige SDKs enthalten Helfer, mit denen Sie diese einfach rekonstruieren können
 
 <Tabs>
 	<TabItem label="Kotlin">
-		Auf einem `Card`-Objekt:
+		Bei einem `Card`-Objekt
 
 		```kotlin
-			// die endgültige URL abrufen
-			val url = card.getImageUrl("high", "webp")
-			// das Bild kann auch direkt abgerufen werden
-			val image = card.getImage("high", "webp")
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
-		Auf einem `Set`-Objekt:
+		Bei einem `Set`-Objekt
 
 		```kotlin
-			// die endgültige URL abrufen
-			val symbolURL = set.getSymbolUrl("webp")
-			// das Symbolbild direkt abrufen
-			val symbol = set.getSymbol("webp")
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
 
-			// die endgültige URL abrufen
-			val logoURL = set.getLogoUrl("webp")
-			// das Logobild direkt abrufen
-			val logo = set.getLogo("webp")
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 
 	<TabItem label="Java">
-		Auf einem `Card`-Objekt:
+		Bei einem `Card`-Objekt
 
 		```java
-			// die endgültige URL abrufen
-			String url = card.getImageUrl("high", "webp")
-			// das Bild kann auch direkt abgerufen werden
-			BufferedImage image = card.getImage("high", "webp")
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
 		```
-		Auf einem `Set`-Objekt:
+		Bei einem `Set`-Objekt
 
 		```java
-			// die endgültige URL abrufen
-			String symbolURL = set.getSymbolUrl("webp")
-			// das Symbolbild direkt abrufen
-			BufferedImage symbol = set.getSymbol("webp")
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
 
-			// die endgültige URL abrufen
-			String logoURL = set.getLogoUrl("webp")
-			// das Logobild direkt abrufen
-			BufferedImage logo = set.getLogo("webp")
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
 		```
 	</TabItem>
 </Tabs>
 
 
 
+<a id="extension"></a>
+
 ## Erweiterung
 
-Alle Assets sind mit drei Erweiterungen verfügbar:
+Jedes Asset ist in drei Erweiterungen verfügbar:
 - `png`: Karte mit transparentem Hintergrund
 - `jpg`: Karte mit schwarzem Hintergrund **(nicht empfohlen)**
-- `webp`: Modernes Format, das kompakter ist als png/jpg mit transparentem Hintergrund **(empfohlen)**
+- `webp`: Modernes Format, das kompakter ist als png/jpg, mit transparentem Hintergrund **(empfohlen)**
 
 <Aside type="tip">
 
-Es wird dringend empfohlen, beim Anzeigen von Bildern im Web das `webp`-Format zu verwenden.
+Beim Anzeigen Ihres Bildes im Web wird dringend empfohlen, ein `webp`-Bild anzuzeigen
 
-Für andere Formate sollte `png` verwendet werden, da der transparente Hintergrund erhalten bleibt.
+für andere Formate sollte `png` verwendet werden, da dabei der transparente Hintergrund erhalten bleibt
 
 </Aside>
 
 ## Qualität
 
-Alle Assets sind in zwei Qualitäten verfügbar:
+Jedes Kartenbild ist in zwei Qualitätsstufen verfügbar:
 - `high`: Bild im Format 600x825
 - `low`: Bild im Format 245x337
 
 <Aside type="tip">
 
-Wenn du viele kleine Bilder anzeigen möchtest, verwende `low`.
+Wenn Sie viele Bilder anzeigen möchten, die nicht groß sind, verwenden Sie `low`
 
-Wenn das Bild im Mittelpunkt steht, verwende `high`.
+Wenn das Bild der Mittelpunkt ist, verwenden Sie `high`
 
 </Aside>

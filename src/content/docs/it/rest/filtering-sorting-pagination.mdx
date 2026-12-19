@@ -1,0 +1,237 @@
+---
+title: Filtraggio, ordinamento e paginazione
+description: Come filtrare, ordinare e paginare sull'API REST
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+La maggior parte degli endpoint che restituiscono array può includere nella query informazioni di filtraggio, ordinamento e paginazione per aiutarti a lavorare con essi
+
+## Filtraggio
+
+Puoi aggiungere un filtro alla richiesta che stai effettuando: verrà controllato se il campo che stai verificando contiene la stringa o il numero definiti
+
+Si costruisce così: `object.key=value`, ad es.: `name=pikachu`
+
+### Esempio
+
+Richiesta:
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+Risposta:
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### Prefissi
+
+Per consentire un uso più flessibile dell'API, puoi aggiungere diversi prefissi ai filtri per cambiarne il funzionamento.
+
+*In breve: la tabella seguente riassume come funziona*
+
+| Nome | Prefisso | Esempio | Risultato atteso |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| Filtro di uguaglianza lasca | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | Elementi che contengono il valore |
+| Filtro di disuguaglianza lasca | `not:`, `notlike:` | `name=not:fu` | elementi che non contengono il valore |
+| Filtro di uguaglianza esatta | `eq:` | `name=eq:Furret` | elementi con il valore esatto |
+| Filtro di differenza esatta | `neq:` | `name=neq:Furret` | Elementi senza il valore esatto |
+| Maggiore o uguale | `gte:` | `hp=gte:50` | Elementi con valore maggiore o uguale |
+| Minore o uguale | `lte:` | `hp=lte:50` | Elementi con valore minore o uguale |
+| Maggiore di | `gt:` | `hp=gt:50` | Elementi con valore maggiore |
+| Minore di | `lt:` | `hp=lt:50` | Elementi con valore minore |
+| È nullo | `null:` | `effect=null:` | Elementi senza valore |
+| Non è nullo | `notnull:` | `effect=notnull:` | Elementi con un valore |
+
+<detail>
+
+### Filtro di uguaglianza lasca ` `, `like:`
+
+È il filtro predefinito quando si effettua una richiesta: esegue una ricerca lasca nel campo specificato, ovvero verifica se l'input fa parte dell'elemento cercato. Inoltre non distingue tra maiuscole e minuscole.
+
+es.: `name=abo` o `name=like:abo`; il `name` contiene `abo` da qualche parte (può corrispondere a `Abomasnow` o `Pumpkaboo`)
+
+Se aggiungi un asterisco all'inizio e/o alla fine, ad esempio `name=*chu`, verrà controllato l'inizio/la fine del testo: `*chu` corrisponde a `Pikachu` ma non a `Pikachu on the Ball`, allo stesso modo `fu*` corrisponde a `Furret` ma non a `Stufful`
+
+### Filtro di disuguaglianza lasca `not:`, `notlike:`
+
+Puoi invertire il filtro precedente cambiando il prefisso in `not:` o `notlike:`: troverà gli elementi che non corrispondono nello stesso modo di cui sopra.
+
+### Filtro di uguaglianza esatta `eq:`
+
+Aggiungendo un secondo uguale `=` alla richiesta si cercherà il valore esatto invece della corrispondenza lasca predefinita
+
+`?name=eq:abo`
+
+<Aside type="caution" title="Avviso">
+	con questo metodo non corrisponderai alle carte `Charizard` usando `charizard`!
+</Aside>
+
+
+### Filtro di disuguaglianza esatta `neq:`
+
+esegue un controllo di uguaglianza esatta e rimuove quelli che corrispondono.
+
+es.: `name=neq:abo`; il `name` **NON DEVE** essere uguale a `abo`
+
+### Maggiore o uguale `gte:`
+
+*solo per numeri*
+
+Consente di ottenere valori maggiori o uguali all'input
+
+es.: `hp=gte:10`
+
+### Minore o uguale `lte:`
+
+*solo per numeri*
+
+Consente di ottenere valori minori o uguali all'input
+
+`hp=lte:10`
+
+### Maggiore di `gt:`
+
+*solo per numeri*
+
+Consente di ottenere valori maggiori o uguali all'input
+
+es.: `hp=gt:10`
+
+### Minore di `lt:`
+
+*solo per numeri*
+
+Consente di ottenere valori minori o uguali all'input
+
+`hp=lt:10`
+
+### è nullo `null:`
+
+es.: `effect=null:` la carta non ha alcun effetto
+
+*assicurati che il `:` sia presente!*
+
+### non è nullo `notnull:`
+
+es.: `effect=notnull:` la carta ha un effetto
+
+*assicurati che il `:` sia presente!*
+
+</detail>
+
+### Valori multipli `|`
+
+per alcuni campi puoi aggiungere più valori da confrontare.
+
+es.: `name=eq:Furret|Pikachu` corrisponderà sia a `Pikachu` sia a `Furret`
+
+
+
+## Ordinamento
+
+L'ordinamento viene eseguito per impostazione predefinita nell'API in base all'array restituito: `releaseDate > localId > id`
+
+Puoi sovrascrivere l'algoritmo di ordinamento predefinito aggiungendo parametri alla tua richiesta:
+
+| parametro di query | valore predefinito | valori possibili | descrizione |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | chiave dell'oggetto | cambia il campo utilizzato per ordinare (**DEVE** essere il nome di uno dei campi dell'oggetto) |
+| `sort:order` | ASC | `ASC`, `DESC` | cambia l'ordinamento applicato al campo |
+
+### Esempio
+
+Richiesta:
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+Risposta:
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## Paginazione
+
+La paginazione non viene eseguita automaticamente per velocizzare le richieste sul tuo lato.
+
+puoi comunque aggiungerla di nuovo utilizzando i seguenti parametri di query:
+
+| parametro di query | valore predefinito | valori possibili | descrizione |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | Numero | Indica a quale pagina ti trovi |
+| `pagination:itemsPerPage` | `100` (quando `pagination:page` è impostato) | Numero | indica il numero di elementi visualizzati in ciascuna pagina |
+
+### Esempio
+
+Richiesta:
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+Risposta:
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

@@ -1,6 +1,6 @@
 ---
 title: Obtenir une seule série
-description: Obtenir une série de la Pokémon TCG en utilisant l'API TCGdex
+description: Obtenir une série du JCC Pokémon à l'aide de l'API TCGdex
 sidebar:
   order: 7
 ---
@@ -13,64 +13,64 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 		```php
 		$serie = $tcgdex->fetchSerie('swsh');
 		```
-		_[Voir comment configurer le SDK PHP](/sdks/php)_
+		_[Voir comment configurer le SDK PHP](/fr/sdks/php)_
 	</TabItem>
 	<TabItem label="Javascript">
 		```javascript
 		const serie = await tcgdex.fetch('series', 'swsh');
 		```
-		_[Voir comment configurer le SDK Javascript](/sdks/javascript)_
+		_[Voir comment configurer le SDK Javascript](/fr/sdks/javascript)_
 
 	</TabItem>
 	<TabItem label="Typescript">
 		```typescript
 		const serie = await tcgdex.fetch('series', 'swsh');
 		```
-		_[Voir comment configurer le SDK Typescript](/sdks/typescript)_
+		_[Voir comment configurer le SDK Typescript](/fr/sdks/typescript)_
 
 	</TabItem>
 	<TabItem label="Java">
 		```java
 		Serie serie = tcgdex.fetchSerie("swsh");
 		```
-		_[Voir comment configurer le SDK Java](/sdks/java)_
+		_[Voir comment configurer le SDK Java](/fr/sdks/java)_
 
 	</TabItem>
 	<TabItem label="Kotlin">
 		```kotlin
 		val serie = tcgdex.fetchSerie("swsh")
 		```
-		_[Voir comment configurer le SDK Kotlin](/sdks/kotlin)_
+		_[Voir comment configurer le SDK Kotlin](/fr/sdks/kotlin)_
 	</TabItem>
 	<TabItem label="cURL">
 		```
-		https://api.tcgdex.net/v2/fr/series/swsh
+		https://api.tcgdex.net/v2/en/series/swsh
 		```
-		_[Voir comment préparer vos URLs](/rest)_
+		_[Voir comment préparer vos URLs](/fr/rest)_
 
 	</TabItem>
 </Tabs>
 
-## Exemple de réponse
+## Réponse
 
 ### Réponse 200
 
-La requête retourne [un objet Série](/reference/serie)
+La requête renvoie [un objet Série](/fr/reference/serie)
 
 ```json
 {
 	"id": "swsh",
-	"logo": "https://assets.tcgdex.net/fr/swsh/swshp/logo",
-	"name": "Épée et Bouclier",
+	"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+	"name": "Sword & Shield",
 	"sets": [
 		{
 			"cardCount": {
 				"official": 107,
-				"total": 107
+				"total": 166
 			},
 			"id": "swshp",
-			"logo": "https://assets.tcgdex.net/fr/swsh/swshp/logo",
-			"name": "Promo SWSH",
+			"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+			"name": "SWSH Black Star Promos",
 			"symbol": "https://assets.tcgdex.net/univ/swsh/swshp/symbol"
 		},
 		// ...
@@ -80,8 +80,8 @@ La requête retourne [un objet Série](/reference/serie)
 				"total": 230
 			},
 			"id": "swsh12.5",
-			"logo": "https://assets.tcgdex.net/fr/swsh/swsh12.5/logo",
-			"name": "Zénith Suprême"
+			"logo": "https://assets.tcgdex.net/en/swsh/swsh12.5/logo",
+			"name": "Crown Zenith"
 		}
 	]
 }
@@ -89,10 +89,14 @@ La requête retourne [un objet Série](/reference/serie)
 
 ### Réponse 404
 
-La série n'a pas été trouvée :( elle retournera un message d'erreur global (non traduit)
+La série n'a pas été trouvée :( elle renverra une réponse d'erreur RFC 9457 (non traduite)
 
 ```json
 {
-	"error": "Endpoint or id not found"
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/series/swsh-invalid",
+	"method": "GET"
 }
 ```

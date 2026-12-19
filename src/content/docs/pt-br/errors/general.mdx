@@ -1,0 +1,26 @@
+---
+title: Erro geral
+description: O servidor da API da TCGdex teve um comportamento inválido
+---
+
+Este erro significa que o servidor teve um comportamento inválido que fez a requisição travar.
+
+Isso pode acontecer por vários motivos, mas o erro deve ser enviado para o [canal de suporte do Discord](https://discord.gg/KUEH6hexMs) ou para as [issues do GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Código de status
+
+### 500
+
+Erro geral do servidor
+
+## Exemplo
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

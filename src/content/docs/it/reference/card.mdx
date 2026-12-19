@@ -1,0 +1,373 @@
+---
+title: L'oggetto Card
+description: Una guida completa agli oggetti Carta Pokémon nell'API
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+L'oggetto Card è la struttura dati principale utilizzata in tutta l'API TCGdex. Rappresenta una singola carta del Gioco di Carte Collezionabili Pokémon con tutte le sue proprietà, varianti e metadati associati.
+
+<Aside type="note">
+	La colonna Obbligatorio indica quali campi sono obbligatori.
+	- ✅ il campo è sempre presente nella risposta.
+	- ❌ il campo viene omesso quando non esiste un valore nella risposta.
+</Aside>
+
+## Tipi di carta
+
+Tutte le carte condividono proprietà comuni, con campi aggiuntivi specifici per la loro categoria:
+
+- **[Proprietà comuni](#common-properties)** - Proprietà comuni per tutte le carte
+- **[Proprietà delle carte Pokémon](#pokémon-cards)** - Creature da battaglia con PS, attacchi e abilità
+- **[Proprietà delle carte Allenatore](#trainer-cards)** - Carte di supporto con vari effetti e tipi
+- **[Proprietà delle carte Energia](#energy-cards)** - Carte risorsa necessarie per alimentare gli attacchi Pokémon
+
+<a id="common-properties"></a>
+
+## Proprietà comuni
+
+Proprietà condivise da tutte le carte indipendentemente dalla categoria:
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | Identificatore univoco della carta (ad es., "swsh3-136") |
+| `localId` | String | ✅ | Numero della carta all'interno del suo set |
+| `name` | String | ✅ | Nome ufficiale della carta |
+| `image` | String | ❌ | URL dell'immagine della carta (vedi [Risorse](/it/assets)) |
+| `category` | String | ✅ | Tipo di carta: "Pokemon", "Energy" o "Trainer" |
+| `illustrator` | String | ❌ | Artista che ha illustrato la carta |
+| `rarity` | String | ✅ | Rarità della carta (Common, Uncommon, Rare, ecc.) |
+| `set` | [SetBrief](/it/reference/set-brief) | ✅ | Informazioni sul set (vedi [API Set](/it/rest/set)) |
+| `variants` | [Object](#variants) | ✅ | Varianti della carta disponibili |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | Informazioni dettagliate per variante (facoltativo; omesso se non disponibile) |
+| `boosters` | [Array](#boosters) | ❌ | Buste contenenti questa carta (null se disponibile in tutte le buste) |
+| `pricing` | [Object](#pricing) | ✅ | Informazioni sui prezzi di mercato (i fornitori sono `null` quando non disponibili) |
+| `updated` | String (ISO8601) | ✅ | Indica l'ultimo aggiornamento dei dati della carta (esclusi i dati di [prezzo](#pricing)) |
+| `legal` | [Object](#legal) | ✅ | Legalità della carta nei tornei |
+
+<a id="variants"></a>
+
+### Varianti
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | Versione standard non olografica disponibile |
+| `variants.reverse` | Boolean | ✅ | Versione reverse holofoil disponibile |
+| `variants.holo` | Boolean | ✅ | Versione holofoil disponibile |
+| `variants.firstEdition` | Boolean | ✅ | Stampa prima edizione disponibile |
+| `variants.wPromo` | Boolean | ✅ | Variante promozionale disponibile |
+
+<a id="variants-detailed"></a>
+
+### Varianti dettagliate
+
+Array facoltativo `variants_detailed` che descrive in dettaglio ogni variante fisica nota. Viene omesso quando non sono disponibili dati dettagliati sulle varianti.
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | Tipo di variante (ad es., `normal`, `reverse`, `holo`) |
+| `variants_detailed[].subtype` | String | ❌ | Sottotipo di variante (ad es., `shadowless`, `unlimited`) |
+| `variants_detailed[].size` | String | ❌ | Dimensione della carta (ad es., `standard`, `jumbo`) |
+| `variants_detailed[].stamp` | Array of String | ❌ | Timbri applicati alla variante (ad es., `1st-edition`, `w-promo`) |
+| `variants_detailed[].foil` | String | ❌ | Motivo della finitura per varianti holo o reverse |
+| `variants_detailed[].thirdParty` | Object | ❌ | ID di marketplace per questa variante |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | ID prodotto Cardmarket |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | ID prodotto TCGPlayer |
+| `variants_detailed[].variantId` | String | ✅ | Identificatore univoco di questa variante |
+| `variants_detailed[].pricing` | Object | ❌ | Prezzi per variante aggiunti dal server quando sono disponibili dati di mercato |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | Prezzi Cardmarket per questa variante (o `null`) |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | Prezzi TCGPlayer per questa variante (o `null`) |
+
+<a id="legal"></a>
+
+### Legale
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | Legale nel formato Standard |
+| `legal.expanded` | Boolean | ✅ | Legale nel formato Expanded |
+
+<a id="boosters"></a>
+
+### Buste
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | Identificatore univoco della busta |
+| `boosters[].name` | String | ✅ | Nome localizzato della busta |
+| `boosters[].logo` | String | ❌ | Immagine del logo della busta |
+| `boosters[].artwork_front` | String | ❌ | Immagine dell'illustrazione frontale |
+| `boosters[].artwork_back` | String | ❌ | Immagine dell'illustrazione posteriore |
+
+<a id="pricing"></a>
+
+## Prezzi
+
+Ogni risposta della carta include un oggetto `pricing`. Ogni voce di fornitore è presente ma può essere `null` quando quel marketplace non ha dati per la carta:
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | Dati del marketplace TCGPlayer (o `null`) |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Dati di prezzo Cardmarket (o `null`) |
+
+<a id="tcgplayer-pricing"></a>
+
+### Prezzi TCGPlayer
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | Timestamp dell'ultimo recupero dei prezzi |
+| `pricing.tcgplayer.unit` | String | ✅ | Codice valuta dei prezzi (ad es., `"USD"`) |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | Carte standard non olografiche |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | Carte con finitura holofoil |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | Carte reverse holofoil |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | Carte prima edizione |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | Carte prima edizione holofoil |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | Carte edizione illimitata |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | Carte illimitate holofoil |
+
+<a id="variant-infos"></a>
+
+#### Info variante
+I dati TCGPlayer sono organizzati per variante della carta. Ogni variante può contenere:
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | Prezzo disponibile più basso |
+| `midPrice` | Number | ❌ | Prezzo mediano di mercato |
+| `highPrice` | Number | ❌ | Prezzo disponibile più alto |
+| `marketPrice` | Number | ❌ | Prezzo attuale di mercato |
+| `directLowPrice` | Number | ❌ | Prezzo più basso del venditore diretto |
+
+<a id="cardmarket-pricing"></a>
+
+### Prezzi Cardmarket
+
+Dati del mercato europeo con prezzi separati per varianti olografiche e non olografiche:
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | Timestamp dell'ultimo recupero dei prezzi |
+| `pricing.cardmarket.unit` | String | ✅ | Codice valuta dei prezzi (ad es., `"EUR"`) |
+| `pricing.cardmarket.avg` | Number | ❌ | Prezzo medio di vendita (non olografico) |
+| `pricing.cardmarket.low` | Number | ❌ | Prezzo di mercato più basso (non olografico) |
+| `pricing.cardmarket.trend` | Number | ❌ | Prezzo di tendenza dai grafici (non olografico) |
+| `pricing.cardmarket.avg1` | Number | ❌ | Prezzo medio (ultime 24 ore) |
+| `pricing.cardmarket.avg7` | Number | ❌ | Prezzo medio (ultimi 7 giorni) |
+| `pricing.cardmarket.avg30` | Number | ❌ | Prezzo medio (ultimi 30 giorni) |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | Prezzo medio di vendita (olografico) |
+| `pricing.cardmarket.low-holo` | Number | ❌ | Prezzo di mercato più basso (olografico) |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | Prezzo di tendenza dai grafici (olografico) |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | Prezzo medio (ultime 24 ore, olografico) |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | Prezzo medio (ultimi 7 giorni, olografico) |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | Prezzo medio (ultimi 30 giorni, olografico) |
+
+<a id="pokémon-cards"></a>
+
+## Carte Pokémon
+
+Proprietà aggiuntive per le carte Pokémon (include tutte le [proprietà comuni](#common-properties)):
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | Sempre "Pokemon" per queste carte |
+| `dexId` | Array of Number | ❌ | ID del Pokédex nazionale del Pokémon |
+| `hp` | Number | ❌ | Punti Salute del Pokémon |
+| `types` | Array of String | ❌ | Tipi di Pokémon (Fuoco, Acqua, Erba, ecc.) |
+| `evolveFrom` | String | ❌ | Nome del Pokémon da cui si evolve |
+| `description` | String | ❌ | Testo descrittivo (flavor text) |
+| `level` | String | ❌ | Livello del Pokémon (per le carte LV.X, il livello è X) |
+| `stage` | String | ❌ | Stadio evolutivo (Basic, Stage1, Stage2) |
+| `suffix` | String | ❌ | Identificatori aggiuntivi della carta |
+| `item` | Object | ❌ | Informazioni sull'oggetto tenuto |
+| `item.name` | String | ✅ | Nome dell'oggetto |
+| `item.effect` | String | ✅ | Descrizione dell'effetto dell'oggetto |
+| `abilities` | Array of Object | ❌ | Abilità (`type`, `name`, `effect`) |
+| `attacks` | Array of Object | ❌ | Attacchi (`cost`, `name`, `effect`, `damage`) |
+| `weaknesses` | Array of Object | ❌ | Debolezze (`type`, `value`) |
+| `resistances` | Array of Object | ❌ | Resistenze (`type`, `value`) |
+| `retreat` | Number | ❌ | Costo di ritirata |
+| `regulationMark` | String | ❌ | Marchio di regolamentazione (da Spada e Scudo in poi) |
+
+<a id="trainer-cards"></a>
+
+## Carte Allenatore
+
+Proprietà aggiuntive per le carte Allenatore (include tutte le [proprietà comuni](#common-properties)):
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | Sempre "Trainer" per queste carte |
+| `effect` | String | ✅ | Testo dell'effetto della carta |
+| `trainerType` | String | ✅ | Tipo di carta Allenatore |
+
+<a id="energy-cards"></a>
+
+## Carte Energia
+
+Proprietà aggiuntive per le carte Energia (include tutte le [proprietà comuni](#common-properties)):
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | Sempre "Energy" per queste carte |
+| `effect` | String | ✅ | Testo dell'effetto della carta |
+| `energyType` | String | ✅ | Tipo di carta Energia |
+
+### Tipi di energia
+
+| Tipo | Descrizione |
+|---|---|
+| `Normal` | Carta energia standard non speciale |
+| `Special` | Carta energia con effetto speciale |
+
+## Esempio
+
+Risposta completa di una carta Pokémon:
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## Risorse correlate
+
+<CardGrid>
+  <LinkCard title="Endpoint API REST" href="/it/rest/card" />
+</CardGrid>

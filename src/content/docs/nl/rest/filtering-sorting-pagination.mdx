@@ -1,0 +1,237 @@
+---
+title: Filteren, sorteren en pagineren
+description: Hoe u op de REST API kunt filteren, sorteren en pagineren
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+Aan de meeste endpoints die arrays retourneren, kunnen in de query filter-, sorteer- en pagineringsinformatie worden toegevoegd om u te helpen ermee te werken
+
+## Filteren
+
+U kunt filtering toevoegen aan het verzoek dat u doet; er wordt gecontroleerd of het veld dat u bekijkt de gedefinieerde tekenreeks of het getal bevat
+
+Het wordt als volgt opgebouwd: `object.key=value`, bijv.: `name=pikachu`
+
+### Voorbeeld
+
+Verzoek:
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### Prefixen
+
+Om een flexibelere manier te bieden om de API te gebruiken, kunt u verschillende prefixen aan de filters toevoegen om de werking ervan te wijzigen.
+
+*TL;DR: de onderstaande tabel vat samen hoe het werkt*
+
+| Naam | Prefix | Voorbeeld | Verwachte uitvoer |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| Laxe gelijkheidsfilter | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | Elementen die de waarde bevatten |
+| Laxe ongelijkheidsfilter | `not:`, `notlike:` | `name=not:fu` | elementen die de waarde niet bevatten |
+| Strikte gelijkheidsfilter | `eq:` | `name=eq:Furret` | elementen met de exacte waarde |
+| Strikte verschilsfilter | `neq:` | `name=neq:Furret` | Elementen zonder de exacte waarde |
+| Groter dan of gelijk aan | `gte:` | `hp=gte:50` | Elementen met een waarde groter dan of gelijk aan |
+| Kleiner dan of gelijk aan | `lte:` | `hp=lte:50` | Elementen met een waarde kleiner dan of gelijk aan |
+| Groter dan | `gt:` | `hp=gt:50` | Elementen met een waarde groter dan |
+| Kleiner dan | `lt:` | `hp=lt:50` | Elementen met een waarde kleiner dan |
+| Is null | `null:` | `effect=null:` | Elementen zonder waarde |
+| Is niet null | `notnull:` | `effect=notnull:` | Elementen met een waarde |
+
+<detail>
+
+### Laxe gelijkheidsfilter ` `, `like:`
+
+Dit is het standaardfilter bij een verzoek: het voert een laxe zoekopdracht uit in het opgegeven veld, wat betekent dat het controleert of de invoer deel uitmaakt van het gezochte element. Daarnaast is de zoekopdracht niet hoofdlettergevoelig.
+
+bijv.: `name=abo` of `name=like:abo`; de `name` bevat ergens `abo` (kan overeenkomen met `Abomasnow` of `Pumpkaboo`)
+
+Als u een sterretje aan het begin en/of einde toevoegt, bijvoorbeeld `name=*chu`, wordt het begin/het einde van de tekst gecontroleerd: `*chu` is gelijk aan `Pikachu` maar niet aan `Pikachu on the Ball`, en `fu*` is gelijk aan `Furret` maar niet aan `Stufful`
+
+### Laxe ongelijkheidsfilter `not:`, `notlike:`
+
+U kunt het vorige filter omkeren door het prefix te wijzigen in `not:` of `notlike:`; het vindt dan op dezelfde manier als hierboven elementen die niet overeenkomen.
+
+### Strikte gelijkheidsfilter `eq:`
+
+Door een tweede gelijkteken `=` aan het verzoek toe te voegen, wordt gezocht naar de exacte waarde in plaats van de standaard laxe overeenkomst
+
+`?name=eq:abo`
+
+<Aside type="caution" title="Waarschuwing">
+	met deze methode komt u niet overeen met `Charizard`-kaarten wanneer u `charizard` gebruikt!
+</Aside>
+
+
+### Strikte ongelijkheidsfilter `neq:`
+
+voert een strikte gelijkheidscontrole uit en verwijdert de elementen die overeenkomen.
+
+bijv.: `name=neq:abo`; de `name` **MAG NIET** gelijk zijn aan `abo`
+
+### Groter dan of gelijk aan `gte:`
+
+*alleen voor getallen*
+
+Hiermee kunt u waarden ophalen die groter dan of gelijk aan de invoer zijn
+
+bijv.: `hp=gte:10`
+
+### Kleiner dan of gelijk aan `lte:`
+
+*alleen voor getallen*
+
+Hiermee kunt u waarden ophalen die kleiner dan of gelijk aan de invoer zijn
+
+`hp=lte:10`
+
+### Groter dan `gt:`
+
+*alleen voor getallen*
+
+Hiermee kunt u waarden ophalen die groter dan of gelijk aan de invoer zijn
+
+bijv.: `hp=gt:10`
+
+### Kleiner dan `lt:`
+
+*alleen voor getallen*
+
+Hiermee kunt u waarden ophalen die kleiner dan of gelijk aan de invoer zijn
+
+`hp=lt:10`
+
+### is null `null:`
+
+bijv.: `effect=null:` de kaart heeft geen effect
+
+*zorg ervoor dat de `:` is ingesteld!*
+
+### is niet null `notnull:`
+
+bijv.: `effect=notnull:` de kaart heeft een effect
+
+*zorg ervoor dat de `:` is ingesteld!*
+
+</detail>
+
+### Meerdere waarden `|`
+
+voor sommige velden kunt u meerdere waarden toevoegen om mee te vergelijken.
+
+bijv.: `name=eq:Furret|Pikachu` komt overeen met zowel `Pikachu` als `Furret`
+
+
+
+## Sorteren
+
+In de API wordt standaard gesorteerd op basis van de geretourneerde array: `releaseDate > localId > id`
+
+U kunt het standaard sorteeralgoritme overschrijven door parameters aan uw verzoek toe te voegen:
+
+| queryparameter | standaardwaarde | mogelijke waarden | beschrijving |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | sleutel van het object | wijzigt het veld dat voor het sorteren wordt gebruikt (**MOET** de naam zijn van een van de velden van het object) |
+| `sort:order` | ASC | `ASC`, `DESC` | wijzigt de volgorde die op het veld wordt toegepast |
+
+### Voorbeeld
+
+Verzoek:
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## Paginering
+
+Paginering wordt niet automatisch uitgevoerd om verzoeken aan uw kant te versnellen.
+
+u kunt het nog steeds toevoegen met behulp van de volgende queryparameters:
+
+| queryparameter | standaardwaarde | mogelijke waarden | beschrijving |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | Getal | Geeft aan op welke pagina u zich bevindt |
+| `pagination:itemsPerPage` | `100` (wanneer `pagination:page` is ingesteld) | Getal | geeft het aantal items aan dat op elke pagina wordt weergegeven |
+
+### Voorbeeld
+
+Verzoek:
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

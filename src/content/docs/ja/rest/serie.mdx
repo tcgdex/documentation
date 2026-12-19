@@ -1,0 +1,102 @@
+---
+title: 単一のシリーズを取得する
+description: TCGdex API を使用して Pokémon TCG のシリーズを取得する
+sidebar:
+  order: 7
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## リクエスト
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$serie = $tcgdex->fetchSerie('swsh');
+		```
+		_[PHP SDK の設定方法を見る](/ja/sdks/php)_
+	</TabItem>
+	<TabItem label="Javascript">
+		```javascript
+		const serie = await tcgdex.fetch('series', 'swsh');
+		```
+		_[Javascript SDK の設定方法を見る](/ja/sdks/javascript)_
+
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const serie = await tcgdex.fetch('series', 'swsh');
+		```
+		_[Typescript SDK の設定方法を見る](/ja/sdks/typescript)_
+
+	</TabItem>
+	<TabItem label="Java">
+		```java
+		Serie serie = tcgdex.fetchSerie("swsh");
+		```
+		_[Java SDK の設定方法を見る](/ja/sdks/java)_
+
+	</TabItem>
+	<TabItem label="Kotlin">
+		```kotlin
+		val serie = tcgdex.fetchSerie("swsh")
+		```
+		_[Kotlin SDK の設定方法を見る](/ja/sdks/kotlin)_
+	</TabItem>
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series/swsh
+		```
+		_[URL の準備方法を見る](/ja/rest)_
+
+	</TabItem>
+</Tabs>
+
+## レスポンス
+
+### 200 レスポンス
+
+リクエストは [Serie オブジェクト](/ja/reference/serie)を返します
+
+```json
+{
+	"id": "swsh",
+	"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+	"name": "Sword & Shield",
+	"sets": [
+		{
+			"cardCount": {
+				"official": 107,
+				"total": 166
+			},
+			"id": "swshp",
+			"logo": "https://assets.tcgdex.net/en/swsh/swshp/logo",
+			"name": "SWSH Black Star Promos",
+			"symbol": "https://assets.tcgdex.net/univ/swsh/swshp/symbol"
+		},
+		// ...
+		{
+			"cardCount": {
+				"official": 159,
+				"total": 230
+			},
+			"id": "swsh12.5",
+			"logo": "https://assets.tcgdex.net/en/swsh/swsh12.5/logo",
+			"name": "Crown Zenith"
+		}
+	]
+}
+```
+
+### 404 レスポンス
+
+シリーズが見つかりませんでした :( RFC 9457 エラーレスポンスが返されます（翻訳されていません）
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/series/swsh-invalid",
+	"method": "GET"
+}
+```

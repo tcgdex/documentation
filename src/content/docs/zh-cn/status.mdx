@@ -1,0 +1,70 @@
+---
+title: 状态
+description: 关于 TCGdex API 翻译进度、完成状态和系统健康状况的实时信息
+hero:
+  tagline: 随时了解我们 API 的翻译进度和系统性能
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## API 进度
+
+TCGdex API 旨在让每张 Pokémon TCG 卡牌都能以所有官方发行语言提供。下方的实时状态跟踪器显示了我们目前在整个数据库中的翻译进度。
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="TCGdex API 翻译状态" style="max-width: 100%; width: 100%;" />
+</div>
+
+此图表显示每种受支持语言中拥有完整数据的卡牌百分比。API 接受 18 种受支持的语言代码，其完成程度各不相同：
+
+- **拥有卡牌数据的语言**：英语 (`en`)、法语 (`fr`)、西班牙语 (`es`)、拉丁美洲西班牙语 (`es-mx`)、意大利语 (`it`)、葡萄牙语 (`pt`)、巴西葡萄牙语 (`pt-br`)、德语 (`de`)、日语 (`ja`)、韩语 (`ko`)、繁体中文 (`zh-tw`)、简体中文 (`zh-cn`)、印尼语 (`id`)和泰语 (`th`)
+- **即将推出**（尚无卡牌）：欧洲葡萄牙语 (`pt-pt`)、荷兰语 (`nl`)、波兰语 (`pl`)和俄语 (`ru`)
+
+完成程度因各语言的官方卡牌发行情况和可用翻译资源而异。
+
+你可以通过 https://api.tcgdex.net/status 直接在 API 中获取完整详情
+
+<Aside type="tip">
+  **想帮助翻译吗？**
+
+  你可以为目前至少有一种语言数据的卡牌对象添加翻译来做出贡献。其他翻译文件位于我们 [GitHub 仓库](https://github.com/tcgdex/cards-database)的 `meta/translations` 目录中。
+</Aside>
+
+## API 可用性
+
+我们的基础设施受到全天候 24/7 监控，以确保高可用性和性能。下方的状态监控器提供我们核心服务的实时信息。
+
+### 核心 API 服务
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+此监控器跟踪我们主要 API 端点的状态。这些端点提供卡牌数据、系列信息和其他核心 API 功能。
+
+
+### 资源分发网络
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+此监控器跟踪我们的资源分发网络，该网络提供卡牌图片、系列符号和其他图形资源。
+
+
+## 参与其中
+
+<CardGrid>
+  <LinkCard title="加入我们的社区" href="https://tcgdex.dev/discord" description="讨论 API、报告问题，或为我们不断壮大的多语言数据库做出贡献" />
+
+  <LinkCard title="审核数据质量" href="https://github.com/tcgdex/cards-database/issues" description="通过报告不准确或缺失的信息，帮助我们维护高质量数据" />
+
+  <LinkCard title="支持该项目" href="https://github.com/sponsors/tcgdex" description="API 可免费使用，但托管和开发成本是真实存在的。请考虑支持我们！" />
+</CardGrid>

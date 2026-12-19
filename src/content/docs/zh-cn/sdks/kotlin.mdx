@@ -1,0 +1,66 @@
+---
+title: Kotlin SDK
+description: 了解如何安装和使用 TCGdex Kotlin SDK
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk/overview">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="软件包版本" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="GitHub 星标" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="TCGdex Java SDK 基于 MIT 许可证发布。" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="TCGdex Kotlin/Java SDK 基于 MIT 许可证发布。" />
+	</a>
+</p>
+
+## 安装
+
+<Tabs>
+	<TabItem label="Gradle (Groovy)">
+			在 `build.gradle` 中添加依赖项
+
+				```groovy
+				dependencies {
+					implementation 'net.tcgdex:sdk:{Version}'
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Gradle (Kotlin)">
+			在 `build.gradle.kts` 中添加依赖项
+
+				```groovy
+				dependencies {
+					implementation("net.tcgdex:sdk:{Version}")
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Maven">
+			在 `pom.xml` 中添加**依赖项**
+
+				```xml
+				<dependency>
+					<groupId>net.tcgdex</groupId>
+					<artifactId>sdk</artifactId>
+					<version>{Version}</version>
+				</dependency>
+				```
+	</TabItem>
+</Tabs>
+
+## 用法
+
+开发中
+
+您可以查看 [JSON REST API 文档](/zh-cn/rest) 并选择正确的选项卡，以查看适用于您 SDK 的命令
+
+### 源代码
+
+[SDK 的源代码可在 GitHub 上获取！](https://github.com/tcgdex/java-sdk)

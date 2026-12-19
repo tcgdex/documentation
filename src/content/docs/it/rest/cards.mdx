@@ -1,0 +1,97 @@
+---
+title: Ricerca di carte
+description: Come ottenere un elenco di carte Pokémon TCG utilizzando l'API REST
+sidebar:
+  order: 3
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Richiesta
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		$cards = $tcgdex->card->list(Query::create()->equal('name', 'furret'));
+		```
+		_[Scopri come configurare l'SDK PHP](/it/sdks/php)_
+
+		_Documentazione completa [sul filtraggio disponibile qui](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[Scopri come configurare l'SDK Javascript](/it/sdks/javascript)_
+
+		_Documentazione completa [sul filtraggio disponibile qui](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[Scopri come configurare l'SDK TypeScript](/it/sdks/typescript)_
+
+		_Documentazione completa [sul filtraggio disponibile qui](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		CardResume[] cards = tcgdex.fetchCards();
+		```
+		_[Scopri come configurare l'SDK Java](/it/sdks/java)_
+
+		_L'SDK attualmente non supporta [il filtraggio](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCards()
+		```
+		_[Scopri come configurare l'SDK Kotlin](/it/sdks/kotlin)_
+
+		_L'SDK attualmente non supporta [il filtraggio](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards
+		```
+		_[Scopri come preparare i tuoi URL](/it/rest)_
+
+		_[Documentazione sul filtraggio](/it/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## Risposta di esempio
+
+### Risposta 200
+
+La richiesta restituisce [un array di oggetti `CardBrief`](/it/reference/card-brief)
+
+```json
+[
+	{
+		"id": "base4-1",
+		"localId": "1",
+		"name": "Alakazam",
+		"image": "https://assets.tcgdex.net/en/base/base4/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY99",
+		"localId": "XY99",
+		"name": "Aerodactyl Spirit Link",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY99"
+	}
+]
+```

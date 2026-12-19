@@ -1,0 +1,84 @@
+---
+title: シリーズを検索する
+description: TCGdex REST API を使用して Pokémon TCG のシリーズ一覧を取得する方法
+sidebar:
+  order: 8
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## リクエスト
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$series = $tcgdex->fetchSeries();
+		```
+		_[PHP SDK の設定方法を見る](/ja/sdks/php)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Javascript SDK の設定方法を見る](/ja/sdks/javascript)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+	<TabItem label="Typescript">
+		```typescript
+		const series = await tcgdex.fetch('series');
+		```
+		_[Typescript SDK の設定方法を見る](/ja/sdks/typescript)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		SerieResume[] series = tcgdex.fetchSeries();
+		```
+		_[Java SDK の設定方法を見る](/ja/sdks/java)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val series = tcgdex.fetchSeries()
+		```
+		_[Kotlin SDK の設定方法を見る](/ja/sdks/kotlin)_
+
+		_現在、SDK は[フィルタリング](/ja/rest/filtering-sorting-pagination)をサポートしていません_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/series
+		```
+		_[URL の準備方法を見る](/ja/rest)_
+
+		_[フィルタリングのドキュメント](/ja/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## レスポンス
+
+リクエストは [`SerieBrief` オブジェクトの配列](/ja/reference/serie-brief)を返します
+
+```json
+[
+	{
+		"id": "base",
+		"name": "Base",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo"
+	},
+	// ...
+	{
+		"id": "xy",
+		"name": "XY",
+		"logo": "https://assets.tcgdex.net/en/xy/xyp/logo"
+	}
+]
+```

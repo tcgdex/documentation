@@ -1,0 +1,26 @@
+---
+title: Общая ошибка
+description: Сервер API TCGdex допустил некорректное поведение
+---
+
+Эта ошибка означает, что сервер допустил некорректное поведение, из-за которого запрос завершился сбоем.
+
+Это может быть вызвано разными причинами, но об ошибке следует сообщить в [канал поддержки в Discord](https://discord.gg/KUEH6hexMs) или в [Issues на GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+## Код состояния
+
+### 500
+
+Общая ошибка сервера
+
+## Пример
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

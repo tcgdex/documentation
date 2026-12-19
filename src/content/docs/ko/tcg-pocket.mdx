@@ -1,0 +1,122 @@
+---
+title: Pokémon TCG Pocket 연동
+description: TCGdex의 다국어 API로 Pokémon TCG Pocket 데이터를 손쉽게 통합하세요. 카드 상세 정보, 이미지, 세트 및 부스터 데이터에 접근해 애플리케이션을 개선할 수 있습니다.
+sidebar:
+  order: 900
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: Pokémon TCG Pocket 데이터를 애플리케이션에 간편하게 통합
+  image:
+    file: "../../../assets/tcg-pocket/logo.png"
+    alt: "Pokémon TCG Pocket 로고"
+  actions:
+    - text: 시작하기
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: SDK 예제 보기
+      link: "#sdk-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+TCGdex API는 TCG Pocket과 원활하게 연동되는 상세한 Pokémon 카드 데이터를 제공해, 개발자가 TCG Pocket 애플리케이션용 Pokémon 카드의 포괄적인 정보에 쉽게 접근할 수 있도록 합니다.
+
+## Pokémon TCG Pocket이란?
+
+Pokémon TCG Pocket은 The Pokémon Company, Creatures Inc.(원래 TCG 개발사) 및 DeNA Co., Ltd.가 개발한 모바일 애플리케이션입니다. 2024년 10월 30일에 출시된 이 앱은 간소화된 인터페이스와 단순화된 게임 플레이로 Pokémon 트레이딩 카드 게임을 모바일 기기에 제공합니다.
+
+주요 기능:
+
+- **매일 무료 팩**: 플레이어는 매일 무료 디지털 부스터 팩 두 개를 개봉할 수 있습니다
+- **몰입형 카드**: 역동적인 요소로 일러스트에 생동감을 불어넣는 특별한 3D 카드
+- **단순화된 게임 플레이**: 20장 카드 덱으로 모바일 친화적인 플레이를 위한 단순화된 규칙
+- **디지털 컬렉션**: 공유 기능으로 카드를 정리하고 자랑할 수 있습니다
+- **빠른 배틀**: 모바일 플레이에 최적화된 빠른 대결
+- **다국어 지원**: 9개 언어 완벽 지원
+
+## 사용 가능한 데이터
+
+우리 API는 TCG Pocket과 함께 사용할 수 있는 다음 데이터를 제공합니다:
+
+- **카드 정보**: 이름, 타입, 특성 등 카드에 대한 완전한 세부 정보
+- **카드 이미지**: 여러 해상도의 고품질 카드 일러스트
+- **세트 정보**: 출시일과 카드 목록 등 카드 세트에 대한 완전한 세부 정보
+- **다국어 지원**: TCG Pocket이 지원하는 9개 언어의 데이터
+- **카드 속성**: 기술, HP 및 기타 게임 플레이 요소에 대한 상세 사양
+- **부스터**: 각 카드가 어떤 부스터에서 제공되는지 확인할 수 있습니다
+
+<a id="getting-started"></a>
+
+## 시작하기
+
+모든 TCG Pocket 카드는 API에서 `tcgp` 시리즈 아래에 정리되어 있습니다.
+
+이를 통해 TCG Pocket 앱에서 제공되는 카드에 쉽게 접근할 수 있습니다.
+
+TCG Pocket 컴패니언 앱을 만들 때는 올바른 카드로 작업하고 있는지 확인하기 위해 이 시리즈를 쿼리하세요.
+
+TCG Pocket과 함께 API를 사용하려면:
+
+1. **데이터에 접근하는 방법 선택**:
+   - [REST API](/ko/rest) 간단한 HTTP 요청용
+   - [GraphQL API](/ko/graphql) 유연한 데이터 쿼리용
+   - [SDK](/ko/sdks) 선호하는 프로그래밍 언어용
+
+2. **TCG Pocket 카드 데이터 가져오기**:
+
+   <a id="sdk-examples"></a>
+
+   ```javascript
+   // or using an SDK
+   const sdk = new TCGdex('en');
+   const { sets } = await sdk.serie.get('tcgp');
+
+   // Example: Getting sets from a TCG Pocket set
+   const response = await fetch('https://api.tcgdex.net/v2/en/series/tcgp');
+   const { sets } = await response.json();
+   ```
+
+   ```javascript
+   // or using an SDK
+   const sdk = new TCGdex('en');
+   const { cards } = await sdk.set.get('A1');
+
+   // Example: Getting cards from a TCG Pocket set
+   const response = await fetch('https://api.tcgdex.net/v2/en/sets/A1');
+   const { cards } = await response.json();
+   ```
+
+3. **앱 개선하기**:
+   우리 데이터를 활용해 TCG Pocket 경험을 보완하고 향상시키는 기능을 구축하세요.
+
+## Pokémon 생태계 속 TCG Pocket
+
+Pokémon TCG Pocket은 Pokémon TCG 경험에 독특한 강점을 더합니다:
+
+- **모바일 최적화 디자인**으로 스마트폰과 태블릿에서 수집과 배틀을 쉽게 즐길 수 있습니다
+- **강화된 디지털 카드**는 실제 카드로는 불가능한 특별한 시각 효과를 제공합니다
+- **크로스 플랫폼 잠재력**으로 디지털 및 실제 카드 컬렉션을 연결할 수 있는 방법을 제공합니다
+
+우리 API는 이러한 TCG Pocket 기능을 강화하는 애플리케이션을 구축하는 데 필요한 데이터 기반을 제공합니다.
+
+## 커뮤니티 리소스
+
+<CardGrid>
+  <LinkCard
+    href="/ko/sdks"
+    title="SDK"
+    description="공식 SDK 구현을 사용해 연동을 간소화하세요"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="Discord 참여하기"
+    description="커뮤니티에서 PTCG Pocket 연동 도움을 받아보세요"
+  />
+  <LinkCard
+    href="/ko/rest/filtering-sorting-pagination"
+    title="고급 필터링"
+    description="PTCG Pocket 요구 사항에 맞게 API 결과를 필터링하는 방법을 알아보세요"
+  />
+</CardGrid>

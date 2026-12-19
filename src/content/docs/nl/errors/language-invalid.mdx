@@ -1,0 +1,50 @@
+---
+title: Fout bij ongeldige taal
+description: De taal waarin u probeert te zoeken is niet beschikbaar in de API
+---
+
+De TCGdex-API volgt de officiële talen die door Pokémon worden uitgebracht.
+
+Dit betekent dat door fans gemaakte vertalingen en/of kaarten niet in de API thuishoren.
+
+U krijgt deze statuscode omdat u informatie probeert op te halen in een onjuiste taal.
+
+De lijst met beschikbare talen is als volgt:
+- `en`: Engels
+- `fr`: Frans
+- `es`: Spaans
+- `es-mx`: Spaans (Latijns-Amerika)
+- `it`: Italiaans
+- `pt`: Portugees
+- `pt-br`: Braziliaans-Portugees
+- `pt-pt`: Portugees (Portugal)
+- `de`: Duits
+- `nl`: Nederlands
+- `pl`: Pools
+- `ru`: Russisch
+- `ja`: Japans
+- `ko`: Koreaans
+- `zh-tw`: Traditioneel Chinees
+- `id`: Indonesisch
+- `th`: Thais
+- `zh-cn`: Vereenvoudigd Chinees
+
+## Statuscode
+
+### 404
+
+De taal die u gebruikt is niet geldig
+
+## Voorbeeld
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/language-invalid",
+	"title": "The chosen language is not available in the database",
+	"status": 404,
+	"endpoint": "/jp/cards",
+	"method": "GET",
+	"lang": "jp",
+	"details": "You must use one of the following languages (en, fr, es, es-mx, it, pt, pt-br, pt-pt, de, nl, pl, ru, ja, ko, zh-tw, id, th, zh-cn) while you used \"jp\""
+}
+```

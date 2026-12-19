@@ -1,0 +1,302 @@
+---
+title: SDK PHP
+description: เรียนรู้วิธีติดตั้งและใช้งาน TCGdex PHP SDK
+---
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/github/v/release/tcgdex/php-sdk?include_prereleases&style=flat-square" alt="เวอร์ชันบน Packagist"/>
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/php-sdk?style=flat-square" alt="ดาวบน GitHub" />
+	</a>
+	<a href="https://packagist.org/packages/tcgdex/sdk">
+		<img src="https://img.shields.io/packagist/dt/tcgdex/sdk?style=flat-square" alt="ยอดดาวน์โหลดบน Packagist" />
+	</a>
+	<a href="https://app.codecov.io/gh/tcgdex/php-sdk/">
+		<img src="https://img.shields.io/codecov/c/github/tcgdex/php-sdk?style=flat-square&token=MCENGBDCXN" alt="ความครอบคลุม" />
+	</a>
+	<a href="https://github.com/tcgdex/php-sdk/actions/workflows/build-test.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/php-sdk/build-test.yml?style=flat-square" alt="การสร้างอัตโนมัติของ TCGdex PHP SDK" />
+	</a>
+</p>
+
+PHP SDK ที่มีชนิดข้อมูลครบถ้วนสำหรับการเข้าถึงข้อมูล Pokémon Trading Card Game ผ่าน TCGdex API
+
+```php
+// Quick example
+use TCGdex\TCGdex;
+
+// Initialize the SDK
+$tcgdex = new TCGdex("en");
+
+// Fetch a card by ID
+$card = $tcgdex->card->get('swsh3-136');
+
+echo "Found: {$card->name} ({$card->localId}/{$card->set->cardCount->total})";
+```
+
+## การติดตั้ง
+
+<Steps>
+1. ติดตั้ง SDK โดยใช้ Composer
+	```bash
+	composer require tcgdex/sdk
+	```
+
+2. SDK ต้องใช้การอิมพลีเมนต์ PSR-16 (SimpleCache), PSR-17 (HTTP Factories) และ PSR-18 (HTTP Client) หากคุณยังไม่ได้ติดตั้ง สามารถเพิ่มได้ด้วย:
+
+	<Tabs syncKey='framework'>
+		<TabItem label='PHP พื้นฐาน'>
+			```bash
+			composer require symfony/cache nyholm/psr7 kriswallsmith/buzz
+			```
+		</TabItem>
+		<TabItem label='Symfony'>
+			```bash
+			composer require nyholm/psr7
+			```
+
+			<Aside>
+				Symfony มีการอิมพลีเมนต์ PSR-16 และ PSR-18 อยู่แล้ว:
+				- PSR-16: `symfony/cache`
+				- PSR-18: `symfony/http-client`
+			</Aside>
+		</TabItem>
+	</Tabs>
+
+</Steps>
+
+## การใช้งานพื้นฐาน
+
+<Tabs syncKey='framework'>
+	<TabItem label='PHP พื้นฐาน'>
+		```php
+		// Import the package
+		use TCGdex\TCGdex;
+
+		// Initialize the SDK with the language (defaults to "en" if not specified)
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+
+		// Access card data
+		echo $card->name;           // "Furret"
+		echo $card->illustrator;    // "tetsuya koizumi"
+		echo $card->set->name;      // "Darkness Ablaze"
+
+		// Get card types, attacks, etc.
+		$types = $card->types;      // ["Colorless"]
+		$attacks = $card->attacks;  // Array of Attack objects
+		```
+		<Aside type="caution">
+			หากคุณพบปัญหา SDK ทำงานไม่ถูกต้อง มักหมายความว่าการอิมพลีเมนต์ PSR ขาดหายหรือกำหนดค่าไม่ถูกต้อง ปัญหาทั่วไป ได้แก่:
+
+			- ไม่มีการอิมพลีเมนต์แคช PSR-16
+			- HTTP แฟกทอรี PSR-17 ไม่เข้ากัน
+			- ไคลเอนต์ HTTP PSR-18 ไม่ได้เริ่มต้นอย่างถูกต้อง
+
+			ในการแก้ไขปัญหาเหล่านี้ ให้ตรวจสอบ dependency ของ Composer และตรวจสอบให้แน่ใจว่าได้ติดตั้งแพ็กเกจที่จำเป็นทั้งหมดแล้ว สำหรับตัวเลือกการกำหนดค่าขั้นสูง โปรดดูส่วน[การกำหนดค่า HTTP/แคชแบบกำหนดเอง](#custom-httpcache-configuration)ด้านล่าง
+		</Aside>
+	</TabItem>
+	<TabItem label='Symfony'>
+		```php
+		use TCGdex\TCGdex;
+		use Symfony\Component\HttpClient\Psr18Client;
+		use Nyholm\Psr7\Factory\Psr17Factory;
+
+		// Create PSR-17 factories
+		$psr17Factory = new Psr17Factory();
+
+		// Set up the factories and client
+		TCGdex::$requestFactory = $psr17Factory;
+		TCGdex::$responseFactory = $psr17Factory;
+		TCGdex::$client = new Psr18Client();
+
+		// Initialize the SDK with the language
+		$tcgdex = new TCGdex("en");
+
+		// Fetch a card by ID
+		$card = $tcgdex->card->get('swsh3-136');
+		```
+	</TabItem>
+</Tabs>
+
+## คุณสมบัติ
+
+- **ความปลอดภัยของชนิดข้อมูล**: ข้อมูลทั้งหมดแสดงด้วยโมเดลที่มีชนิดข้อมูลที่เข้มงวด
+- **หลายเอนด์พอยต์**: เข้าถึงการ์ด เซ็ต ซีรีส์ และแอตทริบิวต์ต่างๆ ของการ์ด
+- **การกรองและการเรียงลำดับ**: สอบถาม API ด้วยตัวกรอง การเรียงลำดับ และการแบ่งหน้า
+- **รองรับหลายภาษา**: ดึงข้อมูลในภาษาต่างๆ
+- **ครอบคลุม API ทั้งหมด**: ครอบคลุมเอนด์พอยต์ทั้งหมดของ TCGdex API อย่างครบถ้วน
+
+## เอนด์พอยต์
+
+SDK มีเอนด์พอยต์เฉพาะสำหรับข้อมูลประเภทต่างๆ:
+
+```php
+$tcgdex = new TCGdex();
+
+// Main endpoints for core data
+$tcgdex->card          // Card information
+$tcgdex->set           // Card sets (e.g., "Darkness Ablaze")
+$tcgdex->serie         // Card series (e.g., "Sword & Shield")
+
+// Card attribute endpoints
+$tcgdex->rarity        // Card rarities
+$tcgdex->hp            // HP values
+$tcgdex->illustrator   // Card illustrators
+$tcgdex->category      // Card categories
+
+// Game mechanics endpoints
+$tcgdex->type          // Pokémon types
+$tcgdex->energyType    // Energy types
+$tcgdex->retreat       // Retreat costs
+$tcgdex->stage         // Evolution stages
+
+// Card details endpoints
+$tcgdex->variant        // Card variants (holo, reverse, etc.)
+$tcgdex->suffix         // Card suffixes
+$tcgdex->regulationMark // Regulation marks
+$tcgdex->dexId          // Pokédex IDs
+$tcgdex->trainerType    // Trainer card types
+```
+
+## การดึงข้อมูล
+
+### รับทรัพยากรเดียว
+
+```php
+// Get a card by its ID
+$card = $tcgdex->card->get('swsh3-136');
+
+// Get a set by its ID
+$set = $tcgdex->set->get('swsh3');
+
+// Get a card by its set code and local ID
+$card = $tcgdex->set->getCard('swsh3', '136');
+
+// Get a series by its ID
+$serie = $tcgdex->serie->get('swsh');
+```
+
+### แสดงรายการทรัพยากร
+
+```php
+// Get all cards
+$cards = $tcgdex->card->list();
+
+// Get all sets
+$sets = $tcgdex->set->list();
+
+// Get all series
+$series = $tcgdex->serie->list();
+
+// Get all Pokémon types
+$types = $tcgdex->type->list();
+```
+
+## การกรองด้วยตัวสร้างคำสั่งค้นหา
+
+คุณสามารถกรองผลลัพธ์โดยใช้ตัวสร้าง `Query`:
+
+```php
+use TCGdex\Query;
+
+// Create a new query
+$query = Query::create()
+    ->equal('type', 'Colorless')  // Filter by exact match
+    ->contains('name', 'Pikachu') // Filter by partial match
+    ->sort('hp', 'DESC')          // Sort by HP descending
+    ->paginate(1, 20);            // Get page 1 with 20 items per page
+
+// Use the query to get filtered results
+$filteredCards = $tcgdex->card->list($query);
+```
+
+เมธอดคำสั่งค้นหาที่ใช้ได้:
+
+```php
+// Basic filters
+$query->equal('field', 'value');      // Field equals value
+$query->contains('field', 'value');   // Field contains value
+
+// Sorting
+$query->sort('field', 'ASC');         // Sort ascending
+$query->sort('field', 'DESC');        // Sort descending
+
+// Pagination
+$query->paginate(2, 10);              // Page 2, 10 items per page
+```
+
+## การนำทางโมเดล
+
+ทรัพยากรมักอ้างอิงถึงทรัพยากรอื่น คุณสามารถนำทางระหว่างกันได้:
+
+```php
+// Get a card and navigate to its set
+$card = $tcgdex->card->get('swsh3-136');
+$setResume = $card->set;              // Get SetResume from card
+$fullSet = $setResume->toSet();       // Get full Set from SetResume
+
+// Get a series and navigate to its sets
+$serie = $tcgdex->serie->get('swsh');
+foreach ($serie->sets as $setResume) {
+    $fullSet = $setResume->toSet();
+    // Now you have access to all set data including cards
+    $cards = $fullSet->cards;
+}
+```
+
+## การรองรับภาษา
+
+SDK รองรับหลายภาษาสำหรับข้อมูลการ์ด:
+
+```php
+// English (default)
+$enTcgdex = new TCGdex();
+$enTcgdex = new TCGdex("en");
+
+// French
+$frTcgdex = new TCGdex("fr");
+
+// German
+$deTcgdex = new TCGdex("de");
+```
+
+[_รายการรหัสภาษาที่รองรับทั้งหมดดูได้ที่นี่_](https://github.com/tcgdex/cards-database/blob/master/interfaces.d.ts#L1-L5)
+
+<a id="custom-httpcache-configuration"></a>
+## การกำหนดค่า HTTP/แคชแบบกำหนดเอง
+
+SDK ใช้การอิมพลีเมนต์ PSR-16, PSR-17 และ PSR-18 สำหรับแคชและคำขอ HTTP คุณสามารถนำเสนอการอิมพลีเมนต์แบบกำหนดเองได้:
+
+```php
+// Set custom implementations
+use Psr\SimpleCache\CacheInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Client\ClientInterface;
+
+// Set custom cache
+TCGdex::$cache = /* PSR16 CacheInterface */;
+
+// Set custom HTTP factories
+TCGdex::$requestFactory = /* PSR17 RequestFactoryInterface */;
+TCGdex::$responseFactory = /* PSR17 ResponseFactoryInterface */;
+
+// Set custom HTTP client
+TCGdex::$client = /* PSR18 ClientInterface */;
+
+// Set cache TTL (in milliseconds)
+TCGdex::$ttl = 3600 * 1000; // 1 hour
+```
+
+## ทรัพยากร
+
+- [เอกสาร JSON REST API](/th/rest) - เอกสารอ้างอิง API พร้อมตัวอย่าง PHP SDK
+- [Packagist](https://packagist.org/packages/tcgdex/sdk)
+- [ซอร์สโค้ดบน GitHub](https://github.com/tcgdex/php-sdk)
+- [ชุมชน Discord](https://discord.gg/peACSRMZ7V)

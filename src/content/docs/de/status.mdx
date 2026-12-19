@@ -1,0 +1,70 @@
+---
+title: Status
+description: Echtzeitinformationen über den Übersetzungsfortschritt, den Fertigstellungsstatus und die Systemgesundheit der TCGdex-API
+hero:
+  tagline: Bleiben Sie über den Übersetzungsfortschritt unserer API und die Systemleistung auf dem Laufenden
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## API-Fortschritt
+
+Die TCGdex-API hat zum Ziel, jede Pokémon-TCG-Karte in allen Sprachen verfügbar zu machen, in denen sie offiziell veröffentlicht wurde. Unser Echtzeit-Status-Tracker unten zeigt unseren aktuellen Übersetzungsfortschritt in der gesamten Datenbank.
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="Übersetzungsstatus der TCGdex-API" style="max-width: 100%; width: 100%;" />
+</div>
+
+Diese Grafik zeigt den Prozentsatz der Karten mit vollständigen Daten in jeder unterstützten Sprache. Die API akzeptiert 18 unterstützte Sprachcodes mit unterschiedlichen Fertigstellungsgraden:
+
+- **Sprachen mit Kartendaten**: Englisch (`en`), Französisch (`fr`), Spanisch (`es`), Lateinamerikanisches Spanisch (`es-mx`), Italienisch (`it`), Portugiesisch (`pt`), Brasilianisches Portugiesisch (`pt-br`), Deutsch (`de`), Japanisch (`ja`), Koreanisch (`ko`), Traditionelles Chinesisch (`zh-tw`), Vereinfachtes Chinesisch (`zh-cn`), Indonesisch (`id`) und Thailändisch (`th`)
+- **Demnächst** (noch keine Karten): Europäisches Portugiesisch (`pt-pt`), Niederländisch (`nl`), Polnisch (`pl`) und Russisch (`ru`)
+
+Die Fertigstellungsgrade variieren je nach offiziellen Kartenveröffentlichungen in den einzelnen Sprachen und den verfügbaren Übersetzungsressourcen.
+
+Sie können alle Details direkt in der API unter https://api.tcgdex.net/status abrufen
+
+<Aside type="tip">
+  **Möchten Sie bei Übersetzungen helfen?**
+
+  Sie können dazu beitragen, indem Sie Übersetzungen zu Kartenobjekten hinzufügen, die derzeit Daten in mindestens einer Sprache enthalten. Weitere Übersetzungsdateien befinden sich im Verzeichnis `meta/translations` unseres [GitHub-Repositorys](https://github.com/tcgdex/cards-database).
+</Aside>
+
+## API-Verfügbarkeit
+
+Unsere Infrastruktur wird rund um die Uhr überwacht, um hohe Verfügbarkeit und Leistung zu gewährleisten. Die Statusmonitore unten bieten Echtzeitinformationen zu unseren Kerndiensten.
+
+### Kern-API-Dienst
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+Dieser Monitor verfolgt den Status unserer primären API-Endpunkte. Diese Endpunkte liefern die Kartendaten, Set-Informationen und weitere Kernfunktionen der API.
+
+
+### Asset-Bereitstellungsnetzwerk
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+Dieser Monitor verfolgt unser Asset-Bereitstellungsnetzwerk, das Kartenbilder, Setsymbole und weitere grafische Assets bereitstellt.
+
+
+## Mitmachen
+
+<CardGrid>
+  <LinkCard title="Treten Sie unserer Community bei" href="https://tcgdex.dev/discord" description="Diskutieren Sie über die API, melden Sie Probleme oder tragen Sie zu unserer wachsenden mehrsprachigen Datenbank bei" />
+
+  <LinkCard title="Datenqualität prüfen" href="https://github.com/tcgdex/cards-database/issues" description="Helfen Sie uns, hochwertige Daten zu pflegen, indem Sie Ungenauigkeiten oder fehlende Informationen melden" />
+
+  <LinkCard title="Unterstützen Sie das Projekt" href="https://github.com/sponsors/tcgdex" description="Die API ist kostenlos nutzbar, aber Hosting- und Entwicklungskosten sind real. Erwägen Sie, uns zu unterstützen!" />
+</CardGrid>

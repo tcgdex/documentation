@@ -1,0 +1,33 @@
+---
+title: 错误报告
+description: TCGdex API 遵循 RFC 9457 来格式化错误
+---
+
+TCGdex API 可能会根据您正在执行的操作返回不同类型的错误。错误使用 RFC 9457 问题详情 JSON 结构进行报告。
+
+RFC 9457 是一种标准化格式，用于在 HTTP API 响应中表达错误详情，使客户端更容易理解和处理错误。
+
+## 功能
+- **Content-Type:** 错误详情通过 JSON 正文传递，其中 `Content-Type` 为 `application/json; charset=utf-8`。
+- **Standard Attributes:** 文档包含多个标准化属性来描述问题：
+  - **`type`**: 标识问题类型的 URL。它同时也是指向该错误相关文档的链接。
+  - **`title`**: 问题类型的简短、人类可读摘要。
+  - **`status`**: HTTP 状态码。
+  - **`detail`**: 针对此问题特定发生情况、人类可读的说明。
+  {/* - **`instance`**: An indication on which instance of the server the error occured NOT USED currently */}
+
+## 示例
+使用 RFC 9457 的 JSON 响应示例如下：
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/v2/i-do-not-exists",
+	"method": "GET"
+}
+```
+
+有关 RFC 的更多详细信息，您可以阅读[完整的 RFC 9457 文档](https://www.rfc-editor.org/rfc/9457)。
+
+您还可以在下方查看 TCGdex API 特有的错误。

@@ -1,0 +1,70 @@
+---
+title: Статус
+description: Информация в реальном времени о ходе перевода, статусе завершения и состоянии системы API TCGdex
+hero:
+  tagline: Следите за ходом перевода нашего API и производительностью системы
+tableOfContents: true
+lastUpdated: false
+editUrl: true
+---
+
+import { Card, CardGrid, LinkCard, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Прогресс API
+
+API TCGdex стремится сделать каждую карту Pokémon TCG доступной на всех языках, на которых она официально выпускалась. Наш инструмент отслеживания статуса в реальном времени ниже показывает текущий ход перевода по всей базе данных.
+
+<div style="display: flex; justify-content: center; margin: 2rem 0;">
+  <img src="https://api.tcgdex.net/status/github.svg" alt="Статус перевода API TCGdex" style="max-width: 100%; width: 100%;" />
+</div>
+
+На этом графике показан процент карт с полными данными для каждого поддерживаемого языка. API принимает 18 поддерживаемых языковых кодов с разной степенью завершения:
+
+- **Языки с данными карт**: английский (`en`), французский (`fr`), испанский (`es`), испанский (Латинская Америка) (`es-mx`), итальянский (`it`), португальский (`pt`), бразильский португальский (`pt-br`), немецкий (`de`), японский (`ja`), корейский (`ko`), традиционный китайский (`zh-tw`), упрощённый китайский (`zh-cn`), индонезийский (`id`) и тайский (`th`)
+- **Скоро** (карт пока нет): европейский португальский (`pt-pt`), нидерландский (`nl`), польский (`pl`) и русский (`ru`)
+
+Степень завершения зависит от официальных выпусков карт на каждом языке и доступных ресурсов для перевода.
+
+Полную информацию можно получить непосредственно в API по адресу https://api.tcgdex.net/status
+
+<Aside type="tip">
+  **Хотите помочь с переводом?**
+
+  Вы можете внести свой вклад, добавив переводы к объектам карт, для которых в настоящее время есть данные хотя бы на одном языке. Дополнительные файлы переводов находятся в каталоге `meta/translations` нашего [репозитория GitHub](https://github.com/tcgdex/cards-database).
+</Aside>
+
+## Доступность API
+
+Наша инфраструктура круглосуточно отслеживается, чтобы обеспечить высокую доступность и производительность. Мониторы статуса ниже предоставляют информацию в реальном времени о наших основных сервисах.
+
+### Основной сервис API
+
+_[https://api.tcgdex.net](https://api.tcgdex.net/status)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-api"></script>
+</div>
+
+Этот монитор отслеживает статус наших основных конечных точек API. Эти конечные точки предоставляют данные карт, информацию о наборах и другие основные функции API.
+
+
+### Сеть доставки ресурсов
+
+_[https://assets.tcgdex.net](https://assets.tcgdex.net)_
+
+<div style="display: flex; justify-content: center; margin-bottom: 1.5rem; width: 100%;">
+  <script async src="https://status.tcgdex.dev/embed/monitor-net-tcgdex-api/js?bgc=transparent&locale=en&theme=dark&monitor=https://status.tcgdex.dev/embed/monitor-net-tcgdex-assets"></script>
+</div>
+
+Этот монитор отслеживает нашу сеть доставки ресурсов, которая предоставляет изображения карт, символы наборов и другие графические ресурсы.
+
+
+## Присоединяйтесь
+
+<CardGrid>
+  <LinkCard title="Присоединяйтесь к нашему сообществу" href="https://tcgdex.dev/discord" description="Обсуждайте API, сообщайте о проблемах или помогайте развивать нашу растущую многоязычную базу данных" />
+
+  <LinkCard title="Проверьте качество данных" href="https://github.com/tcgdex/cards-database/issues" description="Помогите нам поддерживать высокое качество данных, сообщая о неточностях или отсутствующей информации" />
+
+  <LinkCard title="Поддержите проект" href="https://github.com/sponsors/tcgdex" description="API бесплатно, но расходы на хостинг и разработку реальны. Подумайте о том, чтобы поддержать нас!" />
+</CardGrid>

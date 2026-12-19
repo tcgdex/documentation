@@ -1,0 +1,138 @@
+---
+title: 로컬 ID와 세트 ID로 카드 가져오기
+description: TCGdex REST API를 사용하여 세트 ID와 로컬 ID로 Pokémon TCG 카드를 가져오는 방법
+sidebar:
+  order: 6
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 요청
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$set = $tcgdex->fetchCard('136', 'swsh3');
+		```
+		_[PHP SDK 설정 방법 보기](/ko/sdks/php)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const set = await tcgdex.fetch('sets', 'swsh3', '136');
+		```
+		_[Javascript SDK 설정 방법 보기](/ko/sdks/javascript)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const set = await tcgdex.fetch('sets', 'swsh3', '136');
+		```
+		_[TypeScript SDK 설정 방법 보기](/ko/sdks/typescript)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		Card card = tcgdex.fetchCard("swsh3", "136");
+		```
+		_[Java SDK 설정 방법 보기](/ko/sdks/java)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val set = tcgdex.fetchCard("swsh3", "136")
+		```
+		_[Kotlin SDK 설정 방법 보기](/ko/sdks/kotlin)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/sets/swsh3/136
+		```
+		_[URL 준비 방법 보기](/ko/rest)_
+	</TabItem>
+</Tabs>
+
+## 응답
+
+### 200 응답
+
+요청은 [Card 객체](/ko/reference/card)를 반환합니다
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Feelin' Fine",
+		"effect": "Draw 3 cards."
+		},
+		{
+		"cost": [
+			"Colorless"
+		],
+		"name": "Tail Smash",
+		"effect": "Flip a coin. If tails, this attack does nothing.",
+		"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	}
+}
+```
+
+### 404 응답
+
+카드를 찾을 수 없습니다 :( RFC 9457 오류 응답이 반환됩니다(번역되지 않음)
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/sets/swsh3/136s",
+	"method": "GET"
+}
+```

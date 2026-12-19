@@ -1,0 +1,237 @@
+---
+title: Pemfilteran, Pengurutan & Paginasi
+description: Cara memfilter, mengurutkan, dan melakukan paginasi pada REST API
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+Sebagian besar endpoint yang mengembalikan array dapat memiliki informasi pemfilteran, pengurutan, dan paginasi yang ditambahkan pada query untuk membantu Anda membangun di atasnya
+
+## Pemfilteran
+
+Anda dapat menambahkan pemfilteran pada permintaan yang Anda buat; sistem akan memeriksa apakah bidang yang Anda periksa berisi elemen string atau angka yang ditentukan
+
+Struktur penulisannya seperti ini: `object.key=value`, mis.: `name=pikachu`
+
+### Contoh
+
+Permintaan:
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### Awalan
+
+Untuk memungkinkan cara yang lebih fleksibel dalam menggunakan API, Anda dapat menambahkan berbagai awalan pada filter untuk mengubah cara kerjanya.
+
+*Singkatnya: tabel di bawah ini merangkum cara kerjanya*
+
+| Nama | Awalan | Contoh | Hasil yang diharapkan |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| Filter Kesetaraan Lax | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | Elemen yang berisi nilai |
+| Filter Ketidaksetaraan Lax | `not:`, `notlike:` | `name=not:fu` | elemen yang tidak berisi nilai |
+| Filter Kesetaraan Ketat | `eq:` | `name=eq:Furret` | elemen dengan nilai persis |
+| Filter Perbedaan Ketat | `neq:` | `name=neq:Furret` | Elemen tanpa nilai persis |
+| Lebih Besar atau Sama Dengan | `gte:` | `hp=gte:50` | Elemen dengan nilai lebih besar atau sama dengan |
+| Lebih Kecil atau Sama Dengan | `lte:` | `hp=lte:50` | Elemen dengan nilai lebih kecil atau sama dengan |
+| Lebih Besar Dari | `gt:` | `hp=gt:50` | Elemen dengan nilai lebih besar dari |
+| Lebih Kecil Dari | `lt:` | `hp=lt:50` | Elemen dengan nilai lebih kecil dari |
+| Null | `null:` | `effect=null:` | Elemen tanpa nilai |
+| Bukan Null | `notnull:` | `effect=notnull:` | Elemen yang memiliki nilai |
+
+<detail>
+
+### Filter Kesetaraan Lax ` `, `like:`
+
+Ini adalah filter bawaan saat melakukan permintaan; ia melakukan pencarian lax pada bidang yang ditentukan, artinya memeriksa apakah input merupakan bagian dari elemen yang dicari. Pencarian ini juga tidak membedakan huruf besar dan kecil.
+
+mis.: `name=abo` atau `name=like:abo` — `name` mengandung `abo` di suatu tempat (dapat cocok dengan `Abomasnow` atau `Pumpkaboo`)
+
+Jika Anda menambahkan tanda bintang di awal dan/atau akhir, misalnya `name=*chu`, sistem akan memeriksa awal/akhir teks: `*chu` sama dengan `Pikachu` tetapi bukan `Pikachu on the Ball`, demikian pula `fu*` sama dengan `Furret` tetapi bukan `Stufful`
+
+### Filter Ketidaksetaraan Lax `not:`, `notlike:`
+
+Anda dapat membalik filter sebelumnya dengan mengubah awalan menjadi `not:` atau `notlike:`; filter ini akan menemukan hal-hal yang tidak cocok dengan cara yang sama seperti di atas.
+
+### Filter Kesetaraan Ketat `eq:`
+
+Menambahkan tanda sama dengan kedua `=` pada permintaan akan mencari nilai yang persis, bukan pencocokan lax bawaan
+
+`?name=eq:abo`
+
+<Aside type="caution" title="Peringatan">
+	dengan metode ini Anda tidak akan mencocokkan kartu `Charizard` menggunakan `charizard`!
+</Aside>
+
+
+### Filter Ketidaksetaraan Ketat `neq:`
+
+melakukan pemeriksaan kesetaraan ketat dan menghapus yang cocok.
+
+mis.: `name=neq:abo` — `name` **TIDAK BOLEH** sama dengan `abo`
+
+### Lebih Besar atau Sama Dengan `gte:`
+
+*hanya untuk angka*
+
+Memungkinkan Anda mendapatkan nilai yang lebih besar atau sama dengan input
+
+mis.: `hp=gte:10`
+
+### Lebih Kecil atau Sama Dengan `lte:`
+
+*hanya untuk angka*
+
+Memungkinkan Anda mendapatkan nilai yang lebih kecil atau sama dengan input
+
+`hp=lte:10`
+
+### Lebih Besar Dari `gt:`
+
+*hanya untuk angka*
+
+Memungkinkan Anda mendapatkan nilai yang lebih besar atau sama dengan input
+
+mis.: `hp=gt:10`
+
+### Lebih Kecil Dari `lt:`
+
+*hanya untuk angka*
+
+Memungkinkan Anda mendapatkan nilai yang lebih kecil atau sama dengan input
+
+`hp=lt:10`
+
+### null `null:`
+
+mis.: `effect=null:` kartu tidak memiliki efek
+
+*pastikan `:` telah diatur!*
+
+### bukan null `notnull:`
+
+mis.: `effect=notnull:` kartu memiliki efek
+
+*pastikan `:` telah diatur!*
+
+</detail>
+
+### Nilai Berganda `|`
+
+untuk beberapa bidang Anda dapat menambahkan beberapa nilai untuk dibandingkan.
+
+mis.: `name=eq:Furret|Pikachu` akan cocok dengan `Pikachu` maupun `Furret`
+
+
+
+## Pengurutan
+
+Pengurutan dilakukan secara bawaan di API bergantung pada array yang dikembalikan: `releaseDate > localId > id`
+
+Anda dapat menimpa algoritma pengurutan bawaan dengan menambahkan parameter pada permintaan Anda:
+
+| parameter query | nilai bawaan | nilai yang mungkin | deskripsi |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | kunci objek | mengubah bidang yang digunakan untuk mengurutkan (**HARUS** berupa nama salah satu bidang objek) |
+| `sort:order` | ASC | `ASC`, `DESC` | mengubah urutan yang dilakukan pada bidang |
+
+### Contoh
+
+Permintaan:
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## Paginasi
+
+Paginasi tidak dilakukan secara otomatis untuk mempercepat permintaan di pihak Anda.
+
+Anda tetap dapat menambahkannya kembali dengan menggunakan parameter query berikut:
+
+| parameter query | nilai bawaan | nilai yang mungkin | deskripsi |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | Angka | Menunjukkan halaman tempat Anda berada |
+| `pagination:itemsPerPage` | `100` (saat `pagination:page` diatur) | Angka | menunjukkan jumlah item yang ditampilkan pada setiap halaman |
+
+### Contoh
+
+Permintaan:
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+Respons:
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

@@ -1,0 +1,173 @@
+---
+title: Pokémon TCG 市場整合
+description: 透過 TCGdex 全面的 REST API，存取來自 Cardmarket 與 TCGplayer 的 Pokémon 卡牌價格資料。無需 API 金鑰 - 立即取得市場價格。
+sidebar:
+  order: 300
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: 每張 Pokémon 卡牌的即時市場價格
+  image:
+    dark: "../../../assets/markets-prices/providers.dark.png"
+    light: "../../../assets/markets-prices/providers.light.png"
+    alt: "TCGdex 供應商標誌（Cardmarket 與 TCGPlayer）"
+  actions:
+    - text: 開始使用
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: 檢視 API 範例
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components'
+
+TCGdex API 提供全面的 Pokémon 卡牌定價資料，直接取自全球最大的集換式卡牌交易市場。存取目前市場價值、歷史趨勢以及各變體的價格。
+
+## 什麼是市場定價資料？
+
+我們的定價系統彙整主要交易平台的市場資料，為您應用程式中的每張 Pokémon 卡牌提供準確且最新的估值。
+
+主要功能包括：
+
+- **即時定價**：在所有主要交易市場上每小時（TCGPlayer）至每日（Cardmarket）更新
+- **多種變體**：不同變體有各自定價（依供應商而定）
+- **歷史趨勢**：追蹤 1、7 及 30 天期間的價格變動（依供應商而定）
+- **全球涵蓋範圍**：資料來自 Cardmarket（歐洲）與 TCGplayer（北美）
+- **內嵌資料**：定價直接包含在卡牌回應中 - 無需個別端點
+
+## 可用的交易市場
+
+我們的 API 涵蓋全球兩大 Pokémon 卡牌交易市場：
+
+### 🏩 Cardmarket（歐洲）
+- **貨幣**：EUR
+- **涵蓋範圍**：歐洲最大的 TCG 交易市場
+- **更新頻率**：每日
+- **資料點**：目前平均值、趨勢、最低價以及 7/30 天歷史資料
+- **變體**：標準與閃卡專屬定價
+
+### 🏦 TCGplayer（北美）
+- **貨幣**：USD
+- **涵蓋範圍**：北美首屈一指的平台
+- **更新頻率**：每小時至每日
+- **資料點**：低、中、高、市場與直接定價
+- **變體**：一般、反轉閃卡與閃卡變體
+
+<a id="getting-started"></a>
+
+## 開始使用
+
+定價資料會自動包含在每張卡牌回應的 `pricing` 欄位中。無需額外設定或端點。
+
+<Aside type="caution">
+如果卡牌未在交易市場上架，該供應商的值會是 `null`。
+</Aside>
+
+### 快速入門範例
+
+<Card title="REST API">
+```http
+GET https://api.tcgdex.net/v2/en/cards/swsh3-136
+```
+
+回應會直接將定價資料包含在卡牌物件中：
+```json
+{
+  "id": "swsh3-136",
+  "name": "Furret",
+  "pricing": {
+    "cardmarket": { /* EUR pricing */ },
+    "tcgplayer": { /* USD pricing */ }
+  }
+}
+```
+</Card>
+
+<Card title="SDK 整合">
+```typescript
+import TCGdex from '@tcgdex/sdk'
+
+const tcgdex = new TCGdex('en')
+const card = await tcgdex.card.get('swsh3-136')
+
+// Access Cardmarket pricing (EUR)
+console.log(card.pricing.cardmarket.trend)
+console.log(card.pricing.cardmarket.avg30)
+
+// Access TCGplayer pricing (USD)
+console.log(card.pricing.tcgplayer['reverse-holofoil'].marketPrice)
+console.log(card.pricing.tcgplayer.normal.lowPrice)
+```
+</Card>
+
+<a id="api-examples"></a>
+
+## API 範例
+
+### 完整定價回應
+
+以下是[一般卡牌回應](/zh-tw/rest/card)中[定價資料](/zh-tw/reference/card#pricing)的樣貌：
+
+```json
+"pricing": {
+	"cardmarket": {
+		"updated": "2025-08-05T00:42:15.000Z",
+		"unit": "EUR",
+		"avg": 0.08,
+		"low": 0.02,
+		"trend": 0.08,
+		"avg1": 0.03,
+		"avg7": 0.08,
+		"avg30": 0.08,
+		"avg-holo": 0.27,
+		"low-holo": 0.03,
+		"trend-holo": 0.21,
+		"avg1-holo": 0.19,
+		"avg7-holo": 0.19,
+		"avg30-holo": 0.26
+	},
+	"tcgplayer": {
+		"updated": "2025-08-05T20:07:54.000Z",
+		"unit": "USD",
+		"normal": {
+			"lowPrice": 0.02,
+			"midPrice": 0.17,
+			"highPrice": 25.09,
+			"marketPrice": 0.09,
+			"directLowPrice": 0.04
+		},
+		"reverse-holofoil": {
+			"lowPrice": 0.09,
+			"midPrice": 0.26,
+			"highPrice": 5.17,
+			"marketPrice": 0.23,
+			"directLowPrice": 0.23
+		}
+	}
+```
+
+## 社群資源
+
+<CardGrid>
+  <LinkCard
+    href="/zh-tw/reference/card"
+    title="卡牌資料結構"
+    description="包含完整定價參考的卡牌物件參考"
+  />
+  <LinkCard
+    href="/zh-tw/rest/card"
+    title="卡牌 REST API 參考"
+    description="卡牌端點的 API 存取"
+  />
+  <LinkCard
+    href="/zh-tw/sdks"
+    title="官方 SDK"
+    description="使用我們的 SDK 實作以加快整合速度"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="加入我們的 Discord"
+    description="向我們的社群尋求定價整合的協助"
+  />
+</CardGrid>

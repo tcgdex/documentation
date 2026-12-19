@@ -1,0 +1,97 @@
+---
+title: การค้นหาการ์ด
+description: วิธีรับรายการการ์ด Pokémon TCG โดยใช้ REST API
+sidebar:
+  order: 3
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## คำขอ
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		$card = $tcgdex->card->list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		$cards = $tcgdex->card->list(Query::create()->equal('name', 'furret'));
+		```
+		_[ดูวิธีตั้งค่า SDK PHP](/th/sdks/php)_
+
+		_[เอกสารการกรองฉบับสมบูรณ์อยู่ที่นี่](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[ดูวิธีตั้งค่า Javascript SDK](/th/sdks/javascript)_
+
+		_[เอกสารการกรองฉบับสมบูรณ์อยู่ที่นี่](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		const card = await tcgdex.card.list();
+
+		// filter, sort & paginate the result (ex: find card where name is equal to furret)
+		const cards = await tcgdex.card.list(new Query().equal('name', 'furret'));
+		```
+		_[ดูวิธีตั้งค่า TypeScript SDK](/th/sdks/typescript)_
+
+		_[เอกสารการกรองฉบับสมบูรณ์อยู่ที่นี่](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		CardResume[] cards = tcgdex.fetchCards();
+		```
+		_[ดูวิธีตั้งค่า Java SDK](/th/sdks/java)_
+
+		_ขณะนี้ SDK ยังไม่รองรับ[การกรอง](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		val card = tcgdex.fetchCards()
+		```
+		_[ดูวิธีตั้งค่า Kotlin SDK](/th/sdks/kotlin)_
+
+		_ขณะนี้ SDK ยังไม่รองรับ[การกรอง](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/cards
+		```
+		_[ดูวิธีเตรียม URL ของคุณ](/th/rest)_
+
+		_[เอกสารการกรอง](/th/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## ตัวอย่างการตอบกลับ
+
+### การตอบกลับ 200
+
+คำขอจะส่งคืน[อาร์เรย์ของอ็อบเจ็กต์ `CardBrief`](/th/reference/card-brief)
+
+```json
+[
+	{
+		"id": "base4-1",
+		"localId": "1",
+		"name": "Alakazam",
+		"image": "https://assets.tcgdex.net/en/base/base4/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY99",
+		"localId": "XY99",
+		"name": "Aerodactyl Spirit Link",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY99"
+	}
+]
+```

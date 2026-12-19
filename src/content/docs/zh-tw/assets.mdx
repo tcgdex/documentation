@@ -1,0 +1,130 @@
+---
+title: 資源管理
+description: TCGdex API 內儲存資源的方式
+---
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components'
+
+當您嘗試從 API 取得圖片時，大多會得到一個結尾沒有副檔名的網址，如下所示。
+
+```url
+https://assets.tcgdex.net/en/swsh/swsh3/136
+```
+
+**這是正常的。**
+
+我們允許您自訂所需圖片的副檔名與品質 _(卡牌)_。
+
+<Tabs>
+	<TabItem label="卡牌">
+		對於 `cards`，網址可以依下列方式重建
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/136/{quality}.{extension}
+		```
+
+		其中 `{quality}` 會替換為 `high` 或 `low`
+
+		而 `{extension}` 會替換為 `png`、`webp` 或 `jpg`
+
+		_[詳見下方](#extension)_
+	</TabItem>
+
+	<TabItem label="符號/標誌">
+		對於 `symbols` 與 `logos`，網址可以依下列方式重建
+
+		```bash
+		https://assets.tcgdex.net/en/swsh/swsh3/symbol.{extension}
+		```
+
+		其中 `{extension}` 會替換為 `png`、`webp` 或 `jpg`
+
+		_[詳見下方](#extension)_
+	</TabItem>
+</Tabs>
+
+-----------
+
+部分 SDK 提供輔助工具，可輕鬆重建這些網址
+
+<Tabs>
+	<TabItem label="Kotlin">
+		在 `Card` 物件上
+
+		```kotlin
+			// get the final url
+			val url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			val image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		在 `Set` 物件上
+
+		```kotlin
+			// get the final url
+			val symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			val symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			val logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			val logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+
+	<TabItem label="Java">
+		在 `Card` 物件上
+
+		```java
+			// get the final url
+			String url = card.getImageUrl(Quality.HIGH, Extension.WEBP)
+			// you can even get the image directly
+			BufferedImage image = card.getImage(Quality.HIGH, Extension.WEBP)
+		```
+		在 `Set` 物件上
+
+		```java
+			// get the final url
+			String symbolURL = set.getSymbolUrl(Extension.WEBP)
+			// get the symbol image buffer directly
+			BufferedImage symbol = set.getSymbol(Extension.WEBP)
+
+			// get the final url
+			String logoURL = set.getLogoUrl(Extension.WEBP)
+			// get the logo image buffer directly
+			BufferedImage logo = set.getLogo(Extension.WEBP)
+		```
+	</TabItem>
+</Tabs>
+
+
+
+<a id="extension"></a>
+
+## 副檔名
+
+每項資源皆提供三種副檔名：
+- `png`：背景透明的卡牌
+- `jpg`：背景為黑色的卡牌 **(不建議)**
+- `webp`：比 png/jpg 更精簡、且支援透明背景的現代格式 **(建議)**
+
+<Aside type="tip">
+
+在網頁上顯示圖片時，強烈建議顯示 `webp` 圖片
+
+其他格式則應使用 `png`，以保留透明背景
+
+</Aside>
+
+## 品質
+
+每張卡牌圖片皆提供兩種品質等級：
+- `high`：以 600x825 格式取得圖片
+- `low`：以 245x337 格式取得圖片
+
+<Aside type="tip">
+
+當您想顯示大量尺寸不大的圖片時，請使用 `low`
+
+當圖片是主要焦點時，請使用 `high`
+
+</Aside>

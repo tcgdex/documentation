@@ -1,0 +1,237 @@
+---
+title: Filtern, Sortieren und Paginieren
+description: Wie Sie in der REST-API filtern, sortieren und paginieren
+sidebar:
+  order: 11
+---
+import { Aside } from '@astrojs/starlight/components'
+
+Bei den meisten Endpunkten, die Arrays zurückgeben, können der Abfrage Informationen zum Filtern, Sortieren und Paginieren hinzugefügt werden, um Ihnen die Arbeit mit ihnen zu erleichtern
+
+## Filtern
+
+Sie können der Anfrage, die Sie stellen, eine Filterung hinzufügen; dabei wird geprüft, ob das von Ihnen geprüfte Feld die definierte Zeichenkette oder Zahl enthält
+
+Die Konstruktion sieht so aus: `object.key=value`, z. B.: `name=pikachu`
+
+### Beispiel
+
+Anfrage:
+
+```
+https://api.tcgdex.net/v2/en/cards?name=pikachu
+```
+
+Antwort:
+
+```json
+[
+	{
+		"id": "basep-1",
+		"localId": "1",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/base/basep/1"
+	},
+	// ...
+	{
+		"id": "xyp-XY95",
+		"localId": "XY95",
+		"name": "Pikachu",
+		"image": "https://assets.tcgdex.net/en/xy/xyp/XY95"
+	}
+]
+```
+
+### Präfixe
+
+Damit die API flexibler genutzt werden kann, können Sie den Filtern verschiedene Präfixe hinzufügen, um ihre Funktionsweise zu ändern.
+
+*Kurz gesagt: Die folgende Tabelle fasst die Funktionsweise zusammen*
+
+| Name | Präfix | Beispiel | Erwartete Ausgabe |
+| -------------------------- | ------------------ | ------------------------------------- | ------------------------------------------ |
+| Laxer Gleichheitsfilter | ` `, `like:` | `name=fu`, `name=like:fu`, `name=fu*` | Elemente, die den Wert enthalten |
+| Laxer Ungleichheitsfilter | `not:`, `notlike:` | `name=not:fu` | Elemente, die den Wert nicht enthalten |
+| Strenger Gleichheitsfilter | `eq:` | `name=eq:Furret` | Elemente mit dem exakten Wert |
+| Strenger Ungleichheitsfilter | `neq:` | `name=neq:Furret` | Elemente ohne den exakten Wert |
+| Größer oder gleich | `gte:` | `hp=gte:50` | Elemente mit einem größeren oder gleichen Wert |
+| Kleiner oder gleich | `lte:` | `hp=lte:50` | Elemente mit einem kleineren oder gleichen Wert |
+| Größer als | `gt:` | `hp=gt:50` | Elemente mit einem größeren Wert |
+| Kleiner als | `lt:` | `hp=lt:50` | Elemente mit einem kleineren Wert |
+| Ist null | `null:` | `effect=null:` | Elemente ohne Wert |
+| Ist nicht null | `notnull:` | `effect=notnull:` | Elemente mit einem Wert |
+
+<detail>
+
+### Laxer Gleichheitsfilter ` `, `like:`
+
+Dies ist der Standardfilter bei einer Anfrage: Er führt eine laxe Suche im angegebenen Feld durch, das heißt, er prüft, ob die Eingabe Teil des gesuchten Elements ist. Außerdem wird die Groß-/Kleinschreibung nicht berücksichtigt.
+
+z. B.: `name=abo` oder `name=like:abo`; der `name` enthält irgendwo `abo` (kann auf `Abomasnow` oder `Pumpkaboo` passen)
+
+Wenn Sie am Anfang und/oder Ende ein Sternchen hinzufügen, z. B. `name=*chu`, wird der Anfang/das Ende des Textes geprüft: `*chu` entspricht `Pikachu`, aber nicht `Pikachu on the Ball`, ebenso entspricht `fu*` `Furret`, aber nicht `Stufful`
+
+### Laxer Ungleichheitsfilter `not:`, `notlike:`
+
+Sie können den vorherigen Filter umkehren, indem Sie das Präfix in `not:` oder `notlike:` ändern; er findet dann auf die gleiche Weise wie oben Elemente, die nicht übereinstimmen.
+
+### Strenger Gleichheitsfilter `eq:`
+
+Wenn Sie der Anfrage ein zweites Gleichheitszeichen `=` hinzufügen, wird nach dem exakten Wert anstelle der standardmäßigen laxen Übereinstimmung gesucht
+
+`?name=eq:abo`
+
+<Aside type="caution" title="Warnung">
+	Mit dieser Methode werden `Charizard`-Karten nicht mit `charizard` gefunden!
+</Aside>
+
+
+### Strenger Ungleichheitsfilter `neq:`
+
+führt eine strenge Gleichheitsprüfung durch und entfernt die Elemente, die übereinstimmen.
+
+z. B.: `name=neq:abo`; der `name` **DARF NICHT** gleich `abo` sein
+
+### Größer oder gleich `gte:`
+
+*nur für Zahlen*
+
+Ermöglicht Werte, die größer oder gleich der Eingabe sind
+
+z. B.: `hp=gte:10`
+
+### Kleiner oder gleich `lte:`
+
+*nur für Zahlen*
+
+Ermöglicht Werte, die kleiner oder gleich der Eingabe sind
+
+`hp=lte:10`
+
+### Größer als `gt:`
+
+*nur für Zahlen*
+
+Ermöglicht Werte, die größer oder gleich der Eingabe sind
+
+z. B.: `hp=gt:10`
+
+### Kleiner als `lt:`
+
+*nur für Zahlen*
+
+Ermöglicht Werte, die kleiner oder gleich der Eingabe sind
+
+`hp=lt:10`
+
+### ist null `null:`
+
+z. B.: `effect=null:` die Karte hat keinen Effekt
+
+*stellen Sie sicher, dass das `:` gesetzt ist!*
+
+### ist nicht null `notnull:`
+
+z. B.: `effect=notnull:` die Karte hat einen Effekt
+
+*stellen Sie sicher, dass das `:` gesetzt ist!*
+
+</detail>
+
+### Mehrere Werte `|`
+
+für einige Felder können Sie mehrere Werte zum Vergleichen hinzufügen.
+
+z. B.: `name=eq:Furret|Pikachu` entspricht sowohl `Pikachu` als auch `Furret`
+
+
+
+## Sortieren
+
+Die Sortierung erfolgt in der API standardmäßig abhängig vom zurückgegebenen Array: `releaseDate > localId > id`
+
+Sie können den standardmäßigen Sortieralgorithmus überschreiben, indem Sie Parameter zu Ihrer Anfrage hinzufügen:
+
+| Abfrageparameter | Standardwert | Mögliche Werte | Beschreibung |
+| --------------- | -------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `sort:field` | releaseDate > localId > id | Schlüssel des Objekts | ändert das zum Sortieren verwendete Feld (**MUSS** der Name eines Felds des Objekts sein) |
+| `sort:order` | ASC | `ASC`, `DESC` | ändert die auf das Feld angewandte Reihenfolge |
+
+### Beispiel
+
+Anfrage:
+
+```
+https://api.tcgdex.net/v2/en/sets?sort:field=name&sort:order=DESC
+```
+
+Antwort:
+
+```json
+[
+	{
+		"id": "sma",
+		"name": "Yellow A Alternate",
+		"symbol": "https://assets.tcgdex.net/univ/sm/sma/symbol",
+		"cardCount": {
+			"total": 94,
+			"official": 94
+		}
+	},
+	// ...
+	{
+		"id": "sv03.5",
+		"name": "151",
+		"logo": "https://assets.tcgdex.net/en/sv/sv03.5/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv03.5/symbol",
+		"cardCount": {
+			"total": 207,
+			"official": 165
+		}
+	}
+]
+```
+
+## Paginierung
+
+Die Paginierung erfolgt nicht automatisch, um Anfragen auf Ihrer Seite zu beschleunigen.
+
+Sie können sie dennoch wieder hinzufügen, indem Sie die folgenden Abfrageparameter verwenden:
+
+| Abfrageparameter | Standardwert | Mögliche Werte | Beschreibung |
+| ------------------------- | ------------------------------------- | --------------- | ---------------------------------------------------- |
+| `pagination:page` | `1` | Zahl | Gibt an, auf welcher Seite Sie sich befinden |
+| `pagination:itemsPerPage` | `100` (wenn `pagination:page` gesetzt ist) | Zahl | gibt die Anzahl der auf jeder Seite angezeigten Elemente an |
+
+### Beispiel
+
+Anfrage:
+
+```
+https://api.tcgdex.net/v2/en/sets?pagination:page=3&pagination:itemsPerPage=2
+```
+
+Antwort:
+
+```json
+[
+	{
+		"id": "base3",
+		"name": "Fossil",
+		"logo": "https://assets.tcgdex.net/en/base/base3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/base/base3/symbol",
+		"cardCount": {
+			"total": 62,
+			"official": 62
+		}
+	},
+	{
+		"id": "jumbo",
+		"name": "Jumbo cards",
+		"cardCount": {
+			"total": 160,
+			"official": 160
+		}
+	}
+]
+```

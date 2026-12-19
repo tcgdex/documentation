@@ -1,6 +1,6 @@
 ---
-title: Obtenir une carte avec son ID local et l'ID de set
-description: Comment obtenir une carte Pokemon TCG avec son ID de set et ID local en utilisant l'API REST de TCGdex
+title: Obtenir une carte avec son ID local et l'ID de son ensemble
+description: Comment obtenir une carte Pokémon TCG avec l'ID de son ensemble et son ID local à l'aide de l'API REST TCGdex
 sidebar:
   order: 6
 ---
@@ -13,42 +13,42 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 		```php
 		$set = $tcgdex->fetchCard('136', 'swsh3');
 		```
-		_[Voir comment configurer le SDK PHP](/sdks/php)_
+		_[Voir comment configurer le SDK PHP](/fr/sdks/php)_
 	</TabItem>
 
 	<TabItem label="Javascript">
 		```javascript
 		const set = await tcgdex.fetch('sets', 'swsh3', '136');
 		```
-		_[Voir comment configurer le SDK Javascript](/sdks/javascript)_
+		_[Voir comment configurer le SDK Javascript](/fr/sdks/javascript)_
 	</TabItem>
 
 	<TabItem label="Typescript">
 		```typescript
 		const set = await tcgdex.fetch('sets', 'swsh3', '136');
 		```
-		_[Voir comment configurer le SDK Typescript](/sdks/typescript)_
+		_[Voir comment configurer le SDK TypeScript](/fr/sdks/typescript)_
 	</TabItem>
 
 	<TabItem label="Java">
 		```java
-		Set set = tcgdex.fetchCard("swsh3", "136");
+		Card card = tcgdex.fetchCard("swsh3", "136");
 		```
-		_[Voir comment configurer le SDK Java](/sdks/java)_
+		_[Voir comment configurer le SDK Java](/fr/sdks/java)_
 	</TabItem>
 
 	<TabItem label="Kotlin">
 		```kotlin
 		val set = tcgdex.fetchCard("swsh3", "136")
 		```
-		_[Voir comment configurer le SDK Kotlin](/sdks/kotlin)_
+		_[Voir comment configurer le SDK Kotlin](/fr/sdks/kotlin)_
 	</TabItem>
 
 	<TabItem label="cURL">
 		```
-		https://api.tcgdex.net/v2/fr/sets/swsh3/136
+		https://api.tcgdex.net/v2/en/sets/swsh3/136
 		```
-		_[Voir comment préparer vos URLs](/rest)_
+		_[Voir comment préparer vos URLs](/fr/rest)_
 	</TabItem>
 </Tabs>
 
@@ -56,7 +56,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components'
 
 ### Réponse 200
 
-La requête renvoie [un objet Carte](/reference/card)
+La requête renvoie [un objet Card](/fr/reference/card)
 
 ```json
 {
@@ -65,7 +65,7 @@ La requête renvoie [un objet Carte](/reference/card)
 	"illustrator": "tetsuya koizumi",
 	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
 	"localId": "136",
-	"name": "Fouinar",
+	"name": "Furret",
 	"rarity": "Uncommon",
 	"set": {
 		"cardCount": {
@@ -74,7 +74,7 @@ La requête renvoie [un objet Carte](/reference/card)
 		},
 		"id": "swsh3",
 		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
-		"name": "Épée et Bouclier – Ténèbres Embrasées",
+		"name": "Darkness Ablaze",
 		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
 	},
 	"variants": {
@@ -86,38 +86,38 @@ La requête renvoie [un objet Carte](/reference/card)
 	},
 	"hp": 110,
 	"types": [
-		"Incolore"
+		"Colorless"
 	],
-	"evolveFrom": "Fouinette",
-	"description": "Il fabrique un nid adapté à son corps long et mince. Le nid est impossible à pénétrer pour les autres Pokémon.",
-	"stage": "Niveau 1",
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
 	"attacks": [
 		{
 		"cost": [
-			"Incolore"
+			"Colorless"
 		],
-		"name": "Je me sens bien",
-		"effect": "Piochez 3 cartes."
+		"name": "Feelin' Fine",
+		"effect": "Draw 3 cards."
 		},
 		{
 		"cost": [
-			"Incolore"
+			"Colorless"
 		],
-		"name": "Coup de queue",
-		"effect": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+		"name": "Tail Smash",
+		"effect": "Flip a coin. If tails, this attack does nothing.",
 		"damage": 90
 		}
 	],
 	"weaknesses": [
 		{
-			"type": "Combat",
+			"type": "Fighting",
 			"value": "×2"
 		}
 	],
 	"retreat": 1,
 	"regulationMark": "D",
 	"legal": {
-		"standard": true,
+		"standard": false,
 		"expanded": true
 	}
 }
@@ -125,10 +125,14 @@ La requête renvoie [un objet Carte](/reference/card)
 
 ### Réponse 404
 
-La carte n'a pas été trouvée :( cela renverra un message d'erreur global (non traduit)
+La carte n'a pas été trouvée :( elle renverra une réponse d'erreur RFC 9457 (non traduite)
 
 ```json
 {
-	"error": "Endpoint or id not found"
+	"type": "https://tcgdex.dev/errors/not-found",
+	"title": "The resource you are trying to reach does not exists",
+	"status": 404,
+	"endpoint": "/en/sets/swsh3/136s",
+	"method": "GET"
 }
 ```

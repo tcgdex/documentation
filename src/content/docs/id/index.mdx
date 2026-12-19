@@ -1,0 +1,96 @@
+---
+title: API Pokémon TCG Multibahasa
+description: TCGdex adalah API multibahasa untuk Pokémon TCG, dengan data terperinci tentang kartu, set, dan lainnya, serta akses mudah melalui API REST/GraphQL dan berbagai SDK.
+# template: splash
+head:
+  - tag: meta
+    attrs:
+      property: "og:title"
+      content: "API Pokémon TCG Multibahasa - TCGdex API"
+hero:
+  tagline: Semua informasi dari kartu Anda tersedia secara bebas dan open source!
+  image:
+    dark: "../../../assets/furret_dark.png"
+    light: "../../../assets/furret_light.png"
+    alt: Kartu Pokémon TCG yang menampilkan Furret digabungkan dengan representasi JSON-nya
+  actions:
+    - text: Coba dengan SDK
+      link: /id/sdks
+      icon: right-arrow
+      variant: primary
+    - text: Periksa endpoint
+      link: /id/rest
+      variant: minimal
+tableOfContents: false
+lastUpdated: false
+editUrl: false
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<a id="whats-available"></a>
+
+## Yang tersedia
+
+<CardGrid stagger>
+	<Card title="18 bahasa didukung" icon="heart">
+		API menerima **18** kode bahasa, dengan tingkat kelengkapan yang berbeda-beda!
+
+		**Bahasa dengan data kartu** :
+			- Inggris, Prancis, Spanyol, Spanyol Amerika Latin (`es-mx`)
+			- Italia, Portugis, Portugis Brasil, Jerman
+			- Jepang, Korea, Tionghoa (Tradisional), Tionghoa (Sederhana), Indonesia, Thailand
+
+		**Segera hadir** :
+			- Portugis (Portugal), Belanda, Polandia, Rusia
+
+		*catatan: setiap bahasa memiliki tingkat kelengkapan berbeda; [periksa status proyek di sini](/id/status)*
+	</Card>
+	<Card title="API REST JSON" icon="add-document">
+		[API REST JSON berfitur lengkap](/id/rest) untuk mendapatkan informasi kartu apa pun
+
+		- Endpoint [Kartu](/id/rest/cards)
+		- Endpoint [Set](/id/rest/sets)
+		- Endpoint [Seri](/id/rest/series)
+		- Endpoint bidang [Kartu](/id/rest/other-fields)
+
+		Pemfilteran dan paginasi juga didukung untuk operasi daftar
+
+		Beberapa SDK tersedia untuk membantu Anda memulai :
+		- [Java](/id/sdks/java)/[Kotlin](/id/sdks/kotlin)
+		- [PHP](/id/sdks/php)
+		- [JavaScript](/id/sdks/javascript)/[TypeScript](/id/sdks/typescript)
+		- [Python](/id/sdks/python)
+		- [Rust](/id/sdks/rust)
+	</Card>
+	<Card title="API GraphQL" icon="setting">
+	[API GraphQL](/id/graphql) memungkinkan Anda membuat permintaan sendiri
+		- `Card` dan `Cards` untuk mengambil kartu
+		- `Set` dan `Sets` untuk mengambil set
+		- `Serie` dan `Series` untuk mengambil seri
+
+		Kueri mendukung pemfilteran dan paginasi
+	</Card>
+	<Card title="Integrasi TCG Pocket" icon="rocket">
+		Akses data kartu Pokémon yang bekerja mulus dengan TCG Pocket.
+
+		- Informasi dan statistik kartu lengkap
+		- Gambar kartu berkualitas tinggi
+		- Detail set dan seri
+		- Dukungan untuk semua 9 bahasa TCG Pocket
+		- Periksa kartu mana yang ada di Booster mana
+
+		Lihat [Integrasi TCG Pocket](/id/tcg-pocket) kami untuk mempelajari lebih lanjut.
+	</Card>
+</CardGrid>
+
+<a id="want-to-help-the-community--join-us"></a>
+
+## Ingin membantu komunitas? Bergabunglah dengan kami!
+
+<CardGrid>
+	<LinkCard target="_blank" href="https://tcgdex.dev/discord" title="Gabung ke Discord kami" description="Discord adalah cara komunikasi utama kami antaranggota komunitas" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Beri bintang pada repositori!" description="Bantu repositori kami pergi ke bulan dengan memberinya bintang di GitHub" />
+	<LinkCard target="_blank" href="https://github.com/tcgdex/cards-database" title="Berkontribusi" description="Berkontribusi akan membantu Anda dan anggota komunitas lainnya" />
+	<LinkCard target="_blank" href="https://github.com/sponsors/tcgdex" title="Sponsori proyek" description="API mahal untuk dijalankan, ditambah lagi Anda mendapatkan imbalan atas investasi Anda :D" />
+</CardGrid>

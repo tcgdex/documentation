@@ -1,0 +1,26 @@
+---
+title: 일반 오류
+description: TCGdex API 서버에 잘못된 동작이 발생했습니다
+---
+
+이 오류는 서버가 잘못된 동작을 하여 요청이 중단되었음을 의미합니다.
+
+여러 가지 원인이 있을 수 있지만, 이 오류는 [Discord 지원 채널](https://discord.gg/KUEH6hexMs)이나 [GitHub 이슈](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)에 보고해야 합니다.
+
+## 상태 코드
+
+### 500
+
+일반 서버 오류
+
+## 예시
+
+```json
+{
+	"type": "https://tcgdex.dev/errors/general",
+	"title": "An unknown error occured, please contact a developper with this message",
+	"status": 500,
+	"endpoint": "/en/cards",
+	"method": "GET"
+}
+```

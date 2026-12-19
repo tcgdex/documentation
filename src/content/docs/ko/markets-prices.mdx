@@ -1,0 +1,173 @@
+---
+title: Pokémon TCG 마켓 연동
+description: TCGdex의 포괄적인 REST API로 Cardmarket 및 TCGplayer의 Pokémon 카드 가격 데이터에 액세스하세요. API 키가 필요 없습니다 - 시장 가격을 즉시 확인하세요.
+sidebar:
+  order: 300
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: 모든 Pokémon 카드의 실시간 시장 가격
+  image:
+    dark: "../../../assets/markets-prices/providers.dark.png"
+    light: "../../../assets/markets-prices/providers.light.png"
+    alt: "TCGdex 제공업체 로고(Cardmarket 및 TCGPlayer)"
+  actions:
+    - text: 시작하기
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: API 예제 보기
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components'
+
+TCGdex API는 세계 최대 트레이딩 카드 마켓플레이스에서 직접 수집한 Pokémon 카드의 포괄적인 가격 데이터를 제공합니다. 현재 시장 가치, 과거 추세 및 변형별 가격에 액세스하세요.
+
+## 시장 가격 데이터란 무엇인가요?
+
+저희 가격 시스템은 주요 거래 플랫폼의 시장 데이터를 집계하여 애플리케이션에서 모든 Pokémon 카드에 대한 정확하고 최신 평가를 제공합니다.
+
+주요 기능:
+
+- **실시간 가격**: 모든 주요 마켓플레이스에서 매시간(TCGPlayer)에서 매일(Cardmarket) 단위로 업데이트
+- **다양한 변형**: 변형별로 별도 가격 제공(제공업체에 따라 다름)
+- **과거 추세**: 1일, 7일, 30일 기간의 가격 변동 추적(제공업체에 따라 다름)
+- **글로벌 커버리지**: Cardmarket(유럽) 및 TCGplayer(북미) 데이터
+- **내장 데이터**: 가격이 카드 응답에 직접 포함됩니다 - 별도 엔드포인트 불필요
+
+## 사용 가능한 마켓플레이스
+
+저희 API는 전 세계에서 가장 큰 두 Pokémon 카드 마켓플레이스를 지원합니다:
+
+### 🏩 Cardmarket(유럽)
+- **통화**: EUR
+- **커버리지**: 유럽 최대 TCG 마켓플레이스
+- **업데이트 빈도**: 매일
+- **데이터 포인트**: 현재 평균, 추세, 최저가 및 7/30일 이력 데이터
+- **변형**: 일반 및 홀로 전용 가격
+
+### 🏦 TCGplayer(북미)
+- **통화**: USD
+- **커버리지**: 북미 선도 플랫폼
+- **업데이트 빈도**: 매시간에서 매일
+- **데이터 포인트**: 낮음, 중간, 높음, 시장 및 직접 가격
+- **변형**: 일반, 리버스 홀로 및 홀로 변형
+
+<a id="getting-started"></a>
+
+## 시작하기
+
+가격 데이터는 모든 카드 응답에 `pricing` 필드로 자동 포함됩니다. 추가 설정이나 엔드포인트가 필요하지 않습니다.
+
+<Aside type="caution">
+카드가 마켓플레이스에 등록되어 있지 않으면 해당 제공업체의 값은 `null`입니다.
+</Aside>
+
+### 빠른 시작 예제
+
+<Card title="REST API">
+```http
+GET https://api.tcgdex.net/v2/en/cards/swsh3-136
+```
+
+응답에는 가격 데이터가 카드 객체에 직접 포함됩니다:
+```json
+{
+  "id": "swsh3-136",
+  "name": "Furret",
+  "pricing": {
+    "cardmarket": { /* EUR pricing */ },
+    "tcgplayer": { /* USD pricing */ }
+  }
+}
+```
+</Card>
+
+<Card title="SDK 연동">
+```typescript
+import TCGdex from '@tcgdex/sdk'
+
+const tcgdex = new TCGdex('en')
+const card = await tcgdex.card.get('swsh3-136')
+
+// Access Cardmarket pricing (EUR)
+console.log(card.pricing.cardmarket.trend)
+console.log(card.pricing.cardmarket.avg30)
+
+// Access TCGplayer pricing (USD)
+console.log(card.pricing.tcgplayer['reverse-holofoil'].marketPrice)
+console.log(card.pricing.tcgplayer.normal.lowPrice)
+```
+</Card>
+
+<a id="api-examples"></a>
+
+## API 예제
+
+### 전체 가격 응답
+
+[일반적인 카드 응답](/ko/rest/card)에서 [가격 데이터](/ko/reference/card#pricing)가 어떻게 보이는지 확인하세요:
+
+```json
+"pricing": {
+	"cardmarket": {
+		"updated": "2025-08-05T00:42:15.000Z",
+		"unit": "EUR",
+		"avg": 0.08,
+		"low": 0.02,
+		"trend": 0.08,
+		"avg1": 0.03,
+		"avg7": 0.08,
+		"avg30": 0.08,
+		"avg-holo": 0.27,
+		"low-holo": 0.03,
+		"trend-holo": 0.21,
+		"avg1-holo": 0.19,
+		"avg7-holo": 0.19,
+		"avg30-holo": 0.26
+	},
+	"tcgplayer": {
+		"updated": "2025-08-05T20:07:54.000Z",
+		"unit": "USD",
+		"normal": {
+			"lowPrice": 0.02,
+			"midPrice": 0.17,
+			"highPrice": 25.09,
+			"marketPrice": 0.09,
+			"directLowPrice": 0.04
+		},
+		"reverse-holofoil": {
+			"lowPrice": 0.09,
+			"midPrice": 0.26,
+			"highPrice": 5.17,
+			"marketPrice": 0.23,
+			"directLowPrice": 0.23
+		}
+	}
+```
+
+## 커뮤니티 리소스
+
+<CardGrid>
+  <LinkCard
+    href="/ko/reference/card"
+    title="카드 데이터 구조"
+    description="전체 가격 참조가 포함된 카드 객체 참조"
+  />
+  <LinkCard
+    href="/ko/rest/card"
+    title="카드 REST API 참조"
+    description="카드 엔드포인트에 대한 API 액세스"
+  />
+  <LinkCard
+    href="/ko/sdks"
+    title="공식 SDK"
+    description="더 빠른 연동을 위해 자체 SDK 구현을 사용하세요"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="디스코드에 참여하기"
+    description="커뮤니티에서 가격 연동 관련 도움을 받으세요"
+  />
+</CardGrid>

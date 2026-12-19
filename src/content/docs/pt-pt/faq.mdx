@@ -1,0 +1,133 @@
+---
+title: Perguntas frequentes
+description: Respostas às perguntas mais comuns sobre a API TCGdex — preços, variantes, imagens e contribuição de dados.
+sidebar:
+  order: 500
+lastUpdated: true
+editUrl: true
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+## Preços
+
+<Aside type="note">
+  As cartas podem incluir um campo opcional `variants_detailed` que descreve cada variante conhecida da carta, incluindo o respetivo tipo, subtipo opcional, selo, foil e os IDs de mercado de cada variante com os seus preços. Só está presente quando existem dados detalhados de variantes disponíveis. A cobertura e a exatidão destes IDs de mercado continuam a melhorar à medida que os dados são ligados, e não é necessária qualquer ação da sua parte.
+</Aside>
+
+### Porque é que algumas cartas não mostram dados de preços?
+
+Nem todas as cartas estão listadas na Cardmarket ou na TCGPlayer. Os casos mais comuns são:
+
+- **Cartas EX / Full Art de conjuntos antigos** (era BW, era HGSS) — muitas delas não têm anúncios individuais em nenhum dos dois mercados, pelo que a entrada desse fornecedor (`pricing.cardmarket` ou `pricing.tcgplayer`) é `null`.
+- **Lançamentos muito recentes** — as cartas novas podem ainda não ter atividade de mercado suficiente para aparecer nos nossos feeds de preços.
+- **Exclusivos regionais** — as cartas lançadas apenas em certos mercados podem aparecer apenas num fornecedor, ou em nenhum.
+
+Cada resposta de carta inclui um objeto `pricing` com as chaves `cardmarket` e `tcgplayer`. Se um fornecedor não tiver dados para uma carta, o seu valor é `null` em vez de o objeto `pricing` inteiro ser omitido. A cobertura irá melhorar à medida que os dados dos mercados forem ligados.
+
+### Porque é que uma carta normal mostra o mesmo preço do que a sua Ilustração Rara Especial?
+
+Os preços são associados aos anúncios da Cardmarket e da TCGPlayer através dos IDs das cartas, e `variants_detailed` (quando presente) armazena IDs de mercado explícitos por variante. Em alguns casos, duas impressões diferentes do mesmo Pokémon podem ainda acabar associadas ao mesmo anúncio externo — fazendo com que mostrem preços idênticos.
+
+Trate com alguma cautela os preços de cartas que partilham um nome de Pokémon entre raridades e comunique discrepâncias específicas se as encontrar.
+
+### Porque é que alguns IDs da Cardmarket ou da TCGPlayer estão errados?
+
+Cada entrada de `variants_detailed` pode conter os seus próprios IDs `thirdParty` explícitos para a Cardmarket e a TCGPlayer, e os preços são resolvidos por variante quando disponíveis. Se uma variante específica ainda tiver um ID de mercado incorreto ou em falta, pode comunicá-lo através do [Discord](https://tcgdex.dev/discord) ou de uma [issue no GitHub](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A).
+
+---
+
+## Variantes e dados de cartas
+
+<Aside type="note">
+  Cada carta inclui um objeto `variants` e pode incluir um array opcional `variants_detailed`. Quando presente, `variants_detailed` fornece informações mais detalhadas por variante, incluindo o tipo de variante, subtipo/selo/foil/tamanho opcionais, IDs de mercado e preços por variante; o servidor omite-o quando não existem dados detalhados de variantes disponíveis.
+</Aside>
+
+### Como funcionam as variantes normal / reverse / holo?
+
+Atualmente, cada objeto de carta contém um campo `variants` que descreve quais as impressões que se sabe existirem:
+
+```json
+"variants": {
+  "normal": true,
+  "reverse": true,
+  "holo": false,
+  "firstEdition": false,
+  "wPromo": false
+}
+```
+
+Um valor `true` significa que essa impressão se sabe existir. Quando presente, o array `variants_detailed` amplia isto ao incluir IDs específicos de cada mercado e preços para cada variante, permitindo pesquisas de preços e dados mais precisas.
+
+Se uma variante estiver a mostrar dados claramente incorretos para um conjunto específico (por exemplo, as variantes de Ascended Heroes), pode comunicá-lo através do [Discord](https://tcgdex.dev/discord) ou de uma [issue no GitHub](https://github.com/tcgdex/cards-database/issues), embora muitos problemas conhecidos já estejam registados no âmbito das melhorias em curso.
+
+### Porque é que falta uma carta num conjunto ou mostra um ID local errado?
+
+Os dados das cartas são mantidos pela comunidade. Se notar uma carta em falta ou um `localId` incorreto, pode contribuir com uma correção diretamente no [repositório cards database](https://github.com/tcgdex/cards-database).
+
+---
+
+## Imagens
+
+### Porque é que faltam algumas imagens de cartas?
+
+As imagens das cartas estão alojadas separadamente dos dados das cartas. O URL de uma imagem estará presente na resposta da API quando a imagem tiver sido contribuída e processada. Se uma carta não tiver um campo `image`, a imagem ainda não foi adicionada à base de dados.
+
+### Como posso contribuir com uma imagem de carta em falta?
+
+De momento, as contribuições de imagens são geridas através da [comunidade Discord](https://tcgdex.dev/discord). Contacte-nos por lá e um mantenedor irá orientá-lo ao longo do processo.
+
+<Aside type="tip">
+  Ao contribuir com imagens, são preferíveis digitalizações de alta resolução em formato PNG ou WebP. Consulte a [documentação de Assets](/pt-pt/assets) para obter detalhes sobre como os URLs de imagens estão estruturados.
+</Aside>
+
+### Porque é que um URL de imagem não tem extensão de ficheiro?
+
+Isto é intencional — consulte a página [Gestão de Assets](/pt-pt/assets) para uma explicação completa. Cabe-lhe acrescentar a qualidade e a extensão:
+
+```
+https://assets.tcgdex.net/en/swsh/swsh3/136/high.webp
+https://assets.tcgdex.net/en/swsh/swsh3/136/low.png
+```
+
+---
+
+## Contribuição e denúncia de problemas
+
+### Como denuncio dados incorretos?
+
+- **Discord** — a forma mais rápida de obter uma resposta: [tcgdex.dev/discord](https://tcgdex.dev/discord)
+- **GitHub Issues** — para bugs e erros de dados: [issues do cards-database](https://github.com/tcgdex/cards-database/issues/new?assignees=&labels=issue%2Cserver&projects=&template=api-issue.yml&title=issue%3A)
+
+Inclua o ID da carta afetada (por exemplo, `bw10-99`) e uma descrição do que está errado e de qual deverá ser o valor correto.
+
+### Como posso contribuir com dados de cartas ou traduções?
+
+A base de dados de cartas é open source. Pode submeter pull requests para adicionar cartas em falta, corrigir dados ou adicionar traduções:
+
+<CardGrid>
+  <LinkCard href="https://github.com/tcgdex/cards-database" title="cards-database no GitHub" description="O repositório principal de todos os dados de cartas e traduções" />
+  <LinkCard href="https://tcgdex.dev/discord" title="Junte-se ao nosso Discord" description="Faça perguntas e obtenha ajuda antes de contribuir" />
+</CardGrid>
+
+Os ficheiros de tradução encontram-se no diretório `meta/translations` do repositório.
+
+---
+
+## Perguntas gerais sobre a API
+
+### É necessária autenticação?
+
+Não. A API TCGdex é gratuita e não requer qualquer chave de API.
+
+### Existem limites de taxa?
+
+Não existem limites rígidos publicados, mas pedimos-lhe que seja considerado. Para necessidades de dados em massa, guarde as respostas em cache localmente em vez de obter repetidamente os mesmos dados.
+
+### Que formatos suporta a API?
+
+A API REST devolve JSON. Está também disponível uma [API GraphQL](/pt-pt/graphql) para consultas mais flexíveis.
+
+### Que idiomas são suportados?
+
+A API aceita 18 códigos de idioma: inglês (`en`), francês (`fr`), espanhol (`es`), espanhol da América Latina (`es-mx`), italiano (`it`), português (`pt`), português do Brasil (`pt-br`), português europeu (`pt-pt`), alemão (`de`), neerlandês (`nl`), polaco (`pl`), russo (`ru`), japonês (`ja`), coreano (`ko`), chinês tradicional (`zh-tw`), indonésio (`id`), tailandês (`th`) e chinês simplificado (`zh-cn`). Os dados de cartas ainda não estão disponíveis para `pt-pt`, `nl`, `pl` ou `ru`; consulte a [página de estado do projeto](/pt-pt/status) para conhecer os níveis de conclusão atuais por idioma.

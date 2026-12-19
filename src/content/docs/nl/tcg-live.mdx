@@ -1,0 +1,302 @@
+---
+title: Integratie van Pokémon TCG Live
+description: Gebruik de TCGdex-API om toegang te krijgen tot Pokémon-kaartgegevens voor TCG Live-toepassingen. Query kaarten uit fysieke TCG-series met uitgebreide filter- en zoekmogelijkheden.
+sidebar:
+  order: 850
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: Krijg toegang tot Pokémon-kaartgegevens voor TCG Live-toepassingen
+  image:
+    file: "../../../assets/tcg-live/logo.png"
+    alt: "Logo van Pokémon TCG Live"
+  actions:
+    - text: Aan de slag
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: Voorbeelden bekijken
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+De TCGdex-API biedt toegang tot alle Pokémon-kaarten die beschikbaar zijn in Pokémon TCG Live.
+
+## Wat is Pokémon TCG Live?
+
+Pokémon TCG Live is het officiële digitale platform voor het Pokémon Trading Card Game. Het gebruikt de volledige fysieke kaartenpool met standaard decks van 60 kaarten en identieke spelregels als het fysieke spel.
+
+## Pokémon TCG Online
+
+Pokémon TCG Live verving in 2023 Pokémon TCG Online (PTCGO) als het officiële digitale TCG-platform. Beide platforms gebruiken dezelfde fysieke kaartendatabase, waardoor onze API even waardevol is voor toepassingen die een van beide platforms ondersteunen:
+
+**Pokémon TCG Online (legacy)**:
+- Oorspronkelijk digitaal platform (stopgezet)
+- Dezelfde fysieke kaartenpool als Pokémon TCG Live
+- Handelssysteem tussen spelers
+- Ondersteuning voor het legacy-formaat
+
+**Pokémon TCG Live (huidig)**:
+- Modern vervangend platform
+- Verbeterde interface en prestaties
+- Battle Pass-voortgangssysteem
+- Geen handel tussen spelers (creditsysteem)
+
+Vanuit API-perspectief gebruiken beide platforms identieke kaartgegevens, omdat ze gebaseerd zijn op de fysieke TCG. Toepassingen die voor het ene platform zijn gebouwd, kunnen het andere gemakkelijk ondersteunen met dezelfde kaartqueries en gegevensstructuren.
+
+```javascript
+// Same card data works for both platforms
+const sdk = new TCGdex('en');
+const card = await sdk.card.get('sv01-001');
+
+// Card data is identical whether used in PTCGO or TCG Live
+console.log(card.name, card.hp, card.attacks);
+```
+
+## Beschikbare gegevens
+
+Onze API biedt uitgebreide gegevens voor het bouwen van Pokémon TCG Live-toepassingen:
+
+- **Volledige kaartendatabase**: elke kaart uit alle fysieke TCG-series en -sets
+- **Gedetailleerde kaartinformatie**: namen, typen, aanvallen, vaardigheden, HP, terugtrekkingskosten en alle spelmechanismen
+- **Afbeeldingen van hoge kwaliteit**: kaartillustraties en set-symbolen in meerdere resoluties en formaten
+- **Uitgebreide set-informatie**: releasedata, set-symbolen, kaartaantallen en volledige kaartlijsten
+- **Meertalige ondersteuning**: kaartgegevens beschikbaar in alle talen die Pokémon TCG Live ondersteunt
+- **Geavanceerde zoekmogelijkheden**: query kaarten op elk attribuut, combinatie van filters of complexe criteria
+
+<a id="getting-started"></a>
+
+## Aan de slag
+
+Omdat Pokémon TCG Live de volledige fysieke kaartendatabase gebruikt, werkt u met meerdere series die verschillende tijdperken van de fysieke TCG vertegenwoordigen (Base, XY, Sun & Moon, Sword & Shield, Scarlet & Violet, enz.).
+
+```javascript
+import TCGdex from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all available series first to understand the card pool
+const allSeries = await sdk.serie.list();
+
+// Get detailed information about a specific series
+const series = await sdk.serie.get('sv');
+const { sets } = series;
+
+// Get complete data for a specific set including all cards
+const setData = await sdk.set.get(sets[0].id);
+const { cards } = setData;
+```
+
+Voor direct REST API-gebruik (hoewel SDK's worden aanbevolen):
+
+```javascript
+// Get all available series to understand the full scope
+const response = await fetch('https://api.tcgdex.net/v2/en/series');
+const series = await response.json();
+
+// Get detailed series data including all sets
+const svCards = await fetch('https://api.tcgdex.net/v2/en/series/sv');
+const { sets } = await svCards.json();
+```
+
+## Paginering en prestaties
+
+Omdat de fysieke kaartendatabase veel sets en series omvat, zijn goede paginering en prestatiebehandeling cruciaal voor responsieve toepassingen:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Use pagination to handle large result sets efficiently
+const getAllCards = async () => {
+  const allCards = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await sdk.card.list(
+      Query.create().paginate(page, 250) // Request 250 cards per page
+    );
+
+    allCards.push(...response);
+    hasMore = response.length === 250;
+    page++;
+  }
+
+  return allCards;
+};
+
+// Process multiple card requests efficiently using batch operations
+const processBatch = async (cardIds) => {
+  const batchSize = 50; // Optimal batch size for API performance
+  const results = [];
+
+  for (let i = 0; i < cardIds.length; i += batchSize) {
+    const batch = cardIds.slice(i, i + batchSize);
+    const batchPromises = batch.map(id => sdk.card.get(id));
+    const batchResults = await Promise.all(batchPromises);
+    results.push(...batchResults);
+  }
+
+  return results;
+};
+```
+
+## Meertalige ondersteuning
+
+Pokémon TCG Live ondersteunt meerdere talen en onze API biedt gelokaliseerde kaartgegevens voor elke taal. Elke taal heeft zijn eigen vertaalde kaartnamen, beschrijvingen en aanvalsteksten, terwijl dezelfde kaart-ID's in alle talen behouden blijven:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+// Initialize SDKs for different supported languages
+const enSDK = new TCGdex('en');  // English
+const jaSDK = new TCGdex('ja');  // Japanese
+const frSDK = new TCGdex('fr');  // French
+const deSDK = new TCGdex('de');  // German
+const esSDK = new TCGdex('es');  // Spanish
+
+// Retrieve card data in user's preferred language
+const getLocalizedCard = async (cardId, language = 'en') => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.get(cardId);
+};
+
+// Get the same card in multiple languages for comparison
+const getMultilingualCard = async (cardId) => {
+  const languages = ['en', 'ja', 'fr', 'de'];
+  const cardVersions = {};
+
+  for (const lang of languages) {
+    const sdk = new TCGdex(lang);
+    cardVersions[lang] = await sdk.card.get(cardId);
+  }
+
+  return cardVersions; // Returns card data with localized names/text
+};
+
+// Search using language-specific card names or terms
+const searchInLanguage = async (searchTerm, language) => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.list(
+    Query.create().contains('name', searchTerm) // Search using localized card names
+  );
+};
+```
+
+<a id="api-examples"></a>
+
+## API-voorbeelden
+
+### Zoeken op kaarttype
+
+De API verdeelt kaarten in drie hoofdcategorieën die overeenkomen met de kaarttypen van Pokémon TCG Live:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all Pokémon cards (creatures you play to battle)
+const pokemon = await sdk.card.list(Query.create().equal('category', 'Pokemon'));
+
+// Get Trainer cards (supporters, items, stadiums, and tools)
+const trainers = await sdk.card.list(Query.create().equal('category', 'Trainer'));
+
+// Get Energy cards (basic and special energy for attacks)
+const energy = await sdk.card.list(Query.create().equal('category', 'Energy'));
+```
+
+### Filteren op attributen
+
+Gebruik specifieke kaartattributen om precies te vinden wat u nodig hebt voor uw Pokémon TCG Live-toepassing:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Fire-type Pokémon for building fire decks
+const fireTypes = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Fire')
+);
+
+// Find high HP Pokémon (200+) suitable for tank strategies
+const tankPokemon = await sdk.card.list(
+  Query.create().greaterOrEqualThan('hp', 200)
+);
+
+// Get cards from a recent set (useful for Standard format)
+const recentCards = await sdk.card.list(
+  Query.create().equal('set', 'sv01') // Scarlet & Violet base set
+);
+```
+
+### Geavanceerd zoeken
+
+Voer complexe zoekopdrachten uit met gedetailleerde kaartattributen en metadata:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Water-type Pokémon
+const waterPokemon = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Water')
+);
+
+// Search for cards by specific illustrators (great for collectors)
+const artistCards = await sdk.card.list(
+  Query.create().equal('illustrator', 'Mitsuhiro Arita')
+);
+
+// Filter by rarity levels (Common, Uncommon, Rare, etc.)
+const rareCards = await sdk.card.list(
+  Query.create().equal('rarity', 'Rare')
+);
+```
+
+## API-aanpak
+
+Pokémon TCG Live gebruikt meerdere series (`sv`, `swsh`, `sm`, enz.) die de volledige fysieke kaartenpool vertegenwoordigen:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Resolve a series to its sets, then fetch cards from each set
+const serie = await sdk.serie.get('sv');
+const liveCards = (
+  await Promise.all(
+    serie.sets.map((set) => sdk.card.list(Query.create().equal('set', set.id)))
+  )
+).flat();
+```
+
+## Communitybronnen
+
+<CardGrid>
+  <LinkCard
+    href="/nl/sdks"
+    title="SDK's"
+    description="Gebruik onze officiële SDK-implementaties om uw integratie te stroomlijnen"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="Word lid van onze Discord"
+    description="Krijg hulp bij uw Pokémon TCG Live-integratie van onze community"
+  />
+  <LinkCard
+    href="/nl/rest/filtering-sorting-pagination"
+    title="Geavanceerd filteren"
+    description="Leer complexe filter- en zoekpatronen voor kaartqueries"
+  />
+</CardGrid>

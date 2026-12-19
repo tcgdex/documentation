@@ -1,0 +1,109 @@
+---
+title: 搜尋套組
+description: 如何使用 TCGdex REST API 取得 Pokémon TCG 套組清單
+sidebar:
+  order: 5
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## 請求
+<Tabs syncKey="sdk">
+	<TabItem label="PHP">
+		```php
+		// Fetch the cards !
+		$sets = $tcgdex->fetchSets();
+		```
+		_[查看如何設定 PHP SDK](/zh-tw/sdks/php)_
+
+		_SDK 目前不支援[篩選功能](/zh-tw/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Javascript">
+		```javascript
+		// Fetch the cards !
+		const sets = await tcgdex.fetch('sets');
+		```
+		_[查看如何設定 Javascript SDK](/zh-tw/sdks/javascript)_
+
+		_SDK 目前不支援[篩選功能](/zh-tw/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Typescript">
+		```typescript
+		// Fetch the cards !
+		const sets = await tcgdex.fetch('sets');
+		```
+		_[查看如何設定 TypeScript SDK](/zh-tw/sdks/typescript)_
+
+		_SDK 目前不支援[篩選功能](/zh-tw/rest/filtering-sorting-pagination)_
+
+	</TabItem>
+
+	<TabItem label="Java">
+		```java
+		// Fetch the cards !
+		SetResume[] sets = tcgdex.fetchSets();
+		```
+		_[查看如何設定 Java SDK](/zh-tw/sdks/java)_
+
+		_SDK 目前不支援[篩選功能](/zh-tw/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="Kotlin">
+		```kotlin
+		// returns you a Card Class with every informations filled!
+		val sets = tcgdex.fetchSets()
+		```
+		_[查看如何設定 Kotlin SDK](/zh-tw/sdks/kotlin)_
+
+		_SDK 目前不支援[篩選功能](/zh-tw/rest/filtering-sorting-pagination)_
+	</TabItem>
+
+	<TabItem label="cURL">
+		```
+		https://api.tcgdex.net/v2/en/sets
+		```
+		_[查看如何準備您的 URL](/zh-tw/rest)_
+
+		_[篩選說明文件](/zh-tw/rest/filtering-sorting-pagination)_
+	</TabItem>
+</Tabs>
+
+## 回應範例
+
+```json
+[
+	{
+		"id": "base1",
+		"name": "Base Set",
+		"logo": "https://assets.tcgdex.net/en/base/base1/logo",
+		"cardCount": {
+			"total": 102,
+			"official": 102
+		}
+	},
+	// ...
+	{
+		"id": "swsh3",
+		"name": "Darkness Ablaze",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol",
+		"cardCount": {
+			"total": 201,
+			"official": 189
+		}
+	},
+	// ...
+	{
+		"id": "sv06",
+		"name": "Twilight Masquerade",
+		"logo": "https://assets.tcgdex.net/en/sv/sv06/logo",
+		"symbol": "https://assets.tcgdex.net/univ/sv/sv06/symbol",
+		"cardCount": {
+			"total": 226,
+			"official": 167
+		}
+	}
+]
+```

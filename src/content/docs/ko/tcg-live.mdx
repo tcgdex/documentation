@@ -1,0 +1,302 @@
+---
+title: Pokémon TCG Live 연동
+description: TCGdex API를 사용하여 TCG Live 애플리케이션용 Pokémon 카드 데이터에 액세스하세요. 물리적 TCG 시리즈의 카드를 포괄적인 필터링 및 검색 기능으로 조회할 수 있습니다.
+sidebar:
+  order: 850
+lastUpdated: true
+editUrl: true
+hero:
+  tagline: TCG Live 애플리케이션용 Pokémon 카드 데이터에 액세스
+  image:
+    file: "../../../assets/tcg-live/logo.png"
+    alt: "Pokémon TCG Live 로고"
+  actions:
+    - text: 시작하기
+      link: "#getting-started"
+      icon: right-arrow
+      variant: primary
+    - text: 예제 보기
+      link: "#api-examples"
+      variant: minimal
+---
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+TCGdex API는 Pokémon TCG Live에서 사용할 수 있는 모든 Pokémon 카드에 대한 액세스를 제공합니다.
+
+## Pokémon TCG Live란 무엇인가요?
+
+Pokémon TCG Live는 Pokémon Trading Card Game의 공식 디지털 플랫폼입니다. 전체 물리적 카드 풀을 사용하며 표준 60장 덱과 물리적 게임과 동일한 게임 규칙을 갖추고 있습니다.
+
+## Pokémon TCG Online
+
+Pokémon TCG Live는 2023년에 Pokémon TCG Online(PTCGO)을 대체하여 공식 디지털 TCG 플랫폼이 되었습니다. 두 플랫폼 모두 동일한 물리적 카드 데이터베이스를 사용하므로 저희 API는 두 플랫폼 중 하나를 지원하는 애플리케이션 모두에 똑같이 유용합니다:
+
+**Pokémon TCG Online (레거시)**:
+- 최초의 디지털 플랫폼 (서비스 종료)
+- Pokémon TCG Live와 동일한 물리적 카드 풀
+- 플레이어 간 거래 시스템
+- 레거시 형식 지원
+
+**Pokémon TCG Live (현재)**:
+- 현대적인 대체 플랫폼
+- 향상된 UI 및 성능
+- 배틀 패스 진행 시스템
+- 플레이어 간 거래 없음 (크레딧 기반 시스템)
+
+API 관점에서 두 플랫폼은 물리적 TCG를 기반으로 하므로 동일한 카드 데이터를 사용합니다. 한 플랫폼용으로 구축된 애플리케이션도 동일한 카드 쿼리와 데이터 구조를 사용하여 다른 플랫폼을 쉽게 지원할 수 있습니다.
+
+```javascript
+// Same card data works for both platforms
+const sdk = new TCGdex('en');
+const card = await sdk.card.get('sv01-001');
+
+// Card data is identical whether used in PTCGO or TCG Live
+console.log(card.name, card.hp, card.attacks);
+```
+
+## 사용 가능한 데이터
+
+저희 API는 Pokémon TCG Live 애플리케이션 구축을 위한 포괄적인 데이터를 제공합니다:
+
+- **완전한 카드 데이터베이스**: 모든 물리적 TCG 시리즈 및 세트의 모든 카드
+- **상세한 카드 정보**: 이름, 유형, 공격, 특성, HP, 후퇴 비용 및 모든 게임 메커니즘
+- **고품질 이미지**: 다양한 해상도와 형식의 카드 일러스트 및 세트 상징
+- **포괄적인 세트 정보**: 출시일, 세트 상징, 카드 수 및 전체 카드 목록
+- **다국어 지원**: Pokémon TCG Live에서 지원하는 모든 언어로 카드 데이터 제공
+- **고급 검색 기능**: 모든 속성, 필터 조합 또는 복잡한 기준으로 카드 조회
+
+<a id="getting-started"></a>
+
+## 시작하기
+
+Pokémon TCG Live는 전체 물리적 카드 데이터베이스를 사용하므로 물리적 TCG의 다양한 시대를 나타내는 여러 시리즈(Base, XY, 썬 & 문, 소드 & 실드, 스칼렛 & 바이올렛 등)를 다루게 됩니다.
+
+```javascript
+import TCGdex from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all available series first to understand the card pool
+const allSeries = await sdk.serie.list();
+
+// Get detailed information about a specific series
+const series = await sdk.serie.get('sv');
+const { sets } = series;
+
+// Get complete data for a specific set including all cards
+const setData = await sdk.set.get(sets[0].id);
+const { cards } = setData;
+```
+
+REST API를 직접 사용하는 경우(SDK 사용을 권장합니다):
+
+```javascript
+// Get all available series to understand the full scope
+const response = await fetch('https://api.tcgdex.net/v2/en/series');
+const series = await response.json();
+
+// Get detailed series data including all sets
+const svCards = await fetch('https://api.tcgdex.net/v2/en/series/sv');
+const { sets } = await svCards.json();
+```
+
+## 페이지네이션 및 성능
+
+물리적 카드 데이터베이스는 많은 세트와 시리즈에 걸쳐 있으므로 반응성이 뛰어난 애플리케이션을 위해서는 적절한 페이지네이션과 성능 처리가 매우 중요합니다:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Use pagination to handle large result sets efficiently
+const getAllCards = async () => {
+  const allCards = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await sdk.card.list(
+      Query.create().paginate(page, 250) // Request 250 cards per page
+    );
+
+    allCards.push(...response);
+    hasMore = response.length === 250;
+    page++;
+  }
+
+  return allCards;
+};
+
+// Process multiple card requests efficiently using batch operations
+const processBatch = async (cardIds) => {
+  const batchSize = 50; // Optimal batch size for API performance
+  const results = [];
+
+  for (let i = 0; i < cardIds.length; i += batchSize) {
+    const batch = cardIds.slice(i, i + batchSize);
+    const batchPromises = batch.map(id => sdk.card.get(id));
+    const batchResults = await Promise.all(batchPromises);
+    results.push(...batchResults);
+  }
+
+  return results;
+};
+```
+
+## 다국어 지원
+
+Pokémon TCG Live는 여러 언어를 지원하며, 저희 API는 각 언어에 맞게 현지화된 카드 데이터를 제공합니다. 각 언어는 번역된 카드 이름, 설명 및 공격 텍스트를 가지며 카드 ID는 언어 간에 동일하게 유지됩니다:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+// Initialize SDKs for different supported languages
+const enSDK = new TCGdex('en');  // English
+const jaSDK = new TCGdex('ja');  // Japanese
+const frSDK = new TCGdex('fr');  // French
+const deSDK = new TCGdex('de');  // German
+const esSDK = new TCGdex('es');  // Spanish
+
+// Retrieve card data in user's preferred language
+const getLocalizedCard = async (cardId, language = 'en') => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.get(cardId);
+};
+
+// Get the same card in multiple languages for comparison
+const getMultilingualCard = async (cardId) => {
+  const languages = ['en', 'ja', 'fr', 'de'];
+  const cardVersions = {};
+
+  for (const lang of languages) {
+    const sdk = new TCGdex(lang);
+    cardVersions[lang] = await sdk.card.get(cardId);
+  }
+
+  return cardVersions; // Returns card data with localized names/text
+};
+
+// Search using language-specific card names or terms
+const searchInLanguage = async (searchTerm, language) => {
+  const sdk = new TCGdex(language);
+  return await sdk.card.list(
+    Query.create().contains('name', searchTerm) // Search using localized card names
+  );
+};
+```
+
+<a id="api-examples"></a>
+
+## API 예제
+
+### 카드 유형별 검색
+
+API는 카드를 Pokémon TCG Live의 카드 유형과 일치하는 세 가지 주요 카테고리로 분류합니다:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Get all Pokémon cards (creatures you play to battle)
+const pokemon = await sdk.card.list(Query.create().equal('category', 'Pokemon'));
+
+// Get Trainer cards (supporters, items, stadiums, and tools)
+const trainers = await sdk.card.list(Query.create().equal('category', 'Trainer'));
+
+// Get Energy cards (basic and special energy for attacks)
+const energy = await sdk.card.list(Query.create().equal('category', 'Energy'));
+```
+
+### 속성별 필터링
+
+특정 카드 속성을 사용하여 Pokémon TCG Live 애플리케이션에 정확히 필요한 카드를 찾으세요:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Fire-type Pokémon for building fire decks
+const fireTypes = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Fire')
+);
+
+// Find high HP Pokémon (200+) suitable for tank strategies
+const tankPokemon = await sdk.card.list(
+  Query.create().greaterOrEqualThan('hp', 200)
+);
+
+// Get cards from a recent set (useful for Standard format)
+const recentCards = await sdk.card.list(
+  Query.create().equal('set', 'sv01') // Scarlet & Violet base set
+);
+```
+
+### 고급 검색
+
+상세한 카드 속성과 메타데이터를 사용하여 복잡한 검색을 수행하세요:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Find Water-type Pokémon
+const waterPokemon = await sdk.card.list(
+  Query.create()
+    .equal('category', 'Pokemon')
+    .equal('types', 'Water')
+);
+
+// Search for cards by specific illustrators (great for collectors)
+const artistCards = await sdk.card.list(
+  Query.create().equal('illustrator', 'Mitsuhiro Arita')
+);
+
+// Filter by rarity levels (Common, Uncommon, Rare, etc.)
+const rareCards = await sdk.card.list(
+  Query.create().equal('rarity', 'Rare')
+);
+```
+
+## API 접근 방식
+
+Pokémon TCG Live는 전체 물리적 카드 풀을 나타내는 여러 시리즈(`sv`, `swsh`, `sm` 등)를 사용합니다:
+
+```javascript
+import TCGdex, { Query } from '@tcgdex/sdk';
+
+const sdk = new TCGdex('en');
+
+// Resolve a series to its sets, then fetch cards from each set
+const serie = await sdk.serie.get('sv');
+const liveCards = (
+  await Promise.all(
+    serie.sets.map((set) => sdk.card.list(Query.create().equal('set', set.id)))
+  )
+).flat();
+```
+
+## 커뮤니티 리소스
+
+<CardGrid>
+  <LinkCard
+    href="/ko/sdks"
+    title="SDK"
+    description="공식 SDK 구현을 사용하여 연동을 간소화하세요"
+  />
+  <LinkCard
+    href="https://tcgdex.dev/discord"
+    title="Discord 참여하기"
+    description="커뮤니티에서 Pokémon TCG Live 연동에 대한 도움을 받으세요"
+  />
+  <LinkCard
+    href="/ko/rest/filtering-sorting-pagination"
+    title="고급 필터링"
+    description="카드 쿼리를 위한 복잡한 필터링 및 검색 패턴 알아보기"
+  />
+</CardGrid>

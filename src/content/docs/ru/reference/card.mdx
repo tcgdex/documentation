@@ -1,0 +1,373 @@
+---
+title: Объект Card
+description: Подробное руководство по объектам карт Pokémon в API
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+Объект Card — это основная структура данных, используемая во всём API TCGdex. Он представляет одну карту коллекционной карточной игры Pokémon со всеми её свойствами, вариантами и связанными метаданными.
+
+<Aside type="note">
+	Столбец «Обязательно» указывает, какие поля являются обязательными.
+	- ✅ поле всегда присутствует в ответе.
+	- ❌ поле опускается, если в ответе нет значения.
+</Aside>
+
+## Типы карт
+
+Все карты имеют общие свойства, а дополнительные поля специфичны для их категории:
+
+- **[Общие свойства](#common-properties)** - Общие свойства для всех карт
+- **[Свойства карт Pokémon](#pokémon-cards)** - Боевые существа с HP, атаками и способностями
+- **[Свойства карт Тренера](#trainer-cards)** - Поддерживающие карты с различными эффектами и типами
+- **[Свойства карт Энергии](#energy-cards)** - Карты ресурсов, необходимые для атак Pokémon
+
+<a id="common-properties"></a>
+
+## Общие свойства
+
+Свойства, общие для всех карт независимо от категории:
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | Уникальный идентификатор карты (например, "swsh3-136") |
+| `localId` | String | ✅ | Номер карты в её наборе |
+| `name` | String | ✅ | Официальное название карты |
+| `image` | String | ❌ | URL изображения карты (см. [Ресурсы](/ru/assets)) |
+| `category` | String | ✅ | Тип карты: "Pokemon", "Energy" или "Trainer" |
+| `illustrator` | String | ❌ | Художник, проиллюстрировавший карту |
+| `rarity` | String | ✅ | Редкость карты (Common, Uncommon, Rare и т. д.) |
+| `set` | [SetBrief](/ru/reference/set-brief) | ✅ | Информация о наборе (см. [API наборов](/ru/rest/set)) |
+| `variants` | [Object](#variants) | ✅ | Доступные варианты карты |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | Подробная информация по каждому варианту (необязательно; опускается, если недоступна) |
+| `boosters` | [Array](#boosters) | ❌ | Бустеры, содержащие эту карту (null, если доступна во всех бустерах) |
+| `pricing` | [Object](#pricing) | ✅ | Информация о рыночных ценах (провайдеры имеют значение `null`, если данные недоступны) |
+| `updated` | String (ISO8601) | ✅ | Указывает, когда данные карты обновлялись в последний раз (без учёта информации о [ценах](#pricing)) |
+| `legal` | [Object](#legal) | ✅ | Турнирная легальность карты |
+
+<a id="variants"></a>
+
+### Варианты
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | Доступна стандартная версия без фольги |
+| `variants.reverse` | Boolean | ✅ | Доступна версия reverse holofoil |
+| `variants.holo` | Boolean | ✅ | Доступна версия holofoil |
+| `variants.firstEdition` | Boolean | ✅ | Доступна печать первого издания |
+| `variants.wPromo` | Boolean | ✅ | Доступен промо-вариант |
+
+<a id="variants-detailed"></a>
+
+### Подробные варианты
+
+Необязательный массив `variants_detailed`, подробно описывающий каждый известный физический вариант. Он опускается, если подробные данные о вариантах недоступны.
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | Тип варианта (например, `normal`, `reverse`, `holo`) |
+| `variants_detailed[].subtype` | String | ❌ | Подтип варианта (например, `shadowless`, `unlimited`) |
+| `variants_detailed[].size` | String | ❌ | Размер карты (например, `standard`, `jumbo`) |
+| `variants_detailed[].stamp` | Array of String | ❌ | Штампы, нанесённые на вариант (например, `1st-edition`, `w-promo`) |
+| `variants_detailed[].foil` | String | ❌ | Узор фольги для вариантов holo или reverse |
+| `variants_detailed[].thirdParty` | Object | ❌ | Идентификаторы маркетплейсов для этого варианта |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | ID продукта Cardmarket |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | ID продукта TCGPlayer |
+| `variants_detailed[].variantId` | String | ✅ | Уникальный идентификатор этого варианта |
+| `variants_detailed[].pricing` | Object | ❌ | Цены по вариантам, добавляемые сервером при наличии рыночных данных |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | Цены Cardmarket для этого варианта (или `null`) |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | Цены TCGPlayer для этого варианта (или `null`) |
+
+<a id="legal"></a>
+
+### Правовой статус
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | Легальна в формате Standard |
+| `legal.expanded` | Boolean | ✅ | Легальна в формате Expanded |
+
+<a id="boosters"></a>
+
+### Бустеры
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | Уникальный идентификатор бустера |
+| `boosters[].name` | String | ✅ | Локализованное название бустера |
+| `boosters[].logo` | String | ❌ | Изображение логотипа бустера |
+| `boosters[].artwork_front` | String | ❌ | Изображение лицевой иллюстрации |
+| `boosters[].artwork_back` | String | ❌ | Изображение оборотной иллюстрации |
+
+<a id="pricing"></a>
+
+## Цены
+
+Каждый ответ карты включает объект `pricing`. Каждая запись провайдера присутствует, но может быть `null`, если у этого маркетплейса нет данных по карте:
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | Данные маркетплейса TCGPlayer (или `null`) |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Данные цен Cardmarket (или `null`) |
+
+<a id="tcgplayer-pricing"></a>
+
+### Цены TCGPlayer
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | Время последнего получения цен |
+| `pricing.tcgplayer.unit` | String | ✅ | Код валюты цен (например, `"USD"`) |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | Стандартные карты без фольги |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | Карты с покрытием holofoil |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | Карты reverse holofoil |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | Карты первого издания |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | Карты первого издания holofoil |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | Карты безлимитного издания |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | Безлимитные карты holofoil |
+
+<a id="variant-infos"></a>
+
+#### Информация о варианте
+Данные TCGPlayer организованы по вариантам карты. Каждый вариант может содержать:
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | Самая низкая доступная цена |
+| `midPrice` | Number | ❌ | Медианная рыночная цена |
+| `highPrice` | Number | ❌ | Самая высокая доступная цена |
+| `marketPrice` | Number | ❌ | Текущая рыночная цена |
+| `directLowPrice` | Number | ❌ | Самая низкая цена прямого продавца |
+
+<a id="cardmarket-pricing"></a>
+
+### Цены Cardmarket
+
+Данные европейского рынка с отдельными ценами для фольгированных и нефольгированных вариантов:
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | Время последнего получения цен |
+| `pricing.cardmarket.unit` | String | ✅ | Код валюты цен (например, `"EUR"`) |
+| `pricing.cardmarket.avg` | Number | ❌ | Средняя цена продажи (без фольги) |
+| `pricing.cardmarket.low` | Number | ❌ | Самая низкая рыночная цена (без фольги) |
+| `pricing.cardmarket.trend` | Number | ❌ | Цена тренда по графикам (без фольги) |
+| `pricing.cardmarket.avg1` | Number | ❌ | Средняя цена (за последние 24 часа) |
+| `pricing.cardmarket.avg7` | Number | ❌ | Средняя цена (за последние 7 дней) |
+| `pricing.cardmarket.avg30` | Number | ❌ | Средняя цена (за последние 30 дней) |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | Средняя цена продажи (фольга) |
+| `pricing.cardmarket.low-holo` | Number | ❌ | Самая низкая рыночная цена (фольга) |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | Цена тренда по графикам (фольга) |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | Средняя цена (за последние 24 часа, фольга) |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | Средняя цена (за последние 7 дней, фольга) |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | Средняя цена (за последние 30 дней, фольга) |
+
+<a id="pokémon-cards"></a>
+
+## Карты Pokémon
+
+Дополнительные свойства карт Pokémon (включает все [общие свойства](#common-properties)):
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | Всегда "Pokemon" для этих карт |
+| `dexId` | Array of Number | ❌ | ID Покедекса Pokémon (национальный) |
+| `hp` | Number | ❌ | Очки здоровья Pokémon |
+| `types` | Array of String | ❌ | Типы Pokémon (Огонь, Вода, Трава и т. д.) |
+| `evolveFrom` | String | ❌ | Название Pokémon, из которого он эволюционирует |
+| `description` | String | ❌ | Описательный текст (flavor text) |
+| `level` | String | ❌ | Уровень Pokémon (для карт LV.X уровень — X) |
+| `stage` | String | ❌ | Стадия эволюции (Basic, Stage1, Stage2) |
+| `suffix` | String | ❌ | Дополнительные идентификаторы карты |
+| `item` | Object | ❌ | Информация о предмете |
+| `item.name` | String | ✅ | Название предмета |
+| `item.effect` | String | ✅ | Описание эффекта предмета |
+| `abilities` | Array of Object | ❌ | Способности (`type`, `name`, `effect`) |
+| `attacks` | Array of Object | ❌ | Атаки (`cost`, `name`, `effect`, `damage`) |
+| `weaknesses` | Array of Object | ❌ | Слабости (`type`, `value`) |
+| `resistances` | Array of Object | ❌ | Сопротивления (`type`, `value`) |
+| `retreat` | Number | ❌ | Стоимость отступления |
+| `regulationMark` | String | ❌ | Метка регулирования (начиная с Sword & Shield) |
+
+<a id="trainer-cards"></a>
+
+## Карты Тренера
+
+Дополнительные свойства карт Тренера (включает все [общие свойства](#common-properties)):
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | Всегда "Trainer" для этих карт |
+| `effect` | String | ✅ | Текст эффекта карты |
+| `trainerType` | String | ✅ | Тип карты Тренера |
+
+<a id="energy-cards"></a>
+
+## Карты Энергии
+
+Дополнительные свойства карт Энергии (включает все [общие свойства](#common-properties)):
+
+| Свойство | Тип | Обязательно | Описание |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | Всегда "Energy" для этих карт |
+| `effect` | String | ✅ | Текст эффекта карты |
+| `energyType` | String | ✅ | Тип карты Энергии |
+
+### Типы энергии
+
+| Тип | Описание |
+|---|---|
+| `Normal` | Стандартная карта энергии (не специальная) |
+| `Special` | Карта энергии со специальным эффектом |
+
+## Пример
+
+Полный ответ для карты Pokémon:
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## Связанные ресурсы
+
+<CardGrid>
+  <LinkCard title="Эндпоинт REST API" href="/ru/rest/card" />
+</CardGrid>

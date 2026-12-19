@@ -1,0 +1,373 @@
+---
+title: Card 物件
+description: API 中 Pokémon TCG 卡牌物件的完整指南
+---
+import { Aside, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+Card 物件是整個 TCGdex API 使用的核心資料結構。它代表一張 Pokémon Trading Card Game 卡牌，包含其所有屬性、變體與相關中繼資料。
+
+<Aside type="note">
+	「必要」欄位表示哪些欄位為必填。
+	- ✅ 欄位一律會出現在回應中。
+	- ❌ 當回應中沒有值時，該欄位會被省略。
+</Aside>
+
+## 卡牌類型
+
+所有卡牌皆共用一般屬性，並依其類別擁有額外欄位：
+
+- **[一般屬性](#common-properties)** - 所有卡牌的一般屬性
+- **[寶可夢卡牌屬性](#pokémon-cards)** - 具有 HP、招式與特性的對戰生物
+- **[訓練家卡牌屬性](#trainer-cards)** - 具有各種效果與類型的支援卡牌
+- **[能量卡牌屬性](#energy-cards)** - 驅動寶可夢招式所需的資源卡牌
+
+<a id="common-properties"></a>
+
+## 一般屬性
+
+所有卡牌不分類別皆共用的屬性：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `id` | String | ✅ | 卡牌的唯一識別碼（例如 "swsh3-136"） |
+| `localId` | String | ✅ | 卡牌在其系列中的編號 |
+| `name` | String | ✅ | 卡牌的官方名稱 |
+| `image` | String | ❌ | 卡牌圖片 URL（參閱[資源](/zh-tw/assets)） |
+| `category` | String | ✅ | 卡牌類型："Pokemon"、"Energy" 或 "Trainer" |
+| `illustrator` | String | ❌ | 繪製卡牌的插畫家 |
+| `rarity` | String | ✅ | 卡牌稀有度（Common、Uncommon、Rare 等） |
+| `set` | [SetBrief](/zh-tw/reference/set-brief) | ✅ | 系列資訊（參閱[系列 API](/zh-tw/rest/set)） |
+| `variants` | [Object](#variants) | ✅ | 可用的卡牌變體 |
+| `variants_detailed` | [Array](#variants-detailed) | ❌ | 各變體的詳細資訊（選填；無資料時省略） |
+| `boosters` | [Array](#boosters) | ❌ | 包含此卡牌的補充包（若所有補充包皆有則為 null） |
+| `pricing` | [Object](#pricing) | ✅ | 市場價格資訊（無資料時供應商為 `null`） |
+| `updated` | String (ISO8601) | ✅ | 表示卡牌資料最後更新的時間（不含[價格](#pricing)資訊） |
+| `legal` | [Object](#legal) | ✅ | 卡牌的賽事合法性 |
+
+<a id="variants"></a>
+
+### 變體
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `variants.normal` | Boolean | ✅ | 提供標準非閃卡版本 |
+| `variants.reverse` | Boolean | ✅ | 提供逆轉閃卡版本 |
+| `variants.holo` | Boolean | ✅ | 提供閃卡版本 |
+| `variants.firstEdition` | Boolean | ✅ | 提供初版印刷 |
+| `variants.wPromo` | Boolean | ✅ | 提供促銷變體 |
+
+<a id="variants-detailed"></a>
+
+### 詳細變體
+
+選填的 `variants_detailed` 陣列，詳細描述每個已知的實體變體。若無詳細變體資料則省略。
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `variants_detailed[].type` | String | ✅ | 變體類型（例如 `normal`、`reverse`、`holo`） |
+| `variants_detailed[].subtype` | String | ❌ | 變體子類型（例如 `shadowless`、`unlimited`） |
+| `variants_detailed[].size` | String | ❌ | 卡牌尺寸（例如 `standard`、`jumbo`） |
+| `variants_detailed[].stamp` | Array of String | ❌ | 套用於變體的郵戳（例如 `1st-edition`、`w-promo`） |
+| `variants_detailed[].foil` | String | ❌ | 閃卡或逆轉變體的閃箔樣式 |
+| `variants_detailed[].thirdParty` | Object | ❌ | 此變體的市集 ID |
+| `variants_detailed[].thirdParty.cardmarket` | Number | ❌ | Cardmarket 產品 ID |
+| `variants_detailed[].thirdParty.tcgplayer` | Number | ❌ | TCGPlayer 產品 ID |
+| `variants_detailed[].variantId` | String | ✅ | 此變體的唯一識別碼 |
+| `variants_detailed[].pricing` | Object | ❌ | 伺服器在有市場資料時加入的各變體價格 |
+| `variants_detailed[].pricing.cardmarket` | [Object](#cardmarket-pricing) | ❌ | 此變體的 Cardmarket 價格（或 `null`） |
+| `variants_detailed[].pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ❌ | 此變體的 TCGPlayer 價格（或 `null`） |
+
+<a id="legal"></a>
+
+### 合法性
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `legal.standard` | Boolean | ✅ | 在 Standard 賽制中合法 |
+| `legal.expanded` | Boolean | ✅ | 在 Expanded 賽制中合法 |
+
+<a id="boosters"></a>
+
+### 補充包
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `boosters[].id` | String | ✅ | 補充包的唯一識別碼 |
+| `boosters[].name` | String | ✅ | 本地化的補充包名稱 |
+| `boosters[].logo` | String | ❌ | 補充包標誌圖片 |
+| `boosters[].artwork_front` | String | ❌ | 正面插圖 |
+| `boosters[].artwork_back` | String | ❌ | 背面插圖 |
+
+<a id="pricing"></a>
+
+## 價格
+
+每張卡牌的回應都包含 `pricing` 物件。每個供應商項目都會出現，但當該市集沒有此卡牌的資料時可能為 `null`：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer` | [Object](#tcgplayer-pricing) | ✅ | TCGPlayer 市集資料（或 `null`） |
+| `pricing.cardmarket` | [Object](#cardmarket-pricing) | ✅ | Cardmarket 價格資料（或 `null`） |
+
+<a id="tcgplayer-pricing"></a>
+
+### TCGPlayer 價格
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `pricing.tcgplayer.updated` | String (ISO8601) | ✅ | 上次擷取價格的時間戳記 |
+| `pricing.tcgplayer.unit` | String | ✅ | 價格的貨幣代碼（例如 `"USD"`） |
+| `pricing.tcgplayer.normal` | [Object](#variant-infos) | ❌ | 標準非閃卡 |
+| `pricing.tcgplayer.holofoil` | [Object](#variant-infos) | ❌ | 閃箔卡 |
+| `pricing.tcgplayer.reverse-holofoil` | [Object](#variant-infos) | ❌ | 逆轉閃箔卡 |
+| `pricing.tcgplayer.1st-edition` | [Object](#variant-infos) | ❌ | 初版卡 |
+| `pricing.tcgplayer.1st-edition-holofoil` | [Object](#variant-infos) | ❌ | 初版閃箔卡 |
+| `pricing.tcgplayer.unlimited` | [Object](#variant-infos) | ❌ | 無限版卡 |
+| `pricing.tcgplayer.unlimited-holofoil` | [Object](#variant-infos) | ❌ | 無限版閃箔卡 |
+
+<a id="variant-infos"></a>
+
+#### 變體資訊
+TCGPlayer 資料依卡牌變體組織。每個變體可包含：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `lowPrice` | Number | ❌ | 最低可用價格 |
+| `midPrice` | Number | ❌ | 市場價格中位數 |
+| `highPrice` | Number | ❌ | 最高可用價格 |
+| `marketPrice` | Number | ❌ | 目前市場價格 |
+| `directLowPrice` | Number | ❌ | 直營賣家的最低價格 |
+
+<a id="cardmarket-pricing"></a>
+
+### Cardmarket 價格
+
+歐洲市場資料，閃箔與非閃箔變體分別計價：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `pricing.cardmarket.updated` | String (ISO8601) | ✅ | 上次擷取價格的時間戳記 |
+| `pricing.cardmarket.unit` | String | ✅ | 價格的貨幣代碼（例如 `"EUR"`） |
+| `pricing.cardmarket.avg` | Number | ❌ | 平均售價（非閃箔） |
+| `pricing.cardmarket.low` | Number | ❌ | 最低市場價格（非閃箔） |
+| `pricing.cardmarket.trend` | Number | ❌ | 圖表趨勢價格（非閃箔） |
+| `pricing.cardmarket.avg1` | Number | ❌ | 平均價格（最近 24 小時） |
+| `pricing.cardmarket.avg7` | Number | ❌ | 平均價格（最近 7 天） |
+| `pricing.cardmarket.avg30` | Number | ❌ | 平均價格（最近 30 天） |
+| `pricing.cardmarket.avg-holo` | Number | ❌ | 平均售價（閃箔） |
+| `pricing.cardmarket.low-holo` | Number | ❌ | 最低市場價格（閃箔） |
+| `pricing.cardmarket.trend-holo` | Number | ❌ | 圖表趨勢價格（閃箔） |
+| `pricing.cardmarket.avg1-holo` | Number | ❌ | 平均價格（最近 24 小時，閃箔） |
+| `pricing.cardmarket.avg7-holo` | Number | ❌ | 平均價格（最近 7 天，閃箔） |
+| `pricing.cardmarket.avg30-holo` | Number | ❌ | 平均價格（最近 30 天，閃箔） |
+
+<a id="pokémon-cards"></a>
+
+## 寶可夢卡牌
+
+寶可夢卡牌的額外屬性（包含所有[一般屬性](#common-properties)）：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `category` | "Pokemon" | ✅ | 這些卡牌一律為 "Pokemon" |
+| `dexId` | Array of Number | ❌ | 寶可夢的全國圖鑑 ID |
+| `hp` | Number | ❌ | 寶可夢的 HP |
+| `types` | Array of String | ❌ | 寶可夢類型（火、水、草等） |
+| `evolveFrom` | String | ❌ | 進化前寶可夢的名稱 |
+| `description` | String | ❌ | 情景描述文字 |
+| `level` | String | ❌ | 寶可夢等級（LV.X 卡牌的等級為 X） |
+| `stage` | String | ❌ | 進化階段（Basic、Stage1、Stage2） |
+| `suffix` | String | ❌ | 額外的卡牌識別碼 |
+| `item` | Object | ❌ | 持有物品資訊 |
+| `item.name` | String | ✅ | 物品名稱 |
+| `item.effect` | String | ✅ | 物品效果說明 |
+| `abilities` | Array of Object | ❌ | 特性（`type`、`name`、`effect`） |
+| `attacks` | Array of Object | ❌ | 招式（`cost`、`name`、`effect`、`damage`） |
+| `weaknesses` | Array of Object | ❌ | 弱點（`type`、`value`） |
+| `resistances` | Array of Object | ❌ | 抵抗力（`type`、`value`） |
+| `retreat` | Number | ❌ | 撤退費用 |
+| `regulationMark` | String | ❌ | 規制標記（劍 & 盾起） |
+
+<a id="trainer-cards"></a>
+
+## 訓練家卡牌
+
+訓練家卡牌的額外屬性（包含所有[一般屬性](#common-properties)）：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `category` | "Trainer" | ✅ | 這些卡牌一律為 "Trainer" |
+| `effect` | String | ✅ | 卡牌效果文字 |
+| `trainerType` | String | ✅ | 訓練家卡牌的類型 |
+
+<a id="energy-cards"></a>
+
+## 能量卡牌
+
+能量卡牌的額外屬性（包含所有[一般屬性](#common-properties)）：
+
+| 屬性 | 類型 | 必要 | 說明 |
+| --- | --- | --- | --- |
+| `category` | "Energy" | ✅ | 這些卡牌一律為 "Energy" |
+| `effect` | String | ✅ | 卡牌效果文字 |
+| `energyType` | String | ✅ | 能量卡牌的類型 |
+
+### 能量類型
+
+| 類型 | 說明 |
+|---|---|
+| `Normal` | 標準非特殊能量卡 |
+| `Special` | 特殊效果能量卡 |
+
+## 範例
+
+完整的寶可夢卡牌回應：
+
+```json
+{
+	"category": "Pokemon",
+	"id": "swsh3-136",
+	"illustrator": "tetsuya koizumi",
+	"image": "https://assets.tcgdex.net/en/swsh/swsh3/136",
+	"localId": "136",
+	"name": "Furret",
+	"rarity": "Uncommon",
+	"set": {
+		"cardCount": {
+			"official": 189,
+			"total": 201
+		},
+		"id": "swsh3",
+		"logo": "https://assets.tcgdex.net/en/swsh/swsh3/logo",
+		"name": "Darkness Ablaze",
+		"symbol": "https://assets.tcgdex.net/univ/swsh/swsh3/symbol"
+	},
+	"variants": {
+		"firstEdition": false,
+		"holo": false,
+		"normal": true,
+		"reverse": true,
+		"wPromo": false
+	},
+	"variants_detailed": [
+		{
+			"type": "normal",
+			"size": "standard",
+			"thirdParty": {
+				"cardmarket": 483559,
+				"tcgplayer": 219333
+			},
+			"variantId": "endfynwn4n10gzq",
+			"pricing": {
+				"cardmarket": {
+					"updated": "2026-12-17T10:14:08.614Z",
+					"unit": "EUR",
+					"avg": 0.1,
+					"low": 0.02,
+					"trend": 0.08
+				},
+				"tcgplayer": {
+					"unit": "USD",
+					"updated": "2026-12-17T10:14:09.261Z",
+					"normal": {
+						"lowPrice": 0.03,
+						"midPrice": 0.25,
+						"highPrice": 19.56,
+						"marketPrice": 0.25,
+						"directLowPrice": 0.15
+					},
+					"reverse-holofoil": {
+						"lowPrice": 0.17,
+						"midPrice": 0.4,
+						"highPrice": 19.56,
+						"marketPrice": 0.4,
+						"directLowPrice": null
+					}
+				}
+			}
+		}
+	],
+	"dexId": [
+		162
+	],
+	"hp": 110,
+	"types": [
+		"Colorless"
+	],
+	"evolveFrom": "Sentret",
+	"description": "It makes a nest to suit its long and skinny body. The nest is impossible for other Pokémon to enter.",
+	"stage": "Stage1",
+	"attacks": [
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Feelin' Fine",
+			"effect": "Draw 3 cards."
+		},
+		{
+			"cost": [
+				"Colorless"
+			],
+			"name": "Tail Smash",
+			"effect": "Flip a coin. If tails, this attack does nothing.",
+			"damage": 90
+		}
+	],
+	"weaknesses": [
+		{
+			"type": "Fighting",
+			"value": "×2"
+		}
+	],
+	"retreat": 1,
+	"regulationMark": "D",
+	"legal": {
+		"standard": false,
+		"expanded": true
+	},
+	"updated": "2024-02-04T22:55:32+02:00",
+	"pricing": {
+		"cardmarket": {
+			"updated": "2025-08-05T00:42:15.000Z",
+			"unit": "EUR",
+			"avg": 0.08,
+			"low": 0.02,
+			"trend": 0.08,
+			"avg1": 0.03,
+			"avg7": 0.08,
+			"avg30": 0.08,
+			"avg-holo": 0.27,
+			"low-holo": 0.03,
+			"trend-holo": 0.21,
+			"avg1-holo": 0.19,
+			"avg7-holo": 0.19,
+			"avg30-holo": 0.26
+		},
+		"tcgplayer": {
+			"updated": "2025-08-05T20:07:54.000Z",
+			"unit": "USD",
+			"normal": {
+				"lowPrice": 0.02,
+				"midPrice": 0.17,
+				"highPrice": 25.09,
+				"marketPrice": 0.09,
+				"directLowPrice": 0.04
+			},
+			"reverse-holofoil": {
+				"lowPrice": 0.09,
+				"midPrice": 0.26,
+				"highPrice": 5.17,
+				"marketPrice": 0.23,
+				"directLowPrice": 0.23
+			}
+		}
+	}
+}
+```
+
+## 相關資源
+
+<CardGrid>
+  <LinkCard title="REST API 端點" href="/zh-tw/rest/card" />
+</CardGrid>

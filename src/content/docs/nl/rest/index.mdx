@@ -1,0 +1,49 @@
+---
+title: Aan de slag met de REST API
+description: De REST API is de belangrijkste manier om de Pokémon TCG-informatie te verkrijgen waarnaar u zoekt.
+sidebar:
+  order: 1
+---
+import { LinkCard, CardGrid } from '@astrojs/starlight/components'
+
+De REST API is de belangrijkste manier om de Pokémon TCG-informatie te verkrijgen waarnaar u zoekt.
+
+## Gebruik
+
+U kunt de REST API op verschillende manieren gebruiken.
+
+1. Door een van de [SDKs](/nl/sdks) te gebruiken
+2. Door de API rechtstreeks te bevragen
+
+Alles wordt uitgebreid in de documentatie beschreven, zodat u beide kunt doen.
+
+<CardGrid>
+  <LinkCard title="Probeer een van onze SDKs" href="/nl/sdks" />
+  <LinkCard title="Bekijk de API" href="/nl/rest/card" />
+</CardGrid>
+
+## Informatie
+
+- De REST API retourneert voorspelbare objecten die voor elke aanvraag zijn gedefinieerd.
+- Deze is alleen beschikbaar via HTTPS (HTTP-aanvragen worden doorgestuurd naar HTTPS)
+- Elke aanvraag MOET een GET-aanvraag zijn.
+- de API retourneert JSON-antwoorden in de body
+- We gebruiken standaard HTTP-statuscodes en alle mogelijke antwoorden worden op elke pagina aangegeven
+
+## Geschiedenis
+
+### V2
+
+De V2 van de API is de huidige en werd voor het eerst ingeschakeld in januari 2021.
+
+Momenteel verwerkt deze meer dan 10 miljoen aanvragen per maand.
+
+### V1
+
+De V1 van de API was actief van februari 2020 tot augustus 2021.
+
+Op haar hoogtepunt (februari 2021) bereikte deze ongeveer 200k aanvragen per maand.
+
+De V1 werd in februari 2021 verouderd verklaard en volledig verwijderd na 6 maanden van veroudering, met:
+- Alle SDKs werken met de v2
+- in de twee voorgaande maanden minder dan 1k aanvragen per maand ontvangen

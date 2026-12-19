@@ -1,0 +1,56 @@
+---
+title: Java SDK
+description: TCGdex Java SDK 설치 및 사용 방법 알아보기
+---
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components'
+
+<p class="flex gap-2 justify-center">
+	<a href="https://central.sonatype.com/artifact/net.tcgdex/sdk">
+		<img src="https://img.shields.io/maven-central/v/net.tcgdex/sdk?style=flat-square&logo=apachemaven" alt="패키지 버전" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/stargazers">
+		<img src="https://img.shields.io/github/stars/tcgdex/java-sdk?style=flat-square" alt="GitHub 스타" />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/blob/master/LICENSE.md">
+		<img src="https://img.shields.io/github/license/tcgdex/java-sdk?style=flat-square" alt="TCGdex Java SDK는 MIT 라이선스에 따라 배포됩니다." />
+	</a>
+	<a href="https://github.com/tcgdex/java-sdk/actions/workflows/build.yml">
+		<img src="https://img.shields.io/github/actions/workflow/status/tcgdex/java-sdk/build.yml?style=flat-square" alt="TCGdex Java SDK는 MIT 라이선스에 따라 배포됩니다." />
+	</a>
+</p>
+
+## 설치
+
+<Tabs>
+	<TabItem label="Gradle">
+			`build.gradle`에 의존성을 추가하세요
+
+				```groovy
+				dependencies {
+					implementation 'net.tcgdex:sdk:{Version}'
+				}
+				```
+	</TabItem>
+
+	<TabItem label="Maven">
+			`pom.xml`에 **의존성**을 추가하세요
+
+				```xml
+				<dependency>
+					<groupId>net.tcgdex</groupId>
+					<artifactId>sdk</artifactId>
+					<version>{Version}</version>
+				</dependency>
+				```
+	</TabItem>
+</Tabs>
+
+## 사용법
+
+작업 중
+
+[JSON REST API 문서](/ko/rest)를 확인하고 올바른 탭을 선택하여 사용 중인 SDK에 맞는 명령을 확인할 수 있습니다
+
+### 소스 코드
+
+[SDK의 소스 코드는 GitHub에서 확인할 수 있습니다!](https://github.com/tcgdex/java-sdk)
